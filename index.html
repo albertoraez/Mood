@@ -465,6 +465,36 @@ cite{font-style:normal;font-weight:900;font-size:.9rem;opacity:.85;letter-spacin
 #recap .slide[style*="2a1500"] p,#recap .slide[style*="2a1500"] .big,#recap .slide[style*="2a1500"] .mega{text-shadow:0 1px 14px #fff8}
 #recap .glass{background:#0a071066;border-color:#ffffff33}
 .hdate{font-family:var(--body);font-weight:500;font-size:.5em;letter-spacing:0;color:var(--muted);vertical-align:.35em;margin-left:.15em;white-space:nowrap}
+
+/* --- Social vistoso --- */
+#socLive{display:flex;flex-direction:column;gap:16px}
+.pulse .pbar{height:18px;border-radius:9px;overflow:hidden;display:flex;background:var(--sunk)}
+.pulse .pbar span{height:100%;transition:flex .6s}
+.ptxt{margin:0;font-weight:700}
+.storyrow{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 6px;scrollbar-width:none;margin:0 -4px}
+.storyrow::-webkit-scrollbar{display:none}
+.st{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;flex:none;width:70px}
+.st .ring{width:66px;height:66px;border-radius:50%;padding:3px;background:var(--line)}
+.st.fresh .ring{background:conic-gradient(from 0deg,#ff4d8d,#ffb347,#6a4ee0,#19c3ff,#ff4d8d)}
+.st .ring > div{width:100%;height:100%;border-radius:50%;border:3px solid var(--bg);position:relative;overflow:hidden;background:var(--sunk)}
+.st small{font-weight:800;font-size:.72rem;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st.stale small{color:var(--muted)}
+@keyframes spinr{to{filter:hue-rotate(360deg)}}
+.feed{display:flex;flex-direction:column;gap:12px}
+.fcard{position:relative;overflow:hidden;border-radius:22px;padding:16px;background:var(--surface);display:grid;grid-template-columns:72px 1fr;gap:14px;align-items:center;animation:up .4s both}
+.fcard::before{content:"";position:absolute;inset:0;background:var(--g);opacity:.16;pointer-events:none}
+.fcard .orb{width:72px;height:72px}
+.fcard .who{font-weight:900;font-size:1.05rem}
+.fcard .what{font-family:var(--display);font-weight:600;font-size:1.15rem;line-height:1.2}
+.fcard .when{font-size:.78rem;color:var(--muted);font-weight:700}
+.rx{grid-column:1/-1;display:flex;gap:8px;position:relative}
+.rx button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;font-size:1.1rem;cursor:pointer;transition:transform .15s}
+.rx button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);transform:scale(1.1)}
+.rx button:active{transform:scale(.9)}
+.rxpop{position:absolute;font-size:1.6rem;pointer-events:none;animation:rxup .9s ease-out forwards}
+@keyframes rxup{to{transform:translateY(-60px) scale(1.6);opacity:0}}
+.rxrow{display:flex;align-items:center;gap:10px;padding:6px 0;font-weight:700}
+.rxrow .e{font-size:1.4rem}
 .slist{display:flex;flex-direction:column}
 .frow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
 .frow:last-child{border-bottom:0}
@@ -589,6 +619,12 @@ nav{transform:translateZ(0)}
       <p class="note">Comparte tu enlace de invitación. Cuando alguien entre en Mood con él, os añadiréis como amigos.</p>
       <div class="me">Tu usuario <b class="myHandle">…</b></div>
       <button class="btn" id="inviteBtn">Invitar amigos</button></div>
+    <div id="socLive" hidden>
+      <div class="pulse card" id="pulseCard"><div class="label">Tu gente hoy</div><div class="pbar" id="pulseBar"></div><p class="ptxt" id="pulseTxt"></p></div>
+      <div class="storyrow" id="storyRow"></div>
+      <div class="card rxin" id="rxIn" hidden><div class="label">Te han reaccionado</div><div id="rxInList"></div></div>
+      <div class="feed" id="feed"></div>
+    </div>
     <div class="card"><h2>Buscar</h2><input type="text" id="sSearch" placeholder="Busca por @usuario o correo" autocomplete="off" autocapitalize="off"><div id="sResults" class="slist"></div></div>
     <div class="card" id="reqCard" hidden><h2>Solicitudes <span class="badge" id="reqCount"></span></h2><div id="reqList" class="slist"></div></div>
     <div class="card"><h2>Tus amigos</h2><div id="friendList" class="slist"><p class="note">Cargando…</p></div></div>
@@ -1600,13 +1636,13 @@ const hz=n=>440*Math.pow(2,(n-69)/12);
 const hv=v=>v*(.86+Math.random()*.28);
 function startAudio(){
   try{
-    if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)();
+    if(!AC){ const C=window.AudioContext||window.webkitAudioContext; try{ AC=new C({latencyHint:LOWAUDIO?"playback":"interactive"}); }catch(e){ AC=new C(); } }
     AC.resume();
     out=AC.createGain(); out.gain.value=muted?0:1;
     const comp=AC.createDynamicsCompressor(); comp.threshold.value=-18; comp.ratio.value=3; comp.attack.value=.012; comp.release.value=.25;
     const lim=AC.createDynamicsCompressor(); lim.threshold.value=-3; lim.knee.value=0; lim.ratio.value=20; lim.attack.value=.002; lim.release.value=.08;
     out.connect(comp); comp.connect(lim); lim.connect(AC.destination);
-    const sr=AC.sampleRate, len=Math.floor(sr*3.2), ir=AC.createBuffer(2,len,sr);
+    const sr=AC.sampleRate, len=Math.floor(sr*(LOWAUDIO?1.6:3.2)), ir=AC.createBuffer(2,len,sr);
     for(let ch=0;ch<2;ch++){ const d=ir.getChannelData(ch); for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.8)*Math.min(1,i/(sr*.008)); }
     const conv=AC.createConvolver(); conv.buffer=ir;
     rev=AC.createGain(); const hp=AC.createBiquadFilter(); hp.type="highpass"; hp.frequency.value=300;
@@ -1620,7 +1656,13 @@ function startAudio(){
   }catch(e){}
 }
 // ---------- utilidades de voz ----------
+// Límite de voces: en móviles, demasiadas notas a la vez saturan el procesador y el audio petardea
+const LOWAUDIO = matchMedia("(pointer:coarse)").matches || (navigator.hardwareConcurrency||8)<=4;
+const MAXV = LOWAUDIO ? 22 : 48; let VE=[];
+function full(t){ const now=AC.currentTime; VE=VE.filter(e=>e>now); return VE.length>=MAXV; }
 function voice(t,dur,v,{a=.005,dec=0,sus=1,rel=.15,pan=0,send=0,dsend=0,duck=false}={}){
+  VE.push(t+Math.max(a,dur)+rel*1.5);
+  if(LOWAUDIO) pan=0;
   const g=AC.createGain(); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+a);
   if(dec) g.gain.setTargetAtTime(v*sus,t+a,dec);
   g.gain.setTargetAtTime(0,t+Math.max(a,dur),Math.max(.003,rel/3));
@@ -1635,29 +1677,29 @@ function nz(t,d,dest){ const s=AC.createBufferSource(); s.buffer=NB; s.connect(d
 function lpf(f,q=.7,dest){ const x=AC.createBiquadFilter(); x.type="lowpass"; x.frequency.value=f; x.Q.value=q; if(dest) x.connect(dest); return x; }
 // ---------- instrumentos ----------
 // Piano eléctrico FM (tipo Rhodes)
-function EP(n,t,d,v,pan=0,send=.25){ const f=hz(n), end=t+d+1.5;
+function EP(n,t,d,v,pan=0,send=.25){ if(full(t)) return; const f=hz(n), end=t+d+1.5;
   const g=voice(t,d,v,{a:.004,dec:.55,sus:.32,rel:.7,pan,send,duck:true});
   const c=o("sine",f,t,end,g); const m=AC.createOscillator(); m.frequency.value=f; const mg=AC.createGain();
   mg.gain.setValueAtTime(f*2,t); mg.gain.setTargetAtTime(f*.2,t,.15); m.connect(mg); mg.connect(c.frequency); m.start(t); m.stop(end);
   const tg=AC.createGain(); tg.gain.setValueAtTime(.12,t); tg.gain.setTargetAtTime(0,t,.04); tg.connect(g); o("sine",f*4.02,t,t+.4,tg); }
 // Pad / supersaw con filtro que se abre
-function PAD(ns,t,d,v,bright=1600,a=.9){ ns.forEach((n,i)=>{ const f=hz(n);
+function PAD(ns,t,d,v,bright=1600,a=.9){ if(full(t)) return; ns.forEach((n,i)=>{ const f=hz(n);
   const g=voice(t,d,v,{a,rel:1.4,pan:(i%2?1:-1)*(.2+.15*i),send:.45,duck:true});
   const lp=lpf(bright*.4,.6,g); lp.frequency.setValueAtTime(bright*.4,t); lp.frequency.linearRampToValueAtTime(bright,t+Math.max(.2,a*1.4));
   [-11,-4,4,11].forEach(dt=>o("sawtooth",f,t,t+d+2,lp,dt)); }); }
 // Pluck con filtro rápido
-function PLUCK(n,t,v,pan=0,dsend=.3,bright=5000){ const f=hz(n);
+function PLUCK(n,t,v,pan=0,dsend=.3,bright=5000){ if(full(t)) return; const f=hz(n);
   const g=voice(t,.04,v,{a:.002,dec:.1,sus:.2,rel:.35,pan,send:.15,dsend,duck:true});
   const lp=lpf(bright,3,g); lp.frequency.setValueAtTime(bright,t); lp.frequency.setTargetAtTime(450,t,.07);
   o("sawtooth",f,t,t+.7,lp,-7); o("square",f,t,t+.7,lp,7); }
 // Lead con vibrato que entra tarde
-function LEAD(n,t,d,v){ const f=hz(n), end=t+d+.8;
+function LEAD(n,t,d,v){ if(full(t)) return; const f=hz(n), end=t+d+.8;
   const g=voice(t,d,v,{a:.012,dec:.4,sus:.75,rel:.3,send:.3,dsend:.28,duck:true});
   const lp=lpf(2800,1.2,g); const vib=AC.createOscillator(); vib.frequency.value=5.6; const vg=AC.createGain();
   vg.gain.setValueAtTime(0,t); vg.gain.linearRampToValueAtTime(14,t+.4); vib.connect(vg); vib.start(t); vib.stop(end);
   [-9,9].forEach(dt=>vg.connect(o("sawtooth",f,t,end,lp,dt).detune)); const sub=AC.createGain(); sub.gain.value=.5; sub.connect(lp); o("square",f/2,t,end,sub); }
 // Campana FM
-function BELL(n,t,v,pan=0){ const f=hz(n), end=t+3.5;
+function BELL(n,t,v,pan=0){ if(full(t)) return; const f=hz(n), end=t+3.5;
   const g=voice(t,.01,v,{a:.002,rel:2.6,pan,send:.5,dsend:.2}); const c=o("sine",f,t,end,g);
   const m=AC.createOscillator(); m.frequency.value=f*3.5; const mg=AC.createGain(); mg.gain.setValueAtTime(f*1.4,t); mg.gain.setTargetAtTime(0,t,.35); m.connect(mg); mg.connect(c.frequency); m.start(t); m.stop(end); }
 // Bajo: sub limpio + armónicos filtrados
@@ -1666,7 +1708,7 @@ function BASS(n,t,d,v,bright=500){ const f=hz(n), end=t+d+.4;
   const lp=lpf(bright*2.2,2,null); lp.frequency.setValueAtTime(bright*2.2,t); lp.frequency.setTargetAtTime(bright,t,.06);
   const sg=AC.createGain(); sg.gain.value=.4; lp.connect(sg); sg.connect(g); o("sawtooth",f,t,end,lp); }
 // Cuerdas con trémolo (suspense)
-function STR(n,t,d,v){ const f=hz(n), end=t+d+1.5;
+function STR(n,t,d,v){ if(full(t)) return; const f=hz(n), end=t+d+1.5;
   const g=voice(t,d,v,{a:.6,rel:.9,send:.5,pan:.2}); const tr=AC.createGain(); tr.gain.value=.65; tr.connect(g);
   const l=AC.createOscillator(); l.frequency.value=9; const lg=AC.createGain(); lg.gain.value=.35; l.connect(lg); lg.connect(tr.gain); l.start(t); l.stop(end);
   const lp=lpf(2200,.8,tr); [-6,6].forEach(dt=>o("sawtooth",f,t,end,lp,dt)); }
@@ -1682,7 +1724,7 @@ function CLAP(t,v){ [0,.011,.023].forEach((d0,i)=>{ const e=voice(t+d0,.004,v,{a
 function HAT(t,v,open=false,pan=.22){ const g=voice(t,.002,v,{a:.0005,rel:open?.38:.05,pan,send:open?.12:0});
   const f=AC.createBiquadFilter(); f.type="highpass"; f.frequency.value=open?6500:8000; f.connect(g); nz(t,open?.5:.1,f); }
 function TOM(t,v,f0=100){ const g=voice(t,.01,v,{a:.001,rel:.55,send:.4}); const x=AC.createOscillator(); x.frequency.setValueAtTime(f0*1.7,t); x.frequency.exponentialRampToValueAtTime(f0,t+.14); x.connect(g); x.start(t); x.stop(t+1); }
-function CRACKLE(t){ const g=voice(t,.001,.04+Math.random()*.07,{a:.0002,rel:.006,pan:Math.random()*1.4-.7}); const f=AC.createBiquadFilter(); f.type="highpass"; f.frequency.value=2500; f.connect(g); nz(t,.01,f); }
+function CRACKLE(t){ return; const g=voice(t,.001,.04+Math.random()*.07,{a:.0002,rel:.006,pan:Math.random()*1.4-.7}); const f=AC.createBiquadFilter(); f.type="highpass"; f.frequency.value=2500; f.connect(g); nz(t,.01,f); }
 function RISER(t,d,v){ const g=voice(t,d,v,{a:d,rel:.25,send:.45}); const f=AC.createBiquadFilter(); f.type="bandpass"; f.Q.value=2.5;
   f.frequency.setValueAtTime(250,t); f.frequency.exponentialRampToValueAtTime(7000,t+d); f.connect(g);
   const s=AC.createBufferSource(); s.buffer=NB; s.loop=true; s.connect(f); s.start(t); s.stop(t+d+.5); }
@@ -1767,7 +1809,7 @@ function toggleMute(){ muted=!muted; if(out&&AC) out.gain.setTargetAtTime(muted?
 function schedule(){
   if(!cur||!AC||!B) return; const T=TRACKS[cur], S=60/T.bpm/4;
   if(nextT<AC.currentTime-.05){ while(nextT<AC.currentTime){ nextT+=S; step++; } }
-  while(nextT<AC.currentTime+.2){
+  while(nextT<AC.currentTime+(LOWAUDIO?.4:.25)){
     const bar=Math.floor(step/16), s=step%16, c=T.ch[bar%T.ch.length];
     try{ T.play(nextT,s,c,S,bar,step); if(T.mel&&bar>=(T.melFrom||0)){ const ev=T.mel[(bar%4)*16+s]; if(ev) ev.forEach(([n,l])=>T.lead(n,nextT,S*l)); } }catch(e){}
     nextT+=S; step++;
@@ -1795,10 +1837,59 @@ async function loadSocial(){ if(!sb||!USER) return;
   document.getElementById("navDot").hidden=!SOC.received.length; }
 async function myHandle(){ if(PROFILE&&PROFILE.handle) return PROFILE.handle;
   const {data}=await sb.from("profiles").select("handle").eq("id",USER.id).maybeSingle(); if(data&&data.handle){ PROFILE={...(PROFILE||{}),handle:data.handle}; persist(); } return data&&data.handle; }
+
+// ---------- Social vistoso: sólo se ve la última emoción de cada amigo ----------
+const RX=["❤️","🤗","💪","😂"]; let RXS={sent:{},received:[],ok:true};
+async function loadReactions(){
+  if(!sb||!USER) return; const since=iso(addDays(today,-3));
+  const {data,error}=await sb.from("mood_reactions").select("from_id,to_id,day,emoji,created_at").or(`to_id.eq.${USER.id},from_id.eq.${USER.id}`).gte("day",since);
+  if(error){ RXS={sent:{},received:[],ok:false}; return; }
+  RXS={ok:true,sent:{},received:[]};
+  data.forEach(x=>{ if(x.from_id===USER.id) RXS.sent[x.to_id+"|"+x.day]=x.emoji; else RXS.received.push(x); });
+  RXS.received.sort((a,b)=>a.created_at<b.created_at?1:-1);
+}
+const hasMood=f=>f.last_emos&&Object.keys(f.last_emos).length;
+function paintSocialLive(){
+  const fr=SOC.friends, live=document.getElementById("socLive"); live.hidden=!fr.length; if(!fr.length) return;
+  const nm=f=>esc(f.alias||f.name||"@"+f.handle);
+  // Pulso del grupo: mezcla de las últimas emociones de hoy y ayer
+  const recent=fr.filter(f=>hasMood(f)&&f.last_day&&(today-parse(f.last_day))/864e5<=1), tot={}; let all=0;
+  recent.forEach(f=>Object.entries(f.last_emos).forEach(([id,v])=>{ tot[id]=(tot[id]||0)+v; all+=v; }));
+  const rk=Object.entries(tot).sort((a,b)=>b[1]-a[1]);
+  document.getElementById("pulseBar").innerHTML=rk.map(([id,v])=>`<span style="flex:${v};background:${emo(id).c}" title="${emo(id).n}"></span>`).join("");
+  document.getElementById("pulseTxt").textContent = rk.length ? rk.slice(0,3).map(([id,v],i)=>(i===0?"mucho ":v/all>.2?"bastante ":"algo de ")+emo(id).n.toLowerCase()).join(", ").replace(/^./,c=>c.toUpperCase())+"." : "Nadie ha contado aún cómo le va hoy.";
+  // Historias: anillo de color si ha actualizado hoy
+  const order=fr.slice().sort((a,b)=>(b.last_day||"")>(a.last_day||"")?1:-1);
+  const sr=document.getElementById("storyRow");
+  sr.innerHTML=order.map(f=>{ const fresh=f.last_day===iso(today); return `<button class="st ${fresh?"fresh":"stale"}" data-id="${f.id}"><span class="ring"><div style="${friendDot(f)}"></div></span><small>${nm(f)}</small></button>`; }).join("");
+  sr.querySelectorAll(".st").forEach(b=>b.onclick=()=>openFriend(fr.find(f=>f.id===b.dataset.id)));
+  // Reacciones recibidas
+  const rin=document.getElementById("rxIn"); const got=RXS.received.slice(0,5);
+  rin.hidden=!got.length;
+  document.getElementById("rxInList").innerHTML=got.map(x=>{ const f=fr.find(q=>q.id===x.from_id); return `<div class="rxrow"><span class="e">${x.emoji}</span><span>${f?nm(f):"Alguien"} ha reaccionado a tu ${whenTxt(x.day)==="hoy"?"día de hoy":"día de "+whenTxt(x.day)}</span></div>`; }).join("");
+  // Muro: una tarjeta por amigo con su última emoción
+  const feed=document.getElementById("feed");
+  feed.innerHTML=order.filter(hasMood).map((f,i)=>{ const k=f.id+"|"+f.last_day, mine=RXS.sent[k];
+    return `<div class="fcard" style="--g:${gradient(f.last_emos,120)};animation-delay:${i*60}ms" data-id="${f.id}" data-day="${f.last_day}">
+      <div class="orb" style="${friendDot(f)}">${orbHTML(f.last_emos)}</div>
+      <div><div class="who">${nm(f)}</div><div class="what">se sintió ${esc(Object.entries(f.last_emos).sort((a,b)=>b[1]-a[1]).map(([id])=>emoNameG(id,f.gender).toLowerCase()).slice(0,3).join(" + "))}</div><div class="when">${whenTxt(f.last_day)}</div></div>
+      ${RXS.ok?`<div class="rx">${RX.map(e=>`<button data-e="${e}" aria-pressed="${mine===e}" aria-label="Reaccionar ${e}">${e}</button>`).join("")}</div>`:""}
+    </div>`; }).join("") || `<p class="note">Cuando tus amigos rellenen su día, lo verás aquí.</p>`;
+  feed.querySelectorAll(".fcard").forEach(c=>c.querySelectorAll(".rx button").forEach(b=>b.onclick=async()=>{
+    const to=c.dataset.id, day=c.dataset.day, k=to+"|"+day, e=b.dataset.e, was=RXS.sent[k];
+    c.querySelectorAll(".rx button").forEach(x=>x.setAttribute("aria-pressed", was!==e && x===b));
+    if(was!==e){ const pop=document.createElement("span"); pop.className="rxpop"; pop.textContent=e; pop.style.left=b.offsetLeft+"px"; b.parentElement.appendChild(pop); setTimeout(()=>pop.remove(),900); }
+    const {error}= was===e ? await sb.from("mood_reactions").delete().match({from_id:USER.id,to_id:to,day})
+                           : await sb.from("mood_reactions").upsert({from_id:USER.id,to_id:to,day,emoji:e,created_at:new Date().toISOString()});
+    if(error){ toast("No se ha podido enviar la reacción"); c.querySelectorAll(".rx button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.e===was)); return; }
+    if(was===e) delete RXS.sent[k]; else RXS.sent[k]=e;
+  }));
+}
 async function renderSocial(){
   myHandle().then(h=>document.querySelectorAll(".myHandle").forEach(e=>e.textContent=h?"@"+h:"—"));
-  await loadSocial(); paintSocial(); }
+  await Promise.all([loadSocial(),loadReactions()]); paintSocial(); }
 function paintSocial(){
+  paintSocialLive();
   const row=(f,right)=>`<div class="frow" data-id="${f.id}"><span class="fdot" style="${friendDot(f)}"></span><span class="fn"><b>${esc(f.alias||f.name||"@"+f.handle)}</b><small>${f.kind==="friend"?esc(friendMood(f)):"@"+esc(f.handle)}</small></span>${right}</div>`;
   const hasF=SOC.friends.length>0; document.getElementById("inviteCard").hidden=hasF; document.getElementById("inviteMini").hidden=!hasF;
   const fl=document.getElementById("friendList");
