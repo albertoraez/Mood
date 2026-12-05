@@ -1,6 +1,6 @@
 // Service worker de Mood: permite instalar la app y abrirla sin conexión.
 // Estrategia: red primero (siempre la versión más nueva) y caché como respaldo.
-const CACHE = "mood-v3";
+const CACHE = "mood-v4";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
@@ -21,4 +21,21 @@ self.addEventListener("fetch", e => {
       .then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return r; })
       .catch(() => caches.match(e.request).then(r => r || caches.match("./index.html")))
   );
+});
+
+// Recordatorio diario (lo envía la función send-reminders de Supabase)
+self.addEventListener("push", e => {
+  let d = {}; try { d = e.data.json(); } catch { d = { title: "¿Cómo te has sentido hoy?", body: "Un minuto para ponerle nombre a tu día." }; }
+  e.waitUntil(self.registration.showNotification(d.title || "Mood", {
+    body: d.body || "", icon: "icon-192.png", badge: "icon-192.png", tag: "mood-recordatorio", renotify: true,
+    data: { url: d.url || "./?v=hoy" }
+  }));
+});
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  const url = new URL(e.notification.data?.url || "./?v=hoy", self.registration.scope).href;
+  e.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
+    for (const c of list) if (c.url.startsWith(self.registration.scope)) { c.navigate(url); return c.focus(); }
+    return clients.openWindow(url);
+  }));
 });

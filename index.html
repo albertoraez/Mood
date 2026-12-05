@@ -546,7 +546,11 @@ cite{font-style:normal;font-weight:900;font-size:.9rem;opacity:.85;letter-spacin
     <div class="card"><h2>Tu gente</h2>
       <div class="addp"><input type="text" id="addPerson" placeholder="Añade a alguien" maxlength="30" autocomplete="off"><button class="btn" id="addPersonBtn">Añadir</button></div>
       <div id="peopleList"></div></div>
-    <div class="card"><h2>Recordatorio diario</h2><input type="time" id="remindAt"><p class="note">Próximamente te avisaremos a esta hora para rellenar el día.</p></div>
+    <div class="card"><h2>Recordatorio diario</h2>
+      <p class="note" id="remindNote">Te mando una notificación a esta hora si aún no has rellenado el día.</p>
+      <input type="time" id="remindAt">
+      <button class="btn" id="remindToggle">Activar recordatorio</button>
+      <button class="btn ghost" id="remindTest" hidden>Enviar una notificación de prueba</button></div>
     <div class="card" id="installCard" hidden><h2>Instalar la app</h2><p class="note">Añade Mood a tu pantalla de inicio y ábrela como una app.</p><button class="btn" id="installBtn">Instalar</button></div>
     <div class="card"><h2>MoodRecap</h2><p class="note" id="recapNote">Tu resumen del año se abre el 7 de diciembre a las 11:00 y puedes verlo hasta el 21.</p></div>
     <div class="card dev" id="devCard" hidden><h2>Modo desarrollador</h2><p class="note">Solo visible para tu cuenta.</p>
@@ -571,7 +575,7 @@ cite{font-style:normal;font-weight:900;font-size:.9rem;opacity:.85;letter-spacin
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 // ================= TRATO (femenino / masculino / neutro) =================
-let GEN="f", NAME="", IS_DEV=false, USER=null, PROFILE=null;
+let GEN="f", NAME="", IS_DEV=false, USER=null, PROFILE=null, REMIND_ON=false;
 const GT={"{a}":["a","o","e"],"{Sola}":["Sola","Solo","A solas"],"{sola}":["sola","solo","a solas"],"{acompañada}":["acompañada","acompañado","con gente"]};
 const gx=t=>typeof t!=="string"?t:t.replace(/\{a\}|\{Sola\}|\{sola\}|\{acompañada\}/g,m=>GT[m]["fmn".indexOf(GEN)]);
 // ================= DATOS BASE =================
@@ -634,7 +638,7 @@ const sb=(window.supabase&&window.supabase.createClient)?window.supabase.createC
 let db={people:[],days:{},remindAt:"22:00"};
 const cacheKey=()=>"mood-cache-"+(USER?USER.id:"");
 function persist(){ try{ localStorage.setItem(cacheKey(),JSON.stringify({db,PROFILE})); }catch(e){} }
-function applyProfile(){ if(PROFILE){ if(PROFILE.theme) setTheme(PROFILE.theme,false); db.people=PROFILE.people||[]; db.remindAt=PROFILE.remind_at||"22:00"; GEN=PROFILE.gender||"f"; NAME=PROFILE.name||""; } applyGender(); }
+function applyProfile(){ if(PROFILE){ if(PROFILE.theme) setTheme(PROFILE.theme,false); db.people=PROFILE.people||[]; db.remindAt=PROFILE.remind_at||"22:00"; GEN=PROFILE.gender||"f"; NAME=PROFILE.name||""; REMIND_ON=!!PROFILE.remind_on; } applyGender(); }
 function applyGender(){ [...EMOS,...PHYS].forEach(e=>{ if(!e.base) e.base=e.n; e.n=gx(e.base); }); }
 async function loadAll(){
   const {data:prof,error:pe}=await sb.from("profiles").select("*").eq("id",USER.id).maybeSingle(); if(pe) throw pe;
@@ -651,8 +655,8 @@ function setTheme(t,save=true){ const r=document.documentElement; if(t==="auto")
   try{ localStorage.setItem("mood-theme",t); }catch(e){}
   const m=document.querySelector('meta[name="theme-color"]'); if(m) m.content=getComputedStyle(r).getPropertyValue("--bg").trim()||"#f7f6f3";
   if(save&&USER){ PROFILE={...(PROFILE||{}),theme:t}; saveProfile(); } }
-async function saveProfile(){ PROFILE={...(PROFILE||{}),id:USER.id,name:NAME,gender:GEN,people:db.people,remind_at:db.remindAt}; persist(); if(!sb) return;
-  const {error}=await sb.from("profiles").upsert({id:USER.id,name:NAME,gender:GEN,people:db.people,remind_at:db.remindAt,theme:(PROFILE&&PROFILE.theme)||localStorage.getItem("mood-theme")||"auto",updated_at:new Date().toISOString()});
+async function saveProfile(){ PROFILE={...(PROFILE||{}),id:USER.id,name:NAME,gender:GEN,people:db.people,remind_at:db.remindAt,remind_on:REMIND_ON}; persist(); if(!sb) return;
+  const {error}=await sb.from("profiles").upsert({id:USER.id,name:NAME,gender:GEN,people:db.people,remind_at:db.remindAt,theme:(PROFILE&&PROFILE.theme)||localStorage.getItem("mood-theme")||"auto",remind_on:REMIND_ON,tz:Intl.DateTimeFormat().resolvedOptions().timeZone||"Europe/Madrid",updated_at:new Date().toISOString()});
   if(error) toast("No se ha podido guardar tu perfil"); }
 
 // Datos importados del Excel de Paula (2025 y 2026)
@@ -900,6 +904,10 @@ document.getElementById("saveDay").onclick=()=>{
 // ================= AJUSTES =================
 function renderAjustes(){
   document.getElementById("remindAt").value=db.remindAt;
+  document.getElementById("remindToggle").textContent=REMIND_ON?"Desactivar recordatorio":"Activar recordatorio";
+  document.getElementById("remindToggle").className=REMIND_ON?"btn ghost":"btn";
+  document.getElementById("remindTest").hidden=!REMIND_ON;
+  document.getElementById("remindNote").textContent = REMIND_ON ? `Activado: te aviso a las ${db.remindAt} si aún no has rellenado el día.` : (isIOS&&!standalone ? "En iPhone, instala primero la app (Compartir → Añadir a pantalla de inicio) para poder recibir avisos." : "Te mando una notificación a esta hora si aún no has rellenado el día.");
   document.getElementById("accEmail").textContent=USER?USER.email:"";
   document.getElementById("setName").value=NAME;
   document.querySelectorAll("#setGen button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.g===GEN));
@@ -911,7 +919,7 @@ function renderAjustes(){
   l.innerHTML = db.people.map((n,i)=>`<div class="person"><span>${n}</span><button data-i="${i}">Quitar</button></div>`).join("") || `<p class="note">Aún no has añadido a nadie.</p>`;
   l.querySelectorAll("button").forEach(b=>b.onclick=()=>{ db.people.splice(+b.dataset.i,1); saveProfile(); renderAjustes(); });
 }
-document.getElementById("remindAt").onchange=e=>{ db.remindAt=e.target.value; saveProfile(); toast("Recordatorio a las "+e.target.value); };
+document.getElementById("remindAt").onchange=e=>{ db.remindAt=e.target.value; saveProfile(); renderAjustes(); toast("Recordatorio a las "+e.target.value); };
 document.getElementById("demoRecap").onclick=openRecap;
 // --- Desarrollador: asignar los datos de Paula a cualquier cuenta que haya entrado con Google ---
 let devUsers=[];
@@ -936,7 +944,28 @@ const addP=()=>{ const i=document.getElementById("addPerson"), v=i.value.trim();
   if(db.people.some(p=>norm(p)===norm(v))){ toast(v+" ya está en tu gente"); return; } db.people.push(v); i.value=""; saveProfile(); renderAjustes(); toast(v+" añadido a tu gente"); };
 document.getElementById("addPersonBtn").onclick=addP;
 document.getElementById("addPerson").onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); addP(); } };
-document.getElementById("logout").onclick=async()=>{ try{ localStorage.removeItem(cacheKey()); }catch(e){} if(sb) await sb.auth.signOut(); location.reload(); };
+document.getElementById("logout").onclick=async()=>{ try{ const reg=await navigator.serviceWorker.ready, sub=await reg.pushManager.getSubscription(); if(sub&&sb){ await sb.from("push_subs").delete().eq("endpoint",sub.endpoint); await sub.unsubscribe(); } }catch(e){} try{ localStorage.removeItem(cacheKey()); }catch(e){} if(sb) await sb.auth.signOut(); location.reload(); };
+// --- Recordatorio por notificación push ---
+const VAPID_PUBLIC="BLVZycPz4wPbJ8P0a_ApiUMxfamHR0txKQKFov-mzXn_s7wz_vVDfIVlqfv5JYXdX2lbmPAG2vmusO_sFv5HrKw";
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent), standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+const b64u=b=>{ const p="=".repeat((4-b.length%4)%4), r=atob((b+p).replace(/-/g,"+").replace(/_/g,"/")); return Uint8Array.from([...r].map(c=>c.charCodeAt(0))); };
+async function enablePush(){
+  if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){ toast(isIOS&&!standalone?"En iPhone, primero instala la app: Compartir → Añadir a pantalla de inicio":"Este navegador no permite notificaciones"); return; }
+  const perm=await Notification.requestPermission();
+  if(perm!=="granted"){ toast("Sin permiso no puedo avisarte. Actívalo en los ajustes del navegador"); return; }
+  try{ const reg=await navigator.serviceWorker.ready; let sub=await reg.pushManager.getSubscription();
+    if(!sub) sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUBLIC)});
+    const j=sub.toJSON(); const {error}=await sb.from("push_subs").upsert({user_id:USER.id,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth},{onConflict:"endpoint"});
+    if(error) throw error;
+    REMIND_ON=true; await saveProfile(); toast("Recordatorio activado a las "+db.remindAt); renderAjustes();
+  }catch(e){ toast("No se ha podido activar: "+(e.message||e)); } }
+async function disablePush(){ REMIND_ON=false; await saveProfile();
+  try{ const reg=await navigator.serviceWorker.ready, sub=await reg.pushManager.getSubscription(); if(sub){ await sb.from("push_subs").delete().eq("endpoint",sub.endpoint); await sub.unsubscribe(); } }catch(e){}
+  toast("Recordatorio desactivado"); renderAjustes(); }
+document.getElementById("remindToggle").onclick=()=>REMIND_ON?disablePush():enablePush();
+document.getElementById("remindTest").onclick=async()=>{ const {data:{session}}=await sb.auth.getSession(); if(!session) return;
+  try{ const r=await fetch(SB_URL+"/functions/v1/send-reminders",{method:"POST",headers:{Authorization:"Bearer "+session.access_token,apikey:SB_KEY,"Content-Type":"application/json"},body:"{}"}); const j=await r.json();
+    toast(j.sent?"Notificación enviada":"No hay ningún dispositivo con el aviso activado"); }catch(e){ toast("No se ha podido enviar"); } };
 let installEvt=null;
 addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; const c=document.getElementById("installCard"); if(c) c.hidden=false; });
 document.getElementById("installBtn").onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; document.getElementById("installCard").hidden=true; };
@@ -1638,7 +1667,9 @@ function sfxImpact(){
 const splashMin=new Promise(r=>setTimeout(r,1500));
 function hideSplash(){ const sp=document.getElementById("splash"); sp.classList.add("out"); setTimeout(()=>sp.remove(),600); }
 function showScreen(id){ ["landing","onboard","app","nav"].forEach(x=>document.getElementById(x).hidden = x!==id && !(id==="app"&&x==="nav")); }
-function enterApp(){ applyGender(); showScreen("app"); setEditDate(defaultDate()); show("cal"); }
+function enterApp(){ applyGender(); showScreen("app");
+  if(new URLSearchParams(location.search).get("v")==="hoy"){ setEditDate(today); show("hoy"); history.replaceState(null,"",location.pathname); }
+  else { setEditDate(defaultDate()); show("cal"); } }
 function showOnboarding(){
   showScreen("onboard"); let g=GEN||"f";
   const meta=(USER&&USER.user_metadata)||{}; const n=document.getElementById("obName"); n.value=NAME||(meta.full_name||meta.name||"").split(" ")[0]||"";

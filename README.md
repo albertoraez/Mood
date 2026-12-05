@@ -4,6 +4,7 @@ Diario emocional: cada día eliges cómo te has sentido, con quién has estado y
 
 - Inicio de sesión con Google y datos en Supabase, para usar la app desde cualquier dispositivo.
 - Se puede instalar como app (PWA) desde Chrome y Safari.
+- Recordatorio diario por notificación push, con frases que cambian cada día.
 - 7 temas de color (Automático, Claro, Oscuro, Melocotón, Menta, Lavanda y Noche).
 - La música del recap se sintetiza en directo con Web Audio, sin archivos de audio.
 
@@ -13,6 +14,7 @@ Diario emocional: cada día eliges cómo te has sentido, con quién has estado y
 | `index.html` | La app completa |
 | `manifest.webmanifest`, `sw.js` | Lo necesario para poder instalarla |
 | `icon-*.png`, `apple-touch-icon.png` | Iconos |
+| `supabase/functions/send-reminders` | Función que envía los recordatorios (se ejecuta cada 5 minutos con pg_cron) |
 
 ## Configuración
 - Proyecto de Supabase: `semeltyrkxbhjcgivtas`. Tablas `profiles` y `days`, con RLS: cada usuario solo ve sus datos.
