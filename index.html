@@ -407,6 +407,8 @@ cite{font-style:normal;font-weight:900;font-size:.9rem;opacity:.85;letter-spacin
 @keyframes sheen{to{background-position:200% 0}}
 .share img{width:100%;max-width:270px;align-self:center;border-radius:20px;box-shadow:0 30px 80px -10px #000c;animation:floaty 4s ease-in-out infinite}
 @keyframes floaty{50%{transform:translateY(-8px) rotate(-1deg)}}
+.again{margin-top:28px}
+.again.show{animation:rin .6s both}
 .rbtn{border:0;border-radius:999px;padding:13px 22px;font-weight:900;background:#fff;color:#160f22;cursor:pointer;align-self:center}
 .sun{position:absolute;width:160%;aspect-ratio:1;left:-30%;top:-10%;background:repeating-conic-gradient(#fff5 0 8deg,transparent 8deg 20deg);animation:spin 20s linear infinite;mask:radial-gradient(circle,#000 10%,transparent 60%);z-index:-1}
 .silh{display:flex;justify-content:center;gap:10px;font-size:3.5rem;filter:brightness(0) blur(1px);opacity:.8}
@@ -1481,9 +1483,15 @@ function buildSlides(){
     html:`<div class="big a d1" style="text-align:center;font-size:clamp(1.9rem,8.5vw,2.8rem)">Tu recap, <span class="ser">para llevar</span></div>
       <div class="cards a d2" id="cards">${defs.map(d=>`<figure><img alt="Tarjeta ${d.lbl}" draggable="false"><figcaption>${d.lbl}</figcaption></figure>`).join("")}</div><div class="cdots a d2" id="cdots"><button class="ar" data-d="-1" aria-label="Anterior">‹</button>${defs.map((d,k)=>`<button data-k="${k}" aria-label="${d.lbl}"></button>`).join("")}<button class="ar" data-d="1" aria-label="Siguiente">›</button></div>
       <div class="a d3" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="rbtn" id="shareBtn">↗ Compartir esta</button><button class="rbtn g" id="dlAll">⬇ Descargar todas</button></div>
-      <button class="again a d4" id="again">↺ Volver a verlo</button>`,
+      <button class="again" id="again" hidden>↺ Volver a verlo</button>`,
     after:()=>{ const urls=[]; const box=document.getElementById("cards"), imgs=box.querySelectorAll("img");
-      (async()=>{ for(let k=0;k<defs.length;k++){ urls[k]=await defs[k].fn(); if(imgs[k]) imgs[k].src=urls[k]; } })();
+      // Las tarjetas se generan poco a poco (dejando respirar a la pantalla) y «Volver a verlo» sólo aparece
+      // cuando ya están todas y ha pasado un rato, para no pulsarlo sin querer mientras la pantalla está ocupada
+      const t0=performance.now(), wait=ms=>new Promise(r=>setTimeout(r,ms));
+      (async()=>{ await wait(700);
+        for(let k=0;k<defs.length;k++){ urls[k]=await defs[k].fn(); if(imgs[k]) imgs[k].src=urls[k]; await wait(80); }
+        await wait(Math.max(1500, 3500-(performance.now()-t0)));
+        const ag=document.getElementById("again"); if(ag){ ag.hidden=false; ag.classList.add("show"); } })();
       // carrusel propio: arrastrar con el dedo o el ratón, puntos y flechas
       const figs=[...box.querySelectorAll("figure")], dots=document.getElementById("cdots"); let idx=0;
       const goCard=(k,smooth=true)=>{ idx=Math.max(0,Math.min(figs.length-1,k)); const f=figs[idx];
@@ -1505,7 +1513,7 @@ function buildSlides(){
           if(navigator.canShare&&navigator.canShare({files:[f]})){ await navigator.share({files:[f],title:"Mi MoodRecap "+R.year}); return; } }catch(e){ if(e.name==="AbortError") return; }
         dl(k); toast("Imagen descargada"); };
       document.getElementById("dlAll").onclick=()=>{ defs.forEach((_,k)=>setTimeout(()=>dl(k),k*400)); toast("Descargando tus tarjetas"); };
-      document.getElementById("again").onclick=()=>go(0); fxBurst(pal); }});
+      document.getElementById("again").onclick=()=>{ const ag=document.getElementById("again"); if(ag.hidden) return; go(0); }; fxBurst(pal); }});
   return S;
 }
 
