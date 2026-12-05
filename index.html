@@ -493,6 +493,9 @@ cite{font-style:normal;font-weight:900;font-size:.9rem;opacity:.85;letter-spacin
 .pill i{width:12px;height:12px}
 .emo .n{font-size:.98rem}
 .chip{min-height:42px;padding:9px 16px}
+/* sin rebote al llegar arriba o abajo: la barra de abajo queda fija */
+html,body{overscroll-behavior:none}
+nav{transform:translateZ(0)}
 /* ===== temas ===== */
 .themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
 .themes button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 6px 10px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--fg);font:500 .8rem var(--body);cursor:pointer}
