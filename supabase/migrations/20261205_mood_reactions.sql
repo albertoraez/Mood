@@ -1,10 +1,10 @@
--- Reacciones de un toque a la última emoción de un amigo (❤️ 🤗 💪 😂)
+-- Reacciones de un toque a la última emoción de un amigo (❤️ 🔥 🤗 💪 😂)
 -- Una reacción por persona, amigo y día; se puede cambiar o quitar.
 create table if not exists public.mood_reactions (
   from_id uuid not null references auth.users(id) on delete cascade,
   to_id   uuid not null references auth.users(id) on delete cascade,
   day     date not null,
-  emoji   text not null check (emoji in ('❤️','🤗','💪','😂')),
+  emoji   text not null check (emoji in ('❤️','🔥','🤗','💪','😂')),
   created_at timestamptz not null default now(),
   primary key (from_id, to_id, day)
 );
