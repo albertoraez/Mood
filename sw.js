@@ -1,6 +1,6 @@
 // Service worker de Mood: permite instalar la app y abrirla sin conexión.
 // Estrategia: red primero (siempre la versión más nueva) y caché como respaldo.
-const CACHE = "mood-v4";
+const CACHE = "mood-v5";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
@@ -27,7 +27,7 @@ self.addEventListener("fetch", e => {
 self.addEventListener("push", e => {
   let d = {}; try { d = e.data.json(); } catch { d = { title: "¿Cómo te has sentido hoy?", body: "Un minuto para ponerle nombre a tu día." }; }
   e.waitUntil(self.registration.showNotification(d.title || "Mood", {
-    body: d.body || "", icon: "icon-192.png", badge: "icon-192.png", tag: "mood-recordatorio", renotify: true,
+    body: d.body || "", icon: "icon-192.png", badge: "icon-192.png", tag: d.tag || "mood-recordatorio", renotify: true,
     data: { url: d.url || "./?v=hoy" }
   }));
 });

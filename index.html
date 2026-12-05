@@ -454,6 +454,22 @@ cite{font-style:normal;font-weight:900;font-size:.9rem;opacity:.85;letter-spacin
 #recap .slide[style*="2a1500"] p,#recap .slide[style*="2a1500"] .big,#recap .slide[style*="2a1500"] .mega{text-shadow:0 1px 14px #fff8}
 #recap .glass{background:#0a071066;border-color:#ffffff33}
 .hdate{font-family:var(--body);font-weight:500;font-size:.5em;letter-spacing:0;color:var(--muted);vertical-align:.35em;margin-left:.15em;white-space:nowrap}
+.slist{display:flex;flex-direction:column}
+.frow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.frow:last-child{border-bottom:0}
+.fdot{width:38px;height:38px;border-radius:50%;flex:none;background:var(--sunk);box-shadow:inset 0 0 0 1px #0001}
+.fn{flex:1;min-width:0;display:flex;flex-direction:column}
+.fn b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fn small{color:var(--muted);font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chev{color:var(--muted);font-size:1.3rem}
+.acts{display:flex;gap:6px}
+.mini{border:1px solid var(--line);background:none;color:var(--fg);border-radius:999px;padding:6px 12px;font:600 .8rem var(--body);cursor:pointer;flex:none}
+.mini.ok{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.mini:disabled{opacity:.55;cursor:default}
+.me{font-size:.9rem;color:var(--muted)}.me b{color:var(--fg);font-weight:600}
+.badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:#f0479b;color:#fff;font:700 .72rem var(--body);vertical-align:2px}
+.ndot{position:absolute;top:9px;right:calc(50% - 26px);width:8px;height:8px;border-radius:50%;background:#f0479b}
+.invited{margin:0;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-weight:600;text-align:center}
 /* ===== temas ===== */
 .themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
 .themes button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 6px 10px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--fg);font:500 .8rem var(--body);cursor:pointer}
@@ -477,7 +493,7 @@ cite{font-style:normal;font-weight:900;font-size:.9rem;opacity:.85;letter-spacin
     <li style="--d:.7s"><span class="l-n" style="--c:#f0479b">2</span><div><b>Tu año se llena de color</b><p>Cada emoción tiene su color y el calendario se va pintando día a día.</p></div></li>
     <li style="--d:.9s"><span class="l-n" style="--c:#6a6cff">3</span><div><b>En diciembre, tu MoodRecap</b><p>Un resumen de tu año emocional para verlo y compartirlo.</p></div></li>
   </ol>
-  <div class="l-cta">
+  <div class="l-cta"><p class="invited" id="invitedNote" hidden>🎉 Te han invitado a Mood. Entra y os añadiremos como amigos.</p>
     <button class="gbtn" id="gLogin"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continuar con Google</button>
     <p class="note">Tus datos son privados: solo tú puedes verlos.</p>
   </div>
@@ -534,6 +550,19 @@ cite{font-style:normal;font-weight:900;font-size:.9rem;opacity:.85;letter-spacin
     <button class="btn wide" id="saveDay">Guardar día</button>
   </section>
 
+  <!-- SOCIAL -->
+  <section id="v-social" hidden>
+    <div class="head"><div><div class="label">Tu gente en Mood</div><h1>Social</h1></div></div>
+    <div class="card invite"><h2>Invita a tus amigos</h2>
+      <p class="note">Comparte tu enlace por WhatsApp, Instagram o donde quieras. Quien entre con él se añadirá como amigo tuyo.</p>
+      <div class="me">Tu usuario <b id="myHandle">…</b></div>
+      <button class="btn" id="inviteBtn">Invitar amigos</button></div>
+    <div class="card"><h2>Buscar</h2><input type="text" id="sSearch" placeholder="Busca por @usuario o correo" autocomplete="off" autocapitalize="off"><div id="sResults" class="slist"></div></div>
+    <div class="card" id="reqCard" hidden><h2>Solicitudes <span class="badge" id="reqCount"></span></h2><div id="reqList" class="slist"></div></div>
+    <div class="card"><h2>Tus amigos</h2><div id="friendList" class="slist"><p class="note">Cargando…</p></div></div>
+    <div class="card" id="sentCard" hidden><h2>Enviadas</h2><div id="sentList" class="slist"></div></div>
+  </section>
+
   <!-- AJUSTES -->
   <section id="v-ajustes" hidden>
     <h1>Ajustes</h1>
@@ -566,6 +595,7 @@ cite{font-style:normal;font-weight:900;font-size:.9rem;opacity:.85;letter-spacin
 <nav id="nav" hidden>
   <button data-v="hoy"><span class="ic">✏️</span>Hoy</button>
   <button data-v="cal"><span class="ic">🗓️</span>Calendario</button>
+  <button data-v="social"><span class="ic">👥</span>Social<i class="ndot" id="navDot" hidden></i></button>
   <button data-v="ajustes"><span class="ic">⚙️</span>Ajustes</button>
 </nav>
 <div id="sheetHost"></div>
@@ -691,9 +721,9 @@ let tt; function toast(m){ const t=document.getElementById("toast"); t.textConte
 let view="cal";
 function show(v){
   view=v;
-  ["cal","hoy","ajustes"].forEach(x=>document.getElementById("v-"+x).hidden = x!==v);
+  ["cal","hoy","social","ajustes"].forEach(x=>document.getElementById("v-"+x).hidden = x!==v);
   document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-current", b.dataset.v===v));
-  if(v==="cal") renderCal(); if(v==="hoy") renderHoy(); if(v==="ajustes") renderAjustes();
+  if(v==="cal") renderCal(); if(v==="hoy") renderHoy(); if(v==="ajustes") renderAjustes(); if(v==="social") renderSocial();
   scrollTo(0,0);
 }
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{ if(b.dataset.v==="hoy") setEditDate(defaultDate()); show(b.dataset.v); });
@@ -1662,6 +1692,76 @@ function sfxImpact(){
   const g=voice(t,.01,.22,{a:.001,rel:1.8,send:.5}); const f=AC.createBiquadFilter(); f.type="highpass"; f.frequency.value=3500; f.connect(g); nz(t,.5,f);
   const sg=voice(t,.05,.45,{a:.005,rel:1.1}); const x=AC.createOscillator(); x.frequency.setValueAtTime(72,t); x.frequency.exponentialRampToValueAtTime(32,t+1.2); x.connect(sg); x.start(t); x.stop(t+1.5);
 }
+// ================= SOCIAL =================
+const INV_KEY="mood-invite";
+{ const inv=new URLSearchParams(location.search).get("invite"); if(inv){ try{ localStorage.setItem(INV_KEY,inv); }catch(e){} history.replaceState(null,"",location.pathname); } }
+let SOC={friends:[],received:[],sent:[]};
+const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const emoNameG=(id,g)=>{ const e=emo(id)||PHYS.find(x=>x.id===id); if(!e) return id; return (e.base||e.n).replace(/\{a\}/g,["a","o","e"]["fmn".indexOf(g||"f")]||"a"); };
+function whenTxt(d){ if(!d) return ""; const x=parse(d), diff=Math.round((today-x)/864e5); return diff<=0?"hoy":diff===1?"ayer":diff<7?`hace ${diff} días`:`el ${x.getDate()} de ${MESES[x.getMonth()].slice(0,3)}`; }
+function friendDot(f){ const em=f.last_emos&&Object.keys(f.last_emos).length?f.last_emos:null;
+  return em?`background:${gradient(em,135)}`:(f.last_phys&&f.last_phys.length?"background:repeating-linear-gradient(135deg,var(--sunk) 0 4px,var(--line) 4px 5px)":"background:var(--sunk)"); }
+function friendMood(f){ const em=f.last_emos&&Object.keys(f.last_emos).length?Object.entries(f.last_emos).sort((a,b)=>b[1]-a[1]).map(([i])=>emoNameG(i,f.gender)).slice(0,2).join(" + "):(f.last_phys&&f.last_phys.length?f.last_phys.map(i=>emoNameG(i,f.gender)).join(" + "):"");
+  return em?`${em} · ${whenTxt(f.last_day)}`:"Aún no ha registrado nada"; }
+async function loadSocial(){ if(!sb||!USER) return;
+  const {data,error}=await sb.rpc("social_overview"); if(error){ toast("No se ha podido cargar Social"); return; }
+  SOC={friends:data.filter(r=>r.kind==="friend"),received:data.filter(r=>r.kind==="received"),sent:data.filter(r=>r.kind==="sent")};
+  document.getElementById("navDot").hidden=!SOC.received.length; }
+async function myHandle(){ if(PROFILE&&PROFILE.handle) return PROFILE.handle;
+  const {data}=await sb.from("profiles").select("handle").eq("id",USER.id).maybeSingle(); if(data&&data.handle){ PROFILE={...(PROFILE||{}),handle:data.handle}; persist(); } return data&&data.handle; }
+async function renderSocial(){
+  myHandle().then(h=>document.getElementById("myHandle").textContent=h?"@"+h:"—");
+  await loadSocial(); paintSocial(); }
+function paintSocial(){
+  const row=(f,right)=>`<div class="frow" data-id="${f.id}"><span class="fdot" style="${friendDot(f)}"></span><span class="fn"><b>${esc(f.alias||f.name||"@"+f.handle)}</b><small>${f.kind==="friend"?esc(friendMood(f)):"@"+esc(f.handle)}</small></span>${right}</div>`;
+  const fl=document.getElementById("friendList");
+  fl.innerHTML=SOC.friends.length?SOC.friends.map(f=>row(f,'<span class="chev">›</span>')).join(""):`<p class="note">Aún no tienes amigos en Mood. ¡Invita a alguien!</p>`;
+  fl.querySelectorAll(".frow").forEach(r=>r.onclick=()=>openFriend(SOC.friends.find(f=>f.id===r.dataset.id)));
+  document.getElementById("reqCard").hidden=!SOC.received.length; document.getElementById("reqCount").textContent=SOC.received.length||"";
+  const rl=document.getElementById("reqList"); rl.innerHTML=SOC.received.map(f=>row(f,`<span class="acts"><button class="mini ok" data-a="1">Aceptar</button><button class="mini" data-a="0">Rechazar</button></span>`)).join("");
+  rl.querySelectorAll(".frow").forEach(r=>r.querySelectorAll("button").forEach(b=>b.onclick=async e=>{ e.stopPropagation(); b.disabled=true;
+    const {error}=await sb.rpc("social_respond",{other:r.dataset.id,accept:b.dataset.a==="1"}); if(error){ toast("Error: "+error.message); return; }
+    toast(b.dataset.a==="1"?"¡Ahora sois amigos!":"Solicitud rechazada"); await loadSocial(); paintSocial(); }));
+  document.getElementById("sentCard").hidden=!SOC.sent.length;
+  const sl=document.getElementById("sentList"); sl.innerHTML=SOC.sent.map(f=>row(f,`<button class="mini">Cancelar</button>`)).join("");
+  sl.querySelectorAll(".frow").forEach(r=>r.querySelector("button").onclick=async()=>{ await sb.rpc("social_remove",{other:r.dataset.id}); await loadSocial(); paintSocial(); });
+}
+let sT;
+document.getElementById("sSearch").oninput=e=>{ clearTimeout(sT); const q=e.target.value.trim(), box=document.getElementById("sResults");
+  if(q.replace("@","").length<2){ box.innerHTML=""; return; }
+  sT=setTimeout(async()=>{ const {data,error}=await sb.rpc("social_search",{q}); if(error){ box.innerHTML=`<p class="note">No se ha podido buscar</p>`; return; }
+    if(!data.length){ box.innerHTML=`<p class="note">No hay nadie con ese usuario. Puedes invitarle con tu enlace.</p>`; return; }
+    const lab={none:"Añadir",sent:"Enviada",received:"Aceptar",friend:"Amigos"};
+    box.innerHTML=data.map(u=>`<div class="frow" data-id="${u.id}"><span class="fdot"></span><span class="fn"><b>${esc(u.name)}</b><small>@${esc(u.handle)}</small></span><button class="mini ${u.relation==="none"||u.relation==="received"?"ok":""}" ${u.relation==="sent"||u.relation==="friend"?"disabled":""}>${lab[u.relation]}</button></div>`).join("");
+    box.querySelectorAll(".frow").forEach(r=>{ const b=r.querySelector("button"); b.onclick=async()=>{ b.disabled=true;
+      const {data:res,error}=await sb.rpc("social_request",{target:r.dataset.id}); if(error){ toast("Error: "+error.message); b.disabled=false; return; }
+      b.textContent=res==="friend"?"Amigos":"Enviada"; b.classList.remove("ok"); toast(res==="friend"?"¡Ahora sois amigos!":"Solicitud enviada"); await loadSocial(); paintSocial(); }; });
+  },300); };
+document.getElementById("inviteBtn").onclick=async()=>{ const h=await myHandle(); if(!h){ toast("Un momento, estamos creando tu usuario"); return; }
+  const url=location.origin+location.pathname+"?invite="+h, text=`${NAME?NAME+" te invita":"Te invito"} a Mood, un diario de emociones en colores. Así nos vemos por allí 💛`;
+  if(navigator.share){ try{ await navigator.share({title:"Mood",text,url}); }catch(e){} }
+  else { try{ await navigator.clipboard.writeText(text+" "+url); toast("Enlace copiado. Pégalo donde quieras"); }catch(e){ prompt("Copia tu enlace:",url); } } };
+function openFriend(f){ if(!f) return;
+  const host=document.getElementById("sheetHost");
+  host.innerHTML=`<div class="sheetbg" id="sheetBg"><div class="sheet" role="dialog" aria-modal="true">
+    <div class="head"><div><div class="label">@${esc(f.handle)}</div><h1>${esc(f.alias||f.name)}</h1></div><button class="iconbtn" id="closeSheet" aria-label="Cerrar">✕</button></div>
+    <div class="orbwrap"><div class="orb sm" style="${friendDot(f)}"></div><div><div class="label">Su última emoción</div><div class="orbtxt">${esc(friendMood(f))}</div></div></div>
+    <div class="card"><h2>Alias</h2><p class="note">Solo lo ves tú. Si lo dejas vacío, verás su nombre: ${esc(f.name)}.</p><input type="text" id="aliasIn" maxlength="30" value="${esc(f.alias||"")}" placeholder="${esc(f.name)}"><button class="btn" id="aliasSave">Guardar alias</button></div>
+    <button class="btn ghost wide" id="unfriend">Quitar de amigos</button></div></div>`;
+  const close=()=>host.innerHTML="";
+  document.getElementById("closeSheet").onclick=close; document.getElementById("sheetBg").onclick=e=>{ if(e.target.id==="sheetBg") close(); };
+  document.getElementById("aliasSave").onclick=async()=>{ const v=document.getElementById("aliasIn").value.trim();
+    const {error}=v?await sb.from("friend_alias").upsert({owner:USER.id,friend:f.id,alias:v}):await sb.from("friend_alias").delete().eq("friend",f.id);
+    if(error){ toast("No se ha podido guardar"); return; } toast("Alias guardado"); close(); await loadSocial(); paintSocial(); };
+  let armed=false; document.getElementById("unfriend").onclick=async e=>{ if(!armed){ armed=true; e.target.textContent=`¿Seguro? Toca otra vez para quitar a ${f.alias||f.name}`; return; }
+    await sb.rpc("social_remove",{other:f.id}); toast("Ya no sois amigos en Mood"); close(); await loadSocial(); paintSocial(); };
+}
+async function handleInvite(){ let inv=null; try{ inv=localStorage.getItem(INV_KEY); }catch(e){} if(!inv||!sb) return false;
+  try{ localStorage.removeItem(INV_KEY); }catch(e){}
+  const {data,error}=await sb.rpc("social_join",{h:inv}); if(error||!data||!data[0]) return false;
+  const r=data[0]; if(r.result==="friend"){ toast(`¡Ahora eres amig${gx("{a}")} de ${r.name}!`); show("social"); return true; }
+  return false; }
+
 // ================= ARRANQUE =================
 // Pantalla de carga → (sin sesión) landing → (primera vez) nombre y trato → app
 const splashMin=new Promise(r=>setTimeout(r,1500));
@@ -1669,7 +1769,8 @@ function hideSplash(){ const sp=document.getElementById("splash"); sp.classList.
 function showScreen(id){ ["landing","onboard","app","nav"].forEach(x=>document.getElementById(x).hidden = x!==id && !(id==="app"&&x==="nav")); }
 function enterApp(){ applyGender(); showScreen("app");
   if(new URLSearchParams(location.search).get("v")==="hoy"){ setEditDate(today); show("hoy"); history.replaceState(null,"",location.pathname); }
-  else { setEditDate(defaultDate()); show("cal"); } }
+  else { setEditDate(defaultDate()); show("cal"); }
+  handleInvite(); loadSocial(); }
 function showOnboarding(){
   showScreen("onboard"); let g=GEN||"f";
   const meta=(USER&&USER.user_metadata)||{}; const n=document.getElementById("obName"); n.value=NAME||(meta.full_name||meta.name||"").split(" ")[0]||"";
@@ -1690,7 +1791,7 @@ async function boot(){
   sb.auth.onAuthStateChange((ev,session)=>{ if(session&&!USER) startWith(session.user); });
   let session=null; try{ ({data:{session}}=await sb.auth.getSession()); }catch(e){}
   if(session) return startWith(session.user);
-  await splashMin; if(!USER){ hideSplash(); showScreen("landing"); }
+  await splashMin; if(!USER){ hideSplash(); showScreen("landing"); try{ document.getElementById("invitedNote").hidden=!localStorage.getItem(INV_KEY); }catch(e){} }
 }
 applyGender(); boot();
 if("serviceWorker" in navigator && location.protocol.startsWith("http")) addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
