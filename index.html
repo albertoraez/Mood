@@ -7,7 +7,7 @@
 <script>try{var t=localStorage.getItem('mood-theme');if(t&&t!=='auto')document.documentElement.dataset.theme=t;}catch(e){}</script>
 <title>Mood</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="favicon.ico?v=2" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=Nunito:wght@400;600;800;900&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400;500;600;700&family=Anton&family=Instrument+Serif:ital@0;1&family=Manrope:wght@500;700;800&display=swap">
 <style>
 /* Layout: app móvil de una columna; calendario en el centro, menú inferior Hoy · Calendario · Ajustes; recap a pantalla completa tipo historias */
@@ -49,6 +49,10 @@ h2{font-family:var(--display);font-weight:600;font-size:1.15rem;margin:0}
 @keyframes shift{to{background-position:100% 0}}
 
 /* mes */
+
+#calWrap{position:relative;overflow:hidden;touch-action:pan-y;padding:4px;margin:-4px;user-select:none;-webkit-user-select:none}
+#calBody{will-change:transform}
+.calpeek{position:absolute;top:4px;left:4px;right:4px;pointer-events:none}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .cal .dow{text-align:center;font-size:.7rem;font-weight:900;color:var(--muted)}
 .day{aspect-ratio:1;max-width:100%;border:0;border-radius:14px;font-weight:900;font-size:.85rem;color:#1c1626;background:var(--sunk);cursor:pointer;position:relative;font-variant-numeric:tabular-nums;transition:transform .15s}
@@ -331,7 +335,7 @@ nav button[aria-current="true"]::before{background:var(--grad);height:3px}
 .rtop{position:absolute;top:calc(env(safe-area-inset-top,0px) + 24px);right:12px;z-index:8;display:flex;gap:8px}
 .rtop button{border:0;background:#0004;backdrop-filter:blur(8px);color:#fff;width:38px;height:38px;border-radius:50%;font-size:1rem;cursor:pointer}
 .rbrand{position:absolute;top:calc(env(safe-area-inset-top,0px) + 32px);left:16px;z-index:7;font-weight:900;font-size:.72rem;letter-spacing:.18em;opacity:.8}
-.tapzone{position:absolute;inset:0;z-index:4;display:flex}
+.tapzone{position:absolute;inset:0;z-index:4;display:flex;touch-action:none;user-select:none;-webkit-user-select:none}
 .tapzone div{flex:1}.tapzone div:last-child{flex:2}
 .slide{position:absolute;inset:0;z-index:5;pointer-events:none;display:flex;flex-direction:column;justify-content:center;gap:18px;color:var(--ink,#fff);
   padding:calc(env(safe-area-inset-top,0px) + 70px) max(26px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 120px) max(26px,env(safe-area-inset-left,0px))}
@@ -551,7 +555,7 @@ nav{transform:translateZ(0)}
     </div>
     <div class="seg" role="group" aria-label="Vista"><button id="segMes" aria-pressed="true">Mes</button><button id="segAno" aria-pressed="false">Año</button></div>
     <div id="recapSlot"></div>
-    <div id="calBody"></div>
+    <div id="calWrap"><div id="calBody"></div></div>
   </section>
 
   <!-- HOY (editor) -->
@@ -757,7 +761,55 @@ function show(v){
   if(v==="cal") renderCal(); if(v==="hoy") renderHoy(); if(v==="ajustes") renderAjustes(); if(v==="social") renderSocial();
   scrollTo(0,0);
 }
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{ if(b.dataset.v==="hoy") setEditDate(defaultDate()); show(b.dataset.v); });
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{ if(b.dataset.v==="hoy" && view!=="hoy"){ const k=editDate&&iso(editDate); setEditDate(k&&draftDirty(k)?editDate:defaultDate()); } show(b.dataset.v); });
+
+
+// ================= DESLIZAR CON EL DEDO (calendario y recap) =================
+// El contenido sigue al dedo y asoma el siguiente. Se ignoran los toques a menos de 24 px del borde
+// para no chocar con el gesto «atrás» del móvil. Si el gesto es más vertical que horizontal, se deja hacer scroll.
+function attachSwipe(el,o){
+  let d=null, peek=null, busy=false;
+  const reset=(st)=>{ st.style.transition="none"; st.style.transform=""; st.style.opacity=""; };
+  const clearPeek=()=>{ if(peek){ peek.remove(); peek=null; } };
+  el.addEventListener("pointerdown",e=>{
+    if(busy||(e.pointerType==="mouse"&&e.button!==0)) return;
+    const edge=24; if(e.clientX<edge||e.clientX>innerWidth-edge) return;
+    d={x:e.clientX,y:e.clientY,t:performance.now(),dx:0,on:false,dir:0,ok:false,id:e.pointerId};
+    o.down&&o.down(d);
+  });
+  el.addEventListener("pointermove",e=>{
+    if(!d||e.pointerId!==d.id) return;
+    const dx=e.clientX-d.x, dy=e.clientY-d.y;
+    if(!d.on){
+      if(Math.abs(dx)<8&&Math.abs(dy)<8) return;
+      if(Math.abs(dy)>Math.abs(dx)){ const dd=d; d=null; o.up&&o.up(dd); return; }
+      d.on=true; try{ el.setPointerCapture(e.pointerId); }catch(_){}
+      o.start&&o.start(d);
+    }
+    const dir=dx<0?1:-1, w=o.width(), st=o.stage();
+    if(dir!==d.dir){ d.dir=dir; clearPeek(); d.ok=o.canGo(dir); if(d.ok){ peek=o.peek(dir); } }
+    d.dx=dx; const eff=d.ok?dx:dx*.2;
+    st.style.transition="none"; st.style.transform=`translateX(${eff}px)`;
+    if(o.fade) st.style.opacity=d.ok?1-Math.min(.5,Math.abs(dx)/w):1;
+    if(peek){ peek.style.transition="none"; peek.style.transform=`translateX(${(dir>0?w:-w)+eff}px)`; }
+  });
+  const end=e=>{
+    if(!d||(e&&e.pointerId!==d.id)) return;
+    const dd=d; d=null; o.up&&o.up(dd); if(!dd.on) return;
+    const st=o.stage(), w=o.width(), v=Math.abs(dd.dx)/Math.max(1,performance.now()-dd.t);
+    const commit=dd.ok && (Math.abs(dd.dx)>w*.28 || (Math.abs(dd.dx)>w*.1 && v>.45));
+    const tr="transform .3s cubic-bezier(.2,.8,.2,1), opacity .3s";
+    st.style.transition=tr; if(peek) peek.style.transition=tr;
+    if(commit){
+      busy=true; st.style.transform=`translateX(${dd.dir>0?-w:w}px)`; if(o.fade) st.style.opacity=0; if(peek) peek.style.transform="translateX(0)";
+      setTimeout(()=>{ reset(st); clearPeek(); busy=false; o.commit(dd.dir); },300);
+    } else {
+      st.style.transform=""; st.style.opacity="";
+      if(peek){ const pe=peek; peek=null; pe.style.transform=`translateX(${dd.dir>0?w:-w}px)`; setTimeout(()=>pe.remove(),320); }
+    }
+  };
+  el.addEventListener("pointerup",end); el.addEventListener("pointercancel",end);
+}
 
 // ================= CALENDARIO =================
 let calMode="mes";
@@ -780,16 +832,18 @@ function renderRecapSlot(){
     if(IS_DEV) document.getElementById("peek").onclick = openRecap;
   } else slot.innerHTML="";
 }
+let calTarget=null; // si no es null, se pinta ahí (vista previa del mes/año vecino al deslizar)
 function renderCal(){
-  renderRecapSlot();
+  const main=!calTarget;
+  if(main){ renderRecapSlot();
   document.getElementById("segMes").setAttribute("aria-pressed",calMode==="mes");
-  document.getElementById("segAno").setAttribute("aria-pressed",calMode==="ano");
-  const body = document.getElementById("calBody");
+  document.getElementById("segAno").setAttribute("aria-pressed",calMode==="ano"); }
+  const body = calTarget || document.getElementById("calBody");
   if(calMode==="mes"){
     const y=calMonth.getFullYear(), m=calMonth.getMonth();
-    document.getElementById("calKicker").textContent = y;
-    document.getElementById("calTitle").textContent = cap(MESES[m]);
-    document.getElementById("calNext").disabled = y===today.getFullYear() && m===today.getMonth();
+    if(main) document.getElementById("calKicker").textContent = y;
+    if(main) document.getElementById("calTitle").textContent = cap(MESES[m]);
+    if(main) document.getElementById("calNext").disabled = y===today.getFullYear() && m===today.getMonth();
     let h = `<div class="cal">`+["L","M","X","J","V","S","D"].map(d=>`<div class="dow">${d}</div>`).join("");
     const off=(new Date(y,m,1).getDay()+6)%7; for(let i=0;i<off;i++) h+=`<div></div>`;
     const n=new Date(y,m+1,0).getDate(); const tot={};
@@ -808,9 +862,9 @@ function renderCal(){
     body.querySelectorAll(".day[data-k]").forEach(b=>b.onclick=()=>openDay(b.dataset.k));
   } else {
     const y=calYear;
-    document.getElementById("calKicker").textContent = "Resumen del año";
-    document.getElementById("calTitle").textContent = y;
-    document.getElementById("calNext").disabled = y>=today.getFullYear();
+    if(main) document.getElementById("calKicker").textContent = "Resumen del año";
+    if(main) document.getElementById("calTitle").textContent = y;
+    if(main) document.getElementById("calNext").disabled = y>=today.getFullYear();
     let h = `<div class="year">`; const tot={}; let count=0, posW=0, allW=0;
     const strip=[];
     for(let m=0;m<12;m++){
@@ -841,6 +895,16 @@ document.getElementById("segMes").onclick=()=>{ calMode="mes"; renderCal(); };
 document.getElementById("segAno").onclick=()=>{ calMode="ano"; calYear=calMonth.getFullYear(); renderCal(); };
 document.getElementById("calPrev").onclick=()=>{ if(calMode==="mes") calMonth.setMonth(calMonth.getMonth()-1); else calYear--; renderCal(); };
 document.getElementById("calNext").onclick=()=>{ if(calMode==="mes") calMonth.setMonth(calMonth.getMonth()+1); else calYear++; renderCal(); };
+const calShift=dir=>{ if(calMode==="mes") calMonth.setMonth(calMonth.getMonth()+dir); else calYear+=dir; };
+attachSwipe(document.getElementById("calWrap"),{
+  stage:()=>document.getElementById("calBody"),
+  width:()=>document.getElementById("calWrap").clientWidth,
+  canGo:dir=> dir<0 || (calMode==="mes" ? !(calMonth.getFullYear()===today.getFullYear()&&calMonth.getMonth()===today.getMonth()) : calYear<today.getFullYear()),
+  peek:dir=>{ const pm=new Date(calMonth), py=calYear; calShift(dir);
+    const el=document.createElement("div"); el.className="calpeek"; calTarget=el; renderCal(); calTarget=null;
+    calMonth=pm; calYear=py; document.getElementById("calWrap").appendChild(el); return el; },
+  commit:dir=>{ calShift(dir); renderCal(); }
+});
 
 // Hoja de un día: sólo lectura + botón editar
 function openDay(k){
@@ -870,11 +934,14 @@ function defaultDate(){
   const y = addDays(today,-1);
   return (new Date().getHours()<14 && !db.days[iso(y)]) ? y : new Date(today);
 }
+// Borradores en memoria por día: si cambias de pestaña o de día sin guardar, siguen ahí hasta cerrar la app
+const DRAFTS={};
+function draftDirty(k){ const d=DRAFTS[k]; if(!d) return false; const r=db.days[k]; const a=JSON.stringify({...(r||{emos:{},phys:[],people:[],note:""}),demo:undefined}); return JSON.stringify({...d,demo:undefined})!==a; }
 function setEditDate(d){
   editDate = new Date(d);
-  const r = db.days[iso(editDate)];
-  draft = r ? JSON.parse(JSON.stringify(r)) : {emos:{},phys:[],people:[],note:""};
-  delete draft.demo;
+  const k = iso(editDate);
+  if(!DRAFTS[k]){ const r = db.days[k]; DRAFTS[k] = r ? JSON.parse(JSON.stringify(r)) : {emos:{},phys:[],people:[],note:""}; delete DRAFTS[k].demo; }
+  draft = DRAFTS[k];
 }
 function renderHoy(){
   const k=iso(editDate), isT=k===iso(today), isY=k===iso(addDays(today,-1));
@@ -1118,33 +1185,21 @@ function openRecap(){
   document.getElementById("rpause").onclick=()=>setPause(!paused);
   // Deslizar como en Instagram: la story sigue al dedo y asoma la siguiente.
   // Hay que arrastrar bastante (40 % del ancho, o un gesto rápido) para cambiar. Sin taps laterales.
-  const tz=document.querySelector(".tapzone"), story=document.getElementById("story"); let holdT, held=false, drag=null, peekEl=null, busy=false;
-  const W=()=>story.clientWidth;
-  const clearPeek=()=>{ if(peekEl){ peekEl.remove(); peekEl=null; } };
-  const makePeek=i=>{ clearPeek(); const s=slides[i]; if(!s) return;
-    peekEl=document.createElement("div"); peekEl.className="slide peek"; peekEl.style.setProperty("--ink",s.ink||"#fff");
-    peekEl.style.background=`radial-gradient(circle at 15% 20%,${s.bg[1]}cc,transparent 55%),radial-gradient(circle at 85% 60%,${s.bg[2]}cc,transparent 55%),radial-gradient(circle at 30% 95%,${s.bg[3]}aa,transparent 50%),${s.bg[0]}`;
-    peekEl.innerHTML=gx(s.html); peekEl.querySelectorAll("[data-count]").forEach(e=>e.textContent=e.dataset.count+(e.dataset.suf||""));
-    story.insertBefore(peekEl,document.getElementById("flash")); };
-  tz.onpointerdown=e=>{ if(busy) return; held=false; drag={x:e.clientX,t:performance.now(),dx:0,on:false,dir:0,ok:false};
-    try{ tz.setPointerCapture(e.pointerId); }catch(_){}
-    holdT=setTimeout(()=>{ if(drag&&!drag.on){ held=true; setPause(true,true); } },350); };
-  tz.onpointermove=e=>{ if(!drag) return; const dx=e.clientX-drag.x;
-    if(!drag.on){ if(Math.abs(dx)<10) return; drag.on=true; clearTimeout(holdT); if(held){ held=false; setPause(false,true); } }
-    const dir=dx<0?1:-1, tgt=si+dir, ok=dir>0?(ready&&!slides[si].last&&tgt<slides.length):tgt>=0;
-    if(dir!==drag.dir){ drag.dir=dir; ok?makePeek(tgt):clearPeek(); }
-    drag.ok=ok; drag.dx=dx; const eff=ok?dx:dx*.18, sl=document.getElementById("slide");
-    sl.style.transition="none"; sl.style.transform=`translateX(${eff}px)`; sl.style.opacity=ok?1-Math.min(.6,Math.abs(dx)/W()):1;
-    if(peekEl){ peekEl.style.transition="none"; peekEl.style.transform=`translateX(${(dir>0?W():-W())+eff}px)`; } };
-  const endDrag=()=>{ clearTimeout(holdT); if(held){ held=false; setPause(false,true); drag=null; return; }
-    const d=drag; drag=null; if(!d||!d.on) return;
-    const sl=document.getElementById("slide"), w=W(), v=Math.abs(d.dx)/Math.max(1,performance.now()-d.t);
-    const commit=d.ok && (Math.abs(d.dx)>w*.4 || (Math.abs(d.dx)>w*.2 && v>.6));
-    const tr="transform .32s cubic-bezier(.2,.8,.2,1), opacity .32s"; sl.style.transition=tr; if(peekEl) peekEl.style.transition=tr;
-    if(commit){ busy=true; sl.style.transform=`translateX(${d.dir>0?-w:w}px)`; sl.style.opacity=0; if(peekEl) peekEl.style.transform="translateX(0)";
-      setTimeout(()=>{ sl.style.transition="none"; sl.style.transform=""; sl.style.opacity=""; go(si+d.dir); clearPeek(); busy=false; },330);
-    } else { sl.style.transform=""; sl.style.opacity=""; if(peekEl){ const pe=peekEl; pe.style.transform=`translateX(${d.dir>0?w:-w}px)`; setTimeout(()=>{ if(pe===peekEl) clearPeek(); },340); } } };
-  tz.onpointerup=endDrag; tz.onpointercancel=endDrag;
+  const tz=document.querySelector(".tapzone"), story=document.getElementById("story"); let holdT, held=false;
+  const makePeek=i=>{ const s=slides[i]; if(!s) return null;
+    const el=document.createElement("div"); el.className="slide peek"; el.style.setProperty("--ink",s.ink||"#fff");
+    el.style.background=`radial-gradient(circle at 15% 20%,${s.bg[1]}cc,transparent 55%),radial-gradient(circle at 85% 60%,${s.bg[2]}cc,transparent 55%),radial-gradient(circle at 30% 95%,${s.bg[3]}aa,transparent 50%),${s.bg[0]}`;
+    el.innerHTML=gx(s.html); el.querySelectorAll("[data-count]").forEach(e=>e.textContent=e.dataset.count+(e.dataset.suf||""));
+    story.insertBefore(el,document.getElementById("flash")); return el; };
+  attachSwipe(tz,{
+    stage:()=>document.getElementById("slide"), width:()=>story.clientWidth, fade:true,
+    canGo:dir=> dir>0 ? (ready&&!slides[si].last&&si+1<slides.length) : si>0,
+    peek:dir=>makePeek(si+dir),
+    commit:dir=>go(si+dir),
+    down:()=>{ held=false; clearTimeout(holdT); holdT=setTimeout(()=>{ held=true; setPause(true,true); },350); },
+    start:()=>{ clearTimeout(holdT); if(held){ held=false; setPause(false,true); } },
+    up:()=>{ clearTimeout(holdT); if(held){ held=false; setPause(false,true); } }
+  });
   document.getElementById("nextBtn").onclick=()=>go(si+1);
   document.addEventListener("keydown",recapKeys);
   startAudio(); fxStart();
