@@ -190,7 +190,9 @@ input:focus,textarea:focus{outline:none;border-color:var(--fg)}
 .person button{font-size:.82rem}
 nav{border-top:1px solid var(--line);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);gap:0;padding-top:4px}
 nav button{font-weight:500;font-size:.78rem;padding:12px 6px;border-radius:0;position:relative}
-nav button .ic{display:none}
+nav button .ic{display:block;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+nav button .ic .f{fill:currentColor;stroke:none}
+nav button[aria-current="true"] .ic{transform:scale(1.12);stroke-width:2.2}
 nav button[aria-current="true"]{background:none;color:var(--fg)}
 nav button[aria-current="true"]::before{content:"";position:absolute;top:-5px;left:30%;right:30%;height:2px;background:var(--fg);border-radius:2px}
 .toast{border-radius:10px;font-weight:500;font-size:.88rem}
@@ -473,7 +475,7 @@ cite{font-style:normal;font-weight:900;font-size:.9rem;opacity:.85;letter-spacin
 .mini:disabled{opacity:.55;cursor:default}
 .me{font-size:.9rem;color:var(--muted)}.me b{color:var(--fg);font-weight:600}
 .badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:#f0479b;color:#fff;font:700 .72rem var(--body);vertical-align:2px}
-.ndot{position:absolute;top:9px;right:calc(50% - 26px);width:8px;height:8px;border-radius:50%;background:#f0479b}
+.ndot{position:absolute;top:8px;right:calc(50% - 18px);width:8px;height:8px;border-radius:50%;background:#f0479b}
 .invited{margin:0;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-weight:600;text-align:center}
 .invmini{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:4px}
 .invmini .note{text-align:center}
@@ -621,10 +623,10 @@ nav{transform:translateZ(0)}
 </div>
 
 <nav id="nav" hidden>
-  <button data-v="hoy"><span class="ic">✏️</span>Hoy</button>
-  <button data-v="cal"><span class="ic">🗓️</span>Calendario</button>
-  <button data-v="social"><span class="ic">👥</span>Social<i class="ndot" id="navDot" hidden></i></button>
-  <button data-v="ajustes"><span class="ic">⚙️</span>Ajustes</button>
+  <button data-v="hoy" aria-label="Hoy" title="Hoy"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button>
+  <button data-v="cal" aria-label="Calendario" title="Calendario"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="8.5" cy="14.5" r="1.1" class="f"/><circle cx="12" cy="14.5" r="1.1" class="f"/></svg></button>
+  <button data-v="social" aria-label="Social" title="Social"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9.5" r="2.4"/><path d="M15.8 14.6c2.4-.3 4.3 1.2 4.7 4"/></svg><i class="ndot" id="navDot" hidden></i></button>
+  <button data-v="ajustes" aria-label="Ajustes" title="Ajustes"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.2h3.4l.5 2.4a7 7 0 0 1 1.9 1.1l2.3-.8 1.7 2.9-1.8 1.6a7 7 0 0 1 0 2.2l1.8 1.6-1.7 2.9-2.3-.8a7 7 0 0 1-1.9 1.1l-.5 2.4h-3.4l-.5-2.4a7 7 0 0 1-1.9-1.1l-2.3.8-1.7-2.9 1.8-1.6a7 7 0 0 1 0-2.2L3.9 8.8l1.7-2.9 2.3.8a7 7 0 0 1 1.9-1.1z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
 </nav>
 <div id="sheetHost"></div>
 <div id="installHost"></div>
