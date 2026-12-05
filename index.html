@@ -475,6 +475,15 @@ cite{font-style:normal;font-weight:900;font-size:.9rem;opacity:.85;letter-spacin
 .badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:#f0479b;color:#fff;font:700 .72rem var(--body);vertical-align:2px}
 .ndot{position:absolute;top:9px;right:calc(50% - 26px);width:8px;height:8px;border-radius:50%;background:#f0479b}
 .invited{margin:0;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-weight:600;text-align:center}
+.invmini{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:4px}
+.invmini .note{text-align:center}
+.logout{align-self:center;margin-top:8px;border:0;background:none;color:#d64545;font:600 .95rem var(--body);padding:12px 20px;cursor:pointer;border-radius:10px}
+.logout:active{background:var(--sunk)}
+.installsheet{align-items:center;text-align:center;gap:14px;padding-top:28px}
+.installsheet h1{font-size:2rem}
+.installsheet .note.nlead{font-size:1rem;max-width:34ch}
+.ihow{margin:0;padding:14px 16px 14px 36px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;width:100%;display:flex;flex-direction:column;gap:6px;font-size:.92rem}
+.ik{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--sunk);font-size:.8rem;vertical-align:-3px}
 /* ===== temas ===== */
 .themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
 .themes button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 6px 10px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--fg);font:500 .8rem var(--body);cursor:pointer}
@@ -558,14 +567,15 @@ cite{font-style:normal;font-weight:900;font-size:.9rem;opacity:.85;letter-spacin
   <!-- SOCIAL -->
   <section id="v-social" hidden>
     <div class="head"><div><div class="label">Tu gente en Mood</div><h1>Social</h1></div></div>
-    <div class="card invite"><h2>Invita a tus amigos</h2>
-      <p class="note">Comparte tu enlace por WhatsApp, Instagram o donde quieras. Quien entre con él se añadirá como amigo tuyo.</p>
-      <div class="me">Tu usuario <b id="myHandle">…</b></div>
+    <div class="card invite" id="inviteCard"><h2>Invita a tus amigos</h2>
+      <p class="note">Comparte tu enlace de invitación. Cuando alguien entre en Mood con él, os añadiréis como amigos.</p>
+      <div class="me">Tu usuario <b class="myHandle">…</b></div>
       <button class="btn" id="inviteBtn">Invitar amigos</button></div>
     <div class="card"><h2>Buscar</h2><input type="text" id="sSearch" placeholder="Busca por @usuario o correo" autocomplete="off" autocapitalize="off"><div id="sResults" class="slist"></div></div>
     <div class="card" id="reqCard" hidden><h2>Solicitudes <span class="badge" id="reqCount"></span></h2><div id="reqList" class="slist"></div></div>
     <div class="card"><h2>Tus amigos</h2><div id="friendList" class="slist"><p class="note">Cargando…</p></div></div>
     <div class="card" id="sentCard" hidden><h2>Enviadas</h2><div id="sentList" class="slist"></div></div>
+    <div class="invmini" id="inviteMini" hidden><button class="btn ghost wide" id="inviteBtn2">Invitar amigos</button><p class="note">Tu usuario <b class="myHandle">…</b></p></div>
   </section>
 
   <!-- AJUSTES -->
@@ -575,7 +585,7 @@ cite{font-style:normal;font-weight:900;font-size:.9rem;opacity:.85;letter-spacin
       <div class="label">Nombre</div><input type="text" id="setName" maxlength="30">
       <div class="label">Cómo te habla la app</div>
       <div class="seg" id="setGen"><button data-g="f">Femenino</button><button data-g="m">Masculino</button><button data-g="n">Neutro</button></div>
-      <button class="btn ghost" id="logout">Cerrar sesión</button></div>
+</div>
     <div class="card"><h2>Tema</h2><div class="themes" id="themes"><button data-t="auto"><i style="background:linear-gradient(135deg,#f7f6f3 50%,#111110 50%)"></i>Automático</button><button data-t="light"><i style="background:linear-gradient(135deg,#f7f6f3 50%,#141414 50%)"></i>Claro</button><button data-t="dark"><i style="background:linear-gradient(135deg,#111110 50%,#ededea 50%)"></i>Oscuro</button><button data-t="peach"><i style="background:linear-gradient(135deg,#fff3ea 50%,#ff8a5c 50%)"></i>Melocotón</button><button data-t="mint"><i style="background:linear-gradient(135deg,#ecf7f1 50%,#2fae7d 50%)"></i>Menta</button><button data-t="lavender"><i style="background:linear-gradient(135deg,#f2effb 50%,#8b6cf0 50%)"></i>Lavanda</button><button data-t="midnight"><i style="background:linear-gradient(135deg,#0e1424 50%,#7f9cff 50%)"></i>Noche</button></div></div>
     <div class="card"><h2>Tu gente</h2>
       <div class="addp"><input type="text" id="addPerson" placeholder="Añade a alguien" maxlength="30" autocomplete="off"><button class="btn" id="addPersonBtn">Añadir</button></div>
@@ -594,6 +604,7 @@ cite{font-style:normal;font-weight:900;font-size:.9rem;opacity:.85;letter-spacin
       <p class="note" id="devUserInfo"></p>
       <button class="btn ghost" id="importDemo">Asignar datos de Paula</button>
       <button class="btn ghost" id="clearDemo">Quitar datos de Paula</button></div>
+    <button class="logout" id="logout">Cerrar sesión</button>
   </section>
 </div>
 
@@ -604,6 +615,7 @@ cite{font-style:normal;font-weight:900;font-size:.9rem;opacity:.85;letter-spacin
   <button data-v="ajustes"><span class="ic">⚙️</span>Ajustes</button>
 </nav>
 <div id="sheetHost"></div>
+<div id="installHost"></div>
 <div id="recap" hidden></div>
 <div class="toast" id="toast" hidden></div>
 
@@ -1715,10 +1727,11 @@ async function loadSocial(){ if(!sb||!USER) return;
 async function myHandle(){ if(PROFILE&&PROFILE.handle) return PROFILE.handle;
   const {data}=await sb.from("profiles").select("handle").eq("id",USER.id).maybeSingle(); if(data&&data.handle){ PROFILE={...(PROFILE||{}),handle:data.handle}; persist(); } return data&&data.handle; }
 async function renderSocial(){
-  myHandle().then(h=>document.getElementById("myHandle").textContent=h?"@"+h:"—");
+  myHandle().then(h=>document.querySelectorAll(".myHandle").forEach(e=>e.textContent=h?"@"+h:"—"));
   await loadSocial(); paintSocial(); }
 function paintSocial(){
   const row=(f,right)=>`<div class="frow" data-id="${f.id}"><span class="fdot" style="${friendDot(f)}"></span><span class="fn"><b>${esc(f.alias||f.name||"@"+f.handle)}</b><small>${f.kind==="friend"?esc(friendMood(f)):"@"+esc(f.handle)}</small></span>${right}</div>`;
+  const hasF=SOC.friends.length>0; document.getElementById("inviteCard").hidden=hasF; document.getElementById("inviteMini").hidden=!hasF;
   const fl=document.getElementById("friendList");
   fl.innerHTML=SOC.friends.length?SOC.friends.map(f=>row(f,'<span class="chev">›</span>')).join(""):`<p class="note">Aún no tienes amigos en Mood. ¡Invita a alguien!</p>`;
   fl.querySelectorAll(".frow").forEach(r=>r.onclick=()=>openFriend(SOC.friends.find(f=>f.id===r.dataset.id)));
@@ -1742,10 +1755,11 @@ document.getElementById("sSearch").oninput=e=>{ clearTimeout(sT); const q=e.targ
       const {data:res,error}=await sb.rpc("social_request",{target:r.dataset.id}); if(error){ toast("Error: "+error.message); b.disabled=false; return; }
       b.textContent=res==="friend"?"Amigos":"Enviada"; b.classList.remove("ok"); toast(res==="friend"?"¡Ahora sois amigos!":"Solicitud enviada"); await loadSocial(); paintSocial(); }; });
   },300); };
-document.getElementById("inviteBtn").onclick=async()=>{ const h=await myHandle(); if(!h){ toast("Un momento, estamos creando tu usuario"); return; }
-  const url=location.origin+location.pathname+"?invite="+h, text=`${NAME?NAME+" te invita":"Te invito"} a Mood, un diario de emociones en colores. Así nos vemos por allí 💛`;
+const invite=async()=>{ const h=await myHandle(); if(!h){ toast("Un momento, estamos creando tu usuario"); return; }
+  const url=location.origin+location.pathname+"?invite="+h, text=`${NAME?NAME+" te invita":"Te invito"} a Mood, un diario de emociones en colores 💛`;
   if(navigator.share){ try{ await navigator.share({title:"Mood",text,url}); }catch(e){} }
-  else { try{ await navigator.clipboard.writeText(text+" "+url); toast("Enlace copiado. Pégalo donde quieras"); }catch(e){ prompt("Copia tu enlace:",url); } } };
+  else { try{ await navigator.clipboard.writeText(text+" "+url); toast("Enlace copiado. Pégalo donde quieras"); }catch(e){ toast("Tu enlace: "+url); } } };
+document.getElementById("inviteBtn").onclick=invite; document.getElementById("inviteBtn2").onclick=invite;
 function openFriend(f){ if(!f) return;
   const host=document.getElementById("sheetHost");
   host.innerHTML=`<div class="sheetbg" id="sheetBg"><div class="sheet" role="dialog" aria-modal="true">
@@ -1761,6 +1775,32 @@ function openFriend(f){ if(!f) return;
   let armed=false; document.getElementById("unfriend").onclick=async e=>{ if(!armed){ armed=true; e.target.textContent=`¿Seguro? Toca otra vez para quitar a ${f.alias||f.name}`; return; }
     await sb.rpc("social_remove",{other:f.id}); toast("Ya no sois amigos en Mood"); close(); await loadSocial(); paintSocial(); };
 }
+// --- Instalar la app: se ofrece al entrar; «Recuérdamelo más tarde» = como mucho una vez al día ---
+const IS_STANDALONE=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+function maybeAskInstall(){
+  if(IS_STANDALONE) return;
+  let st={}; try{ st=JSON.parse(localStorage.getItem("mood-install")||"{}"); }catch(e){}
+  if(st.done||st.snooze===iso(today)) return;
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  const how = ios ? `<ol class="ihow"><li>Pulsa <b>Compartir</b> <span class="ik">⬆︎</span> abajo en Safari.</li><li>Elige <b>Añadir a pantalla de inicio</b>.</li><li>Pulsa <b>Añadir</b>.</li></ol>`
+    : (installEvt ? "" : `<ol class="ihow"><li>Abre el menú del navegador <span class="ik">⋮</span>.</li><li>Pulsa <b>Instalar aplicación</b> o <b>Añadir a pantalla de inicio</b>.</li></ol>`);
+  const host=document.getElementById("installHost");
+  host.innerHTML=`<div class="sheetbg"><div class="sheet installsheet" role="dialog" aria-modal="true">
+    <img class="l-logo sm" src="icon-512.png" alt="">
+    <h1>Instala Mood</h1>
+    <p class="note nlead">Tenla en tu pantalla de inicio, ábrela de un toque como cualquier app y recibe el aviso diario para rellenar tu día.</p>
+    ${how}
+    <button class="btn wide" id="instOk">${installEvt?"Instalar":"Vale"}</button>
+    <button class="btn ghost wide" id="instLater">Recuérdamelo más tarde</button></div></div>`;
+  const close=()=>host.innerHTML="";
+  document.getElementById("instLater").onclick=()=>{ try{ localStorage.setItem("mood-install",JSON.stringify({snooze:iso(today)})); }catch(e){} close(); };
+  document.getElementById("instOk").onclick=async()=>{
+    if(installEvt){ installEvt.prompt(); const r=await installEvt.userChoice; installEvt=null;
+      try{ localStorage.setItem("mood-install",JSON.stringify(r.outcome==="accepted"?{done:true}:{snooze:iso(today)})); }catch(e){} }
+    else { try{ localStorage.setItem("mood-install",JSON.stringify({snooze:iso(today)})); }catch(e){} }
+    close(); };
+}
+addEventListener("appinstalled",()=>{ try{ localStorage.setItem("mood-install",JSON.stringify({done:true})); }catch(e){} document.getElementById("installHost").innerHTML=""; });
 async function handleInvite(){ let inv=null; try{ inv=localStorage.getItem(INV_KEY); }catch(e){} if(!inv||!sb) return false;
   try{ localStorage.removeItem(INV_KEY); }catch(e){}
   const {data,error}=await sb.rpc("social_join",{h:inv}); if(error||!data||!data[0]) return false;
@@ -1775,7 +1815,7 @@ function showScreen(id){ ["landing","onboard","app","nav"].forEach(x=>document.g
 function enterApp(){ applyGender(); showScreen("app");
   if(new URLSearchParams(location.search).get("v")==="hoy"){ setEditDate(today); show("hoy"); history.replaceState(null,"",location.pathname); }
   else { setEditDate(defaultDate()); show("cal"); }
-  handleInvite(); loadSocial(); }
+  handleInvite(); loadSocial(); setTimeout(maybeAskInstall,900); }
 function showOnboarding(){
   showScreen("onboard"); let g=GEN||"f";
   const meta=(USER&&USER.user_metadata)||{}; const n=document.getElementById("obName"); n.value=NAME||(meta.full_name||meta.name||"").split(" ")[0]||"";
