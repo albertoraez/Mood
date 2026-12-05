@@ -453,6 +453,7 @@ cite{font-style:normal;font-weight:900;font-size:.9rem;opacity:.85;letter-spacin
 #recap .arch{filter:drop-shadow(0 3px 2px #0009) drop-shadow(0 6px 24px #0008)}
 #recap .slide[style*="2a1500"] p,#recap .slide[style*="2a1500"] .big,#recap .slide[style*="2a1500"] .mega{text-shadow:0 1px 14px #fff8}
 #recap .glass{background:#0a071066;border-color:#ffffff33}
+.hdate{font-family:var(--body);font-weight:500;font-size:.5em;letter-spacing:0;color:var(--muted);vertical-align:.35em;margin-left:.15em;white-space:nowrap}
 /* ===== temas ===== */
 .themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
 .themes button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 6px 10px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--fg);font:500 .8rem var(--body);cursor:pointer}
@@ -813,7 +814,9 @@ function setEditDate(d){
 function renderHoy(){
   const k=iso(editDate), isT=k===iso(today), isY=k===iso(addDays(today,-1));
   document.getElementById("hoyKicker").textContent = isT||isY ? "Resumen del día" : "Editando un día pasado";
-  document.getElementById("hoyTitle").textContent = isT ? (NAME?`¿Qué tal hoy, ${NAME}?`:"¿Qué tal hoy?") : isY ? (NAME?`¿Qué tal ayer, ${NAME}?`:"¿Qué tal ayer?") : cap(editDate.toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"}));
+  const dd=String(editDate.getDate()).padStart(2,"0")+"/"+String(editDate.getMonth()+1).padStart(2,"0");
+  const ht=document.getElementById("hoyTitle"); ht.textContent = (isT||isY) ? (isT ? (NAME?`¿Qué tal hoy, ${NAME}?`:"¿Qué tal hoy?") : isY ? (NAME?`¿Qué tal ayer, ${NAME}?`:"¿Qué tal ayer?") : cap(editDate.toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"})))+" " : (isT ? (NAME?`¿Qué tal hoy, ${NAME}?`:"¿Qué tal hoy?") : isY ? (NAME?`¿Qué tal ayer, ${NAME}?`:"¿Qué tal ayer?") : cap(editDate.toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"})));
+  if(isT||isY){ const sp=document.createElement("span"); sp.className="hdate"; sp.textContent=dd; ht.appendChild(sp); }
   document.getElementById("segAyer").setAttribute("aria-pressed",isY);
   document.getElementById("segHoy").setAttribute("aria-pressed",isT);
   renderEmos(); renderPhys(); renderPeople();
