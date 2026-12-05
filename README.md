@@ -6,7 +6,3 @@ Diario emocional diario con calendario de colores y un **MoodRecap** anual estil
 - Los datos se guardan en el navegador (`localStorage`).
 - La música del recap se sintetiza en directo con Web Audio (sin archivos de audio).
 
-## Publicar con GitHub Pages
-1. Sube estos archivos a un repositorio.
-2. Settings → Pages → Branch: `main` / carpeta raíz → Save.
-3. La web quedará en `https://<tu-usuario>.github.io/<repo>/`.
