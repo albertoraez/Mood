@@ -532,7 +532,11 @@ cite{font-style:normal;font-weight:900;font-size:.9rem;opacity:.85;letter-spacin
 .emo .n{font-size:.98rem}
 .chip{min-height:42px;padding:9px 16px}
 /* sin rebote al llegar arriba o abajo: la barra de abajo queda fija */
+/* Rebote: el contenido de la app se desplaza dentro de su propio contenedor (con rebote),
+   la página no se mueve y la barra de abajo queda quieta */
 html,body{overscroll-behavior:none}
+body.inapp{position:fixed;inset:0;overflow:hidden}
+body.inapp #app{position:fixed;top:0;bottom:0;left:0;right:0;margin:0 auto;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:auto}
 nav{transform:translateZ(0)}
 /* --- barra inferior estilo iPhone --- */
 nav{padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))!important;gap:0}
@@ -850,7 +854,7 @@ function show(v){
   ["cal","hoy","social","ajustes"].forEach(x=>document.getElementById("v-"+x).hidden = x!==v);
   document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-current", b.dataset.v===v));
   if(v==="cal") renderCal(); if(v==="hoy") renderHoy(); if(v==="ajustes") renderAjustes(); if(v==="social") renderSocial();
-  scrollTo(0,0);
+  const ap=document.getElementById("app"); if(ap) ap.scrollTop=0; scrollTo(0,0);
 }
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{ if(b.dataset.v==="hoy" && view!=="hoy"){ const k=editDate&&iso(editDate); setEditDate(k&&draftDirty(k)?editDate:defaultDate()); } show(b.dataset.v); });
 
@@ -2049,7 +2053,7 @@ async function handleInvite(){ let inv=null; try{ inv=localStorage.getItem(INV_K
 // Pantalla de carga → (sin sesión) landing → (primera vez) nombre y trato → app
 const splashMin=new Promise(r=>setTimeout(r,1500));
 function hideSplash(){ const sp=document.getElementById("splash"); sp.classList.add("out"); setTimeout(()=>sp.remove(),600); }
-function showScreen(id){ ["landing","onboard","app","nav"].forEach(x=>document.getElementById(x).hidden = x!==id && !(id==="app"&&x==="nav")); }
+function showScreen(id){ document.body.classList.toggle("inapp",id==="app"); ["landing","onboard","app","nav"].forEach(x=>document.getElementById(x).hidden = x!==id && !(id==="app"&&x==="nav")); }
 function enterApp(){ applyGender(); showScreen("app");
   if(new URLSearchParams(location.search).get("v")==="hoy"){ setEditDate(today); show("hoy"); history.replaceState(null,"",location.pathname); }
   else { setEditDate(defaultDate()); show("cal"); }
