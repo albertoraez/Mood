@@ -1910,7 +1910,7 @@ async function myHandle(){ if(PROFILE&&PROFILE.handle) return PROFILE.handle;
   const {data}=await sb.from("profiles").select("handle").eq("id",USER.id).maybeSingle(); if(data&&data.handle){ PROFILE={...(PROFILE||{}),handle:data.handle}; persist(); } return data&&data.handle; }
 
 // ---------- Social vistoso: sólo se ve la última emoción de cada amigo ----------
-const RX=["❤️","🔥","🤗","💪","😂"]; let RXS={sent:{},received:[],ok:true}, RXC={}, socAnimated=false;
+const RX=["❤️","🔥","🤗","💪","😢"]; let RXS={sent:{},received:[],ok:true}, RXC={}, socAnimated=false;
 async function loadReactions(){
   if(!sb||!USER) return; const since=iso(addDays(today,-3));
   const {data,error}=await sb.from("mood_reactions").select("from_id,to_id,day,emoji,created_at").or(`to_id.eq.${USER.id},from_id.eq.${USER.id}`).gte("day",since);
