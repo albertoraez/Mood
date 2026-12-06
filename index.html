@@ -1650,6 +1650,13 @@ function setPause(v,quiet){
   if(AC){ v?AC.suspend():AC.resume(); }
   if(!quiet && v) toast("Recap en pausa");
 }
+// Al bloquear el móvil o cambiar de pestaña: el recap se pausa y la música se corta del todo
+// (en segundo plano el navegador frena los temporizadores y la música petardeaba)
+function recapHidden(){ const el=document.getElementById("recap"); if(!el||el.hidden) { if(AC&&AC.state==="running"&&!cur) AC.suspend(); return; }
+  if(!paused) setPause(true,true); else if(AC) AC.suspend(); }
+document.addEventListener("visibilitychange",()=>{ if(document.hidden) recapHidden(); });
+window.addEventListener("pagehide",recapHidden);
+window.addEventListener("blur",()=>{ if(document.hidden) recapHidden(); });
 function recapKeys(e){ if(e.key===" "){ e.preventDefault(); setPause(!paused); } if(e.key==="ArrowRight") tryNext(); if(e.key==="ArrowLeft") go(si-1); if(e.key==="Escape") closeRecap(); }
 function closeRecap(){ paused=false; if(AC) AC.resume(); stopMusic(); fxStop(); clearInterval(rouletteT); cancelAnimationFrame(timer); const el=document.getElementById("recap"); el.hidden=true; el.innerHTML=""; document.removeEventListener("keydown",recapKeys); }
 function go(i){
