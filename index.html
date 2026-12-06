@@ -1520,22 +1520,48 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; co
 document.getElementById("installBtn").onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; document.getElementById("installCard").hidden=true; };
 
 // ================= MOODRECAP =================
-const ARCH = {
-  genial:["La Chispa Imparable","Contagias energía allá donde vas. Este año has brillado."],
-  feliz:["El Sol de Bolsillo","Tu modo por defecto es la alegría. Y se nota."],
-  orgullosa:["Protagonista de su Historia","Has hecho cosas de las que sentirte orgullos{a}. Muchas."],
-  querida:["Corazón de Grupo","Tu gente es tu superpoder. Y tú el suyo."],
-  tranquila:["Calma Zen","Has encontrado tu centro. Nada te despeina."],
-  normal:["Equilibrio Total","Ni muy arriba ni muy abajo. Estabilidad nivel expert{a}."],
-  aburrida:["Aventura en Pausa","Este año has cargado pilas. El siguiente toca aventura."],
-  rara:["Espíritu Libre","Imposible de etiquetar. Imposible de copiar."],
-  ansiosa:["Motor a Mil por Hora","Tu cabeza no para. Ahora toca aprender a bajar marchas."],
-  estresada:["Malabarista Profesional","Has sostenido mil cosas a la vez. Respira: lo has conseguido."],
-  frustrada:["Inconformista","Quieres más y mejor. Esa rabia también empuja."],
-  enfadada:["Fuego Interior","Tienes carácter. Si lo canalizas bien, eres imparable."],
-  triste:["Alma Profunda","Lo sientes todo con intensidad. Eso también es valentía."],
-  mierda:["Superviviente de Tormentas","Ha sido duro. Y aquí sigues, más fuerte."]
+// Tipos de persona: salen de tus dos familias de emociones principales (o de una sola si domina mucho)
+const FAM={genial:"L",feliz:"L",orgullosa:"L",querida:"G",tranquila:"C",normal:"C",aburrida:"R",rara:"R",ansiosa:"T",estresada:"T",frustrada:"F",enfadada:"F",triste:"N",mierda:"N"};
+const FORD="LGCRTFN";
+const TYPES={
+  LL:["Fuegos Artificiales","Tu año ha sido una traca. Sin pausa."],
+  GL:["Alma de la Fiesta","Donde llegas tú, empieza el plan."],
+  CL:["Domingo Perfecto","Feliz sin hacer ruido. El sueño de cualquiera."],
+  LR:["Unicornio en Patines","Alegría, pero a tu manera rarísima."],
+  LT:["Sonrisa con Cafeína","Feliz y a mil por hora. A la vez."],
+  FL:["Dinamita con Purpurina","Brillas y explotas. Todo intenso."],
+  LN:["Arcoíris Tras la Tormenta","Hubo días grises, pero ganó la luz."],
+  GG:["Imán de Gente","Tu gente es tu superpoder. Y tú el suyo."],
+  CG:["Sofá Compartido","Tu plan ideal: tranqui y bien acompañad{a}."],
+  GR:["Friki Adorado","Raro, sí. Y aun así todos te quieren cerca."],
+  GT:["Equipo de Rescate","Ha sido un año loco, pero nunca estuviste {sola}."],
+  FG:["Leal con Garras","Quieres fuerte. Y defiendes más fuerte."],
+  GN:["Abrazo en Día de Lluvia","Lo pasaste mal, pero tu gente estuvo ahí."],
+  CC:["Modo Avión","Nada te despeina. Ni lo intentes."],
+  CR:["Filósofo de Sofá","Calma rara. Piensas cosas que nadie piensa."],
+  CT:["Pato en el Estanque","Por fuera, calma total. Por debajo, pataleando."],
+  CF:["Calma Antes del Trueno","Paciencia infinita… hasta que no."],
+  CN:["Lluvia en la Ventana","Melancolía tranquila. Año de mirar por dentro."],
+  RR:["Edición Limitada","Imposible de etiquetar. Imposible de copiar."],
+  RT:["37 Pestañas Abiertas","Tu cabeza no cierra ninguna. Ni lo pretende."],
+  FR:["Gato Callejero","Vas a tu bola y no te dejas domar."],
+  NR:["Poeta de Madrugada","Lo sientes todo y lo sientes raro. Arte puro."],
+  TT:["Agenda Tetris","Has encajado mil cosas a la vez. Respira."],
+  FT:["Olla a Presión","Mucha caña este año. Toca soltar vapor."],
+  NT:["Bucle de las 3 AM","Tu cabeza no paró. Ahora toca bajar marchas."],
+  FF:["Mecha Corta","Carácter de sobra. Bien canalizado, imparable."],
+  FN:["Corazón con Casco","Ha dolido y ha cabreado. Y aquí sigues."],
+  NN:["Hecho de Tormentas","Ha sido duro. Y aquí sigues, más fuerte."]
 };
+// → [nombre, frase, color 1, color 2]
+function archOf(R){
+  const w={}, lead={}; R.ranked.forEach(([id,v])=>{ const f=FAM[id]; if(!f) return; w[f]=(w[f]||0)+v; if(!lead[f]) lead[f]=id; });
+  const fs=Object.entries(w).sort((a,b)=>b[1]-a[1]); const f1=fs[0][0], f2=fs[1]&&fs[1][1]>=fs[0][1]*.6?fs[1][0]:f1;
+  const key=[f1,f2].sort((a,b)=>FORD.indexOf(a)-FORD.indexOf(b)).join(""), alt=key.split("").sort().join("");
+  const t=TYPES[key]||TYPES[alt]||TYPES[f1+f1];
+  const c1=emo(lead[f1]).c, c2=f2===f1?(R.ranked[1]?emo(R.ranked[1][0]).c:c1):emo(lead[f2]).c;
+  return [gx(t[0]),gx(t[1]),c1,c2];
+}
 function computeRecap(){
   const from=addDays(today,-365);
   const entries = Object.entries(db.days).filter(([k,r])=>{ const d=parse(k); return d>=from && d<=today && Object.keys(r.emos).length; }).sort((a,b)=>a[0]<b[0]?-1:1);
@@ -1915,9 +1941,9 @@ function buildSlides(){
     html:`<div class="qmark a" style="text-align:center">?</div><div class="big a d2" style="text-align:center;font-size:clamp(2rem,9vw,3rem)">Con todo esto, ya sabemos qué tipo de persona emocional eres…</div>`});
 
   // 14 · Personalidad
-  const ar=ARCH[top];
+  const ar=archOf(R);
   S.push({bg:["#0d0716",T.c,third.c,sec.c], track:"euphoric", fx:"none", reveal:true, revealAt:900, revealColor:T.c, dur:7500, tease:"Antes de irte…",
-    html:`<div class="k a">Tu personalidad emocional</div><div class="zoom"><div class="arch" style="--c1:${T.c};--c2:${sec.c}">${ar[0]}</div></div><p class="a d3" style="font-size:1.3rem">${ar[1]}</p>
+    html:`<div class="k a">Tu personalidad emocional</div><div class="zoom"><div class="arch" style="--c1:${ar[2]};--c2:${ar[3]}">${ar[0]}</div></div><p class="a d3" style="font-size:1.3rem">${ar[1]}</p>
       <div class="a d4" style="display:flex;gap:8px;flex-wrap:wrap">${R.ranked.slice(0,3).map(([id])=>`<span class="glass" style="padding:8px 14px;border-radius:999px;font-weight:900">${emo(id).f} ${emo(id).n}</span>`).join("")}</div>`});
 
   // 14b · Carta
@@ -2038,7 +2064,7 @@ function fxStep(){
 async function drawCard(){
   try{ await document.fonts.ready; }catch(e){}
   const W=1080,H=1920, c=document.createElement("canvas"); c.width=W; c.height=H; const x=c.getContext("2d");
-  const top=R.ranked[0][0], T=emo(top), ar=ARCH[top].map(gx);
+  const top=R.ranked[0][0], T=emo(top), ar=archOf(R);
   x.fillStyle="#100a1a"; x.fillRect(0,0,W,H);
   [[180,260,T.c,620],[950,760,(emo(R.ranked[1]?.[0]||top)).c,560],[260,1560,(emo(R.ranked[2]?.[0]||top)).c,600]].forEach(([bx,by,col,r])=>{ const g=x.createRadialGradient(bx,by,0,bx,by,r); g.addColorStop(0,col+"bb"); g.addColorStop(1,col+"00"); x.fillStyle=g; x.fillRect(0,0,W,H); });
   for(let i=0;i<9000;i++){ x.fillStyle=`rgba(255,255,255,${Math.random()*.05})`; x.fillRect(Math.random()*W,Math.random()*H,2,2); }
