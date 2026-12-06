@@ -735,6 +735,18 @@ nav .ndot{top:6px!important;right:calc(50% - 20px)!important}
 .pulse2 .pbar{height:8px;border-radius:4px;overflow:hidden;display:flex;background:var(--sunk)}
 .pulse2 .ptxt{margin:0;font-size:.85rem;color:var(--muted);font-weight:500}
 .fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.worb{position:relative;display:block;width:42px;height:42px;border-radius:50%;overflow:hidden;background:var(--base);box-shadow:0 0 0 2px #ffffffd9,0 4px 14px -4px #0006;flex:none;isolation:isolate}
+.worb i{position:absolute;width:var(--w);height:var(--w);left:var(--x);top:var(--y);border-radius:50%;background:var(--c);filter:blur(5px);will-change:transform;animation:wlava var(--d) ease-in-out var(--dl) infinite alternate}
+.worb.paused i{animation-play-state:paused}
+.worb.off{background:var(--sunk);box-shadow:0 0 0 2px #ffffff80}
+@keyframes wlava{0%{transform:translate(0,0) scale(1)}33%{transform:translate(var(--mx),calc(var(--my)*-1)) scale(1.15,.9)}66%{transform:translate(calc(var(--mx)*-.6),var(--my)) scale(.9,1.15)}100%{transform:translate(calc(var(--mx)*.4),calc(var(--my)*-.5)) scale(1.05)}}
+.tile .tworb{position:absolute;right:12px;bottom:12px}
+.tile .tf{padding-right:52px}
+.worb.big{width:64px;height:64px}.worb.big i{filter:blur(7px)}
+.wkline{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:20px;background:var(--surface);margin-top:12px}
+.wkline .label{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--muted)}
+.wkline p{margin:3px 0 0;font-weight:650;line-height:1.3}
+@media (prefers-reduced-motion:reduce){.worb i{animation:none}}
 .tile{position:relative;border:0;border-radius:20px;padding:14px 14px 12px;min-height:128px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:3px;cursor:pointer;overflow:hidden;font:inherit;transition:transform .15s}
 .tile:active{transform:scale(.97)}
 .tile::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 0%,#fff6,transparent 55%);pointer-events:none}
@@ -954,7 +966,7 @@ nav .ndot{top:6px!important;right:calc(50% - 20px)!important}
       <div class="seg" id="setGen"><button data-g="f">Femenino</button><button data-g="m">Masculino</button><button data-g="n">Neutro</button></div>
 </div>
     <div class="card"><h2>Tema</h2><div class="themes" id="themes"><button data-t="auto"><i style="background:linear-gradient(135deg,#f7f6f3 50%,#111110 50%)"></i>Automático</button><button data-t="light"><i style="background:linear-gradient(135deg,#f7f6f3 50%,#141414 50%)"></i>Claro</button><button data-t="dark"><i style="background:linear-gradient(135deg,#111110 50%,#ededea 50%)"></i>Oscuro</button><button data-t="peach"><i style="background:linear-gradient(135deg,#fff3ea 50%,#ff8a5c 50%)"></i>Melocotón</button><button data-t="mint"><i style="background:linear-gradient(135deg,#ecf7f1 50%,#2fae7d 50%)"></i>Menta</button><button data-t="lavender"><i style="background:linear-gradient(135deg,#f2effb 50%,#8b6cf0 50%)"></i>Lavanda</button><button data-t="midnight"><i style="background:linear-gradient(135deg,#0e1424 50%,#7f9cff 50%)"></i>Noche</button></div></div>
-    <div class="card"><h2>Al rellenar el día</h2><label class="tgl"><span><b>Mostrar «Con la regla»</b><small>Añade este estado en «¿Y el cuerpo?». Solo lo ves tú.</small></span><input type="checkbox" id="setPeriod"><i></i></label></div>
+    <div class="card"><h2>Al rellenar el día</h2><label class="tgl"><span><b>Apuntar la regla</b><small>Añade la opción «Con la regla» en «¿Y el cuerpo?». Es privado: tus amigos nunca la verán en Social.</small></span><input type="checkbox" id="setPeriod"><i></i></label></div>
     <div class="card"><h2>Tu gente</h2>
       <div class="addp"><input type="text" id="addPerson" placeholder="Añade a alguien" maxlength="30" autocomplete="off"><button class="btn" id="addPersonBtn">Añadir</button></div>
       <div id="peopleList"></div></div>
@@ -2339,7 +2351,9 @@ function friendDot(f){ const em=f.last_emos&&Object.keys(f.last_emos).length?f.l
 function friendMood(f){ const em=f.last_emos&&Object.keys(f.last_emos).length?Object.entries(f.last_emos).sort((a,b)=>b[1]-a[1]).map(([i])=>emoNameG(i,f.gender)).slice(0,2).join(" + "):(f.last_phys&&f.last_phys.length?f.last_phys.map(i=>emoNameG(i,f.gender)).join(" + "):"");
   return em?`${em} · ${whenTxt(f.last_day)}`:"Aún no ha registrado nada"; }
 async function loadSocial(){ if(!sb||!USER) return;
-  const {data,error}=await sb.rpc("social_overview"); if(error){ toast("No se ha podido cargar Social"); return; }
+  const [{data,error},wk]=await Promise.all([sb.rpc("social_overview"),sb.rpc("social_week")]); if(error){ toast("No se ha podido cargar Social"); return; }
+  const W=Object.fromEntries(((wk&&wk.data)||[]).map(r=>[r.id,r]));
+  data.forEach(r=>{ const w=W[r.id]; r.wdays=w?w.ndays:0; r.week=w?Object.fromEntries(Object.entries(w.week||{}).filter(([id])=>emo(id)).map(([id,v])=>[id,+v])):{}; });
   // Ignora emociones que esta versión de la app no conoce, para que nada se rompa al pintar
   data.forEach(r=>{ if(r.last_emos) r.last_emos=Object.fromEntries(Object.entries(r.last_emos).filter(([id])=>emo(id))); });
   SOC={friends:data.filter(r=>r.kind==="friend"),received:data.filter(r=>r.kind==="received"),sent:data.filter(r=>r.kind==="sent")};
@@ -2371,6 +2385,31 @@ function inkFor(hex){ const h=hex.replace("#",""), r=parseInt(h.slice(0,2),16), 
 const domEmo=f=>hasMood(f)?Object.entries(f.last_emos).sort((a,b)=>b[1]-a[1])[0][0]:null;
 const nmOf=f=>esc(f.alias||f.name||"@"+f.handle);
 function rxSummary(k){ const c=RXC[k]||{}; return Object.entries(c).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]).map(([e,n])=>`${e} ${n}`).join(" · "); }
+// --- Bola de la semana: colores de los últimos 7 días flotando como lámpara de lava ---
+function weekStats(f){ const e=Object.entries(f.week||{}).sort((a,b)=>b[1]-a[1]), tot=e.reduce((a,x)=>a+x[1],0);
+  let pos=0,neg=0; e.forEach(([id,v])=>{ const p=emo(id).pos; if(p>0) pos+=v; else if(p<0) neg+=v; });
+  return {e,tot,k:e.length,pos:tot?pos/tot:0,neg:tot?neg/tot:0,n:f.wdays||0}; }
+function weekOrb(f,cls=""){ const w=weekStats(f);
+  if(!w.tot) return `<span class="worb off ${cls}" aria-hidden="true"></span>`;
+  const sp=Math.max(.35,1-w.neg*.45-Math.min(w.k,6)*.07);   // semana movida → más rápido
+  const P=[[-12,-10],[46,4],[6,50],[54,54],[28,24],[60,26]];
+  const bl=w.e.slice(0,6).map(([id,v],i)=>{ const sz=Math.round(38+Math.sqrt(v/w.tot)*70), [x,y]=P[i], d=(11*sp+i*.9).toFixed(1);
+    return `<i style="--c:${emo(id).c};--w:${sz}%;--x:${x}%;--y:${y}%;--d:${d}s;--dl:-${(i*1.7).toFixed(1)}s;--mx:${(i%2?-1:1)*(14+i*3)}%;--my:${16+i*2}%"></i>`; }).join("");
+  return `<span class="worb ${cls}" style="--base:${emo(w.e[0][0]).c}" aria-hidden="true">${bl}</span>`; }
+function weekLine(f){ const w=weekStats(f);
+  if(!w.tot) return "Esta semana aún no ha apuntado nada.";
+  const few=w.n<=2?"Ha apuntado poco, pero ":"";
+  let t;
+  if(w.k>=5) t=w.neg>=.5?"semana muy movida, con muchas emociones distintas y algún día cuesta arriba.":w.pos>=.6?"semana llena de emociones distintas, casi todas buenas.":"semana muy variada, con muchas emociones distintas.";
+  else if(w.pos>=.75) t="está teniendo una semana muy buena.";
+  else if(w.pos>=.55) t="lleva una semana bastante buena.";
+  else if(w.neg>=.6) t="parece que está siendo una semana complicada.";
+  else if(w.neg>=.35) t="semana con altibajos.";
+  else t="semana tranquila, sin grandes sobresaltos.";
+  const out=few+t; return out.charAt(0).toUpperCase()+out.slice(1); }
+let worbIO=null;
+function watchOrbs(root){ if(!("IntersectionObserver" in window)) return; if(!worbIO) worbIO=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle("paused",!e.isIntersecting)));
+  root.querySelectorAll(".worb").forEach(o=>worbIO.observe(o)); }
 function paintSocialLive(){
   const fr=SOC.friends;
   // Aviso de reacciones recibidas
@@ -2382,7 +2421,9 @@ function paintSocialLive(){
   const today2=fr.filter(f=>hasMood(f)&&f.last_day&&(today-parse(f.last_day))/864e5<=1), tot={}; let all=0;
   today2.forEach(f=>Object.entries(f.last_emos).forEach(([id,v])=>{ tot[id]=(tot[id]||0)+v; all+=v; }));
   const rk=Object.entries(tot).sort((a,b)=>b[1]-a[1]); document.getElementById("pulse2").hidden=!rk.length;
-  document.getElementById("pulseBar").innerHTML=rk.map(([id,v])=>`<span style="flex:${v};background:${emo(id).c}"></span>`).join("");
+  // barra difuminada: cada color se funde con el siguiente (paradas en el centro de cada tramo)
+  { let acc=0; const st=rk.map(([id,v])=>{ const c=(acc+v/2)/all*100; acc+=v; return `${emo(id).c} ${c.toFixed(1)}%`; });
+    document.getElementById("pulseBar").innerHTML=rk.length?`<span style="flex:1;background:${rk.length>1?`linear-gradient(90deg,${st.join(",")})`:emo(rk[0][0]).c}"></span>`:""; }
   document.getElementById("pulseTxt").textContent=rk.length?"Tu gente hoy: "+rk.slice(0,3).map(([id,v],i)=>(i===0?"mucho ":v/all>.2?"bastante ":"algo de ")+emo(id).n.toLowerCase()).join(", ")+".":"";
   // Cuadrícula: primero quien ha actualizado más recientemente
   const order=fr.slice().sort((a,b)=>(b.last_day||"")>(a.last_day||"")?1:(b.last_day||"")<(a.last_day||"")?-1:nmOf(a).localeCompare(nmOf(b)));
@@ -2392,9 +2433,10 @@ function paintSocialLive(){
     const bg=d?gradient(f.last_emos,135):"var(--sunk)", ink=d?inkFor(emo(d).c):"none", sum=rxSummary(k);
     const what=hasMood(f)?Object.entries(f.last_emos).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([id])=>emoNameG(id,f.gender)).join(" + "):"Aún no ha registrado nada";
     return `<div class="tile ink-${ink}${stale?" stale":""}" role="button" tabindex="0" style="background:${bg};animation-delay:${i*45}ms" data-id="${f.id}">
-      <span class="tn">${nmOf(f)}</span><span class="tw">${esc(what)}</span>
+      ${weekOrb(f,"tworb")}<span class="tn">${nmOf(f)}</span><span class="tw">${esc(what)}</span>
       <span class="tf"><span class="tt">${f.last_day?whenTxt(f.last_day):""}</span>${sum?`<span class="trx">${sum}</span>`:""}</span>
       ${d&&RXS.ok?`<button class="tplus${mine?" on":""}" aria-label="${mine?"Tu reacción: "+mine+". Cambiar":"Reaccionar"}">${mine||`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>`}</button>`:""}</div>`; }).join("");
+  watchOrbs(g);
   g.querySelectorAll(".tile").forEach(t=>{ const f=fr.find(x=>x.id===t.dataset.id);
     t.onclick=()=>openFriend(f); t.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); openFriend(f); } };
     const pb=t.querySelector(".tplus"); if(pb) pb.onclick=e=>{ e.stopPropagation(); openRxPop(f,pb); }; });
@@ -2530,6 +2572,7 @@ function openFriend(f){ if(!f) return;
       <div class="aliasbox" id="aliasBox" hidden><input type="text" id="aliasIn" maxlength="30" value="${esc(f.alias||"")}" placeholder="Alias para ${esc(f.name)}"><button class="btn" id="aliasSave">Guardar</button>${f.alias?`<button class="aliasclr" id="aliasClr">Quitar alias</button>`:""}<p class="note">Solo lo ves tú.</p></div></div>
       <button class="iconbtn" id="closeSheet" aria-label="Cerrar">✕</button></div>
     <div class="fhero" style="background:${hasMood(f)?gradient(f.last_emos,135):"var(--sunk)"}"><div class="label">Su última emoción · ${f.last_day?whenTxt(f.last_day):"sin registros"}</div><div class="orbtxt">${esc(hasMood(f)?Object.entries(f.last_emos).sort((a,b)=>b[1]-a[1]).map(([id])=>emoNameG(id,f.gender)).join(" + "):"Aún no ha registrado nada")}</div></div>
+    <div class="wkline">${weekOrb(f,"big")}<div><div class="label">Sus últimos 7 días</div><p>${esc(weekLine(f))}</p></div></div>
     ${hasMood(f)&&RXS.ok?`<div class="card"><h2>Reacciona</h2><div class="rx" id="fRx">${rxPills(f.id+"|"+f.last_day,RXS.sent[f.id+"|"+f.last_day])}</div><div class="rxtot" id="fRxTot" ${rxTotal(f.id+"|"+f.last_day)?"":"hidden"}>${pplTxt(rxTotal(f.id+"|"+f.last_day))}</div></div>`:""}
     <div id="linkCard">${linkCardHTML(f)}</div>
     <button class="btn ghost wide" id="unfriend">Quitar de amigos</button></div></div>`;
