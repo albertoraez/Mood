@@ -641,6 +641,17 @@ nav .ndot{top:6px!important;right:calc(50% - 20px)!important}
 @keyframes popIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
 @keyframes popOut{to{opacity:0;transform:scale(.8)}}
 @keyframes popEmoji{from{opacity:0;transform:translateY(8px) scale(.5)}to{opacity:1;transform:none}}
+.person.pl{gap:10px;justify-content:flex-start}
+.person.pl .pn{flex:1;min-width:0;display:flex;flex-direction:column}
+.person.pl .pn b{font-weight:600}.person.pl .pn small{color:var(--muted);font-size:.78rem}
+.pdot{width:26px;height:26px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px #0000000f}
+.person .pq{border:0;background:none;color:var(--muted);cursor:pointer;font:500 .82rem var(--body);padding:6px}
+.chk{font-weight:800;color:#2fae7d}
+.person .mini{border:1px solid var(--line);color:var(--fg);background:none;padding:6px 12px}
+.linksug{display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:12px 14px}
+.linksug .ls{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.linksug .ls b{font-weight:600;font-size:.92rem;line-height:1.25}.linksug .ls small{color:var(--muted);font-size:.78rem}
+#linkCard .card{display:flex;flex-direction:column;gap:10px}
 /* ===== temas ===== */
 .themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
 .themes button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 6px 10px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--fg);font:500 .8rem var(--body);cursor:pointer}
@@ -726,6 +737,7 @@ nav .ndot{top:6px!important;right:calc(50% - 20px)!important}
   <section id="v-social" hidden>
     <div class="head"><div><div class="label">Tu gente en Mood</div><h1>Social</h1></div>
       <button class="addbtn" id="addBtn" aria-label="Añadir amigos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.4"/><path d="M3.5 19.5c.7-3.4 3.3-5.3 6.5-5.3 1.4 0 2.6.3 3.6.9"/><path d="M18 14v6M15 17h6"/></svg>Añadir<i class="adot" id="addDot" hidden></i></button></div>
+    <div class="linksug" id="linkSug" hidden></div>
     <button class="rxnote" id="rxNote" hidden></button>
     <div class="pulse2" id="pulse2" hidden><div class="pbar" id="pulseBar"></div><p class="ptxt" id="pulseTxt"></p></div>
     <div class="fgrid" id="fgrid"></div>
@@ -787,7 +799,7 @@ nav .ndot{top:6px!important;right:calc(50% - 20px)!important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 // ================= TRATO (femenino / masculino / neutro) =================
-let GEN="f", NAME="", IS_DEV=false, USER=null, PROFILE=null, REMIND_ON=false;
+let GEN="f", NAME="", IS_DEV=false, USER=null, PROFILE=null, REMIND_ON=false, LINKS={};
 const GT={"{a}":["a","o","e"],"{Sola}":["Sola","Solo","A solas"],"{sola}":["sola","solo","a solas"],"{acompañada}":["acompañada","acompañado","con gente"]};
 const gx=t=>typeof t!=="string"?t:t.replace(/\{a\}|\{Sola\}|\{sola\}|\{acompañada\}/g,m=>GT[m]["fmn".indexOf(GEN)]);
 // ================= DATOS BASE =================
@@ -850,7 +862,7 @@ const sb=(window.supabase&&window.supabase.createClient)?window.supabase.createC
 let db={people:[],days:{},remindAt:"22:00"};
 const cacheKey=()=>"mood-cache-"+(USER?USER.id:"");
 function persist(){ try{ localStorage.setItem(cacheKey(),JSON.stringify({db,PROFILE})); }catch(e){} }
-function applyProfile(){ if(PROFILE){ if(PROFILE.theme) setTheme(PROFILE.theme,false); db.people=PROFILE.people||[]; db.remindAt=PROFILE.remind_at||"22:00"; GEN=PROFILE.gender||"f"; NAME=PROFILE.name||""; REMIND_ON=!!PROFILE.remind_on; } applyGender(); }
+function applyProfile(){ if(PROFILE){ if(PROFILE.theme) setTheme(PROFILE.theme,false); db.people=PROFILE.people||[]; db.remindAt=PROFILE.remind_at||"22:00"; GEN=PROFILE.gender||"f"; NAME=PROFILE.name||""; REMIND_ON=!!PROFILE.remind_on; LINKS=PROFILE.people_links||{}; } applyGender(); }
 function applyGender(){ [...EMOS,...PHYS].forEach(e=>{ if(!e.base) e.base=e.n; e.n=gx(e.base); }); }
 async function loadAll(){
   const {data:prof,error:pe}=await sb.from("profiles").select("*").eq("id",USER.id).maybeSingle(); if(pe) throw pe;
@@ -867,8 +879,8 @@ function setTheme(t,save=true){ const r=document.documentElement; if(t==="auto")
   try{ localStorage.setItem("mood-theme",t); }catch(e){}
   const m=document.querySelector('meta[name="theme-color"]'); if(m) m.content=getComputedStyle(r).getPropertyValue("--bg").trim()||"#f7f6f3";
   if(save&&USER){ PROFILE={...(PROFILE||{}),theme:t}; saveProfile(); } }
-async function saveProfile(){ PROFILE={...(PROFILE||{}),id:USER.id,name:NAME,gender:GEN,people:db.people,remind_at:db.remindAt,remind_on:REMIND_ON}; persist(); if(!sb) return;
-  const {error}=await sb.from("profiles").upsert({id:USER.id,name:NAME,gender:GEN,people:db.people,remind_at:db.remindAt,theme:(PROFILE&&PROFILE.theme)||localStorage.getItem("mood-theme")||"auto",remind_on:REMIND_ON,tz:Intl.DateTimeFormat().resolvedOptions().timeZone||"Europe/Madrid",updated_at:new Date().toISOString()});
+async function saveProfile(){ PROFILE={...(PROFILE||{}),id:USER.id,name:NAME,gender:GEN,people:db.people,remind_at:db.remindAt,remind_on:REMIND_ON,people_links:LINKS}; persist(); if(!sb) return;
+  const {error}=await sb.from("profiles").upsert({id:USER.id,name:NAME,gender:GEN,people:db.people,remind_at:db.remindAt,theme:(PROFILE&&PROFILE.theme)||localStorage.getItem("mood-theme")||"auto",remind_on:REMIND_ON,people_links:LINKS,tz:Intl.DateTimeFormat().resolvedOptions().timeZone||"Europe/Madrid",updated_at:new Date().toISOString()});
   if(error) toast("No se ha podido guardar tu perfil"); }
 
 // Datos importados del Excel de Paula (2025 y 2026)
@@ -1191,8 +1203,13 @@ function renderAjustes(){
   document.getElementById("devCard").hidden=!IS_DEV; if(IS_DEV&&sb) loadDevUsers();
   const w=recapWindow(); document.getElementById("recapNote").textContent = w.open ? "Tu MoodRecap ya está disponible en el calendario hasta el 21 de diciembre." : "Tu resumen del año se abre el 7 de diciembre a las 11:00 y puedes verlo hasta el 21.";
   const l=document.getElementById("peopleList");
-  l.innerHTML = db.people.map((n,i)=>`<div class="person"><span>${n}</span><button data-i="${i}">Quitar</button></div>`).join("") || `<p class="note">Aún no has añadido a nadie.</p>`;
-  l.querySelectorAll("button").forEach(b=>b.onclick=()=>{ db.people.splice(+b.dataset.i,1); saveProfile(); renderAjustes(); });
+  const fr=(typeof SOC!=="undefined"&&SOC.friends)||[];
+  l.innerHTML = db.people.map((n,i)=>{ const f=fr.find(x=>x.id===LINKS[n]);
+    return `<div class="person pl"><span class="pdot" style="${f?friendDot(f):"background:var(--sunk)"}"></span><span class="pn"><b>${esc(n)}</b>${f?`<small>Vinculado a @${esc(f.handle)}</small>`:LINKS[n]?`<small>Vinculado a un amigo</small>`:""}</span>
+      ${fr.length?`<button class="mini" data-link="${i}">${LINKS[n]?"Cambiar":"Vincular"}</button>`:""}<button class="pq" data-i="${i}" aria-label="Quitar a ${esc(n)}">Quitar</button></div>`; }).join("") || `<p class="note">Aún no has añadido a nadie.</p>`;
+  l.querySelectorAll(".pq").forEach(b=>b.onclick=()=>{ const n=db.people[+b.dataset.i]; db.people.splice(+b.dataset.i,1); delete LINKS[n]; saveProfile(); renderAjustes(); });
+  l.querySelectorAll("[data-link]").forEach(b=>b.onclick=()=>pickFriendFor(db.people[+b.dataset.link]));
+  if(!fr.length&&sb&&USER&&!renderAjustes._loaded){ renderAjustes._loaded=true; loadSocial().then(()=>{ if(view==="ajustes") renderAjustes(); }); }
 }
 document.getElementById("remindAt").onchange=e=>{ db.remindAt=e.target.value; saveProfile(); renderAjustes(); toast("Recordatorio a las "+e.target.value); };
 document.getElementById("demoRecap").onclick=openRecap;
@@ -2043,6 +2060,48 @@ function openRxPop(f,btn){
   pop.querySelectorAll("button").forEach(b=>b.onclick=e=>{ e.stopPropagation(); closeRxPop(); reactTo(f,b.dataset.e); });
   setTimeout(()=>{ document.addEventListener("pointerdown",rxPopOutside,true); document.getElementById("app").addEventListener("scroll",closeRxPop,{once:true}); },0);
 }
+// --- Vincular «Tu gente» con amigos de Mood (solo lo ves tú) ---
+const linkedName=id=>Object.keys(LINKS).find(n=>LINKS[n]===id);
+const timesWith=n=>Object.values(db.days).filter(r=>(r.people||[]).includes(n)).length;
+function setLink(name,friendId){ Object.keys(LINKS).forEach(n=>{ if(LINKS[n]===friendId) delete LINKS[n]; });
+  if(friendId) LINKS[name]=friendId; else delete LINKS[name];
+  if(name&&!db.people.includes(name)) db.people.push(name);
+  saveProfile(); }
+function pickFriendFor(name){
+  const fr=SOC.friends.slice().sort((a,b)=>nmOf(a).localeCompare(nmOf(b)));
+  const {close,host}=sheet(`<div class="head"><div><div class="label">Tu gente</div><h1>¿Quién es ${esc(name)}?</h1></div><button class="iconbtn" data-close aria-label="Cerrar">✕</button></div>
+    <p class="note">Elige a qué amigo de Mood corresponde. Solo lo ves tú.</p>
+    <div class="card"><div class="slist">${fr.map(f=>`<div class="frow" data-id="${f.id}"><span class="fdot" style="${friendDot(f)}"></span><span class="fn"><b>${nmOf(f)}</b><small>@${esc(f.handle)}${linkedName(f.id)&&linkedName(f.id)!==name?` · ya es «${esc(linkedName(f.id))}»`:""}</small></span>${LINKS[name]===f.id?'<span class="chk">✓</span>':""}</div>`).join("")}</div></div>
+    ${LINKS[name]?`<button class="btn ghost wide" id="unlink">Desvincular</button>`:""}`);
+  host.querySelectorAll(".frow").forEach(r=>r.onclick=()=>{ setLink(name,r.dataset.id); close(); toast(`${name} vinculado`); if(view==="ajustes") renderAjustes(); });
+  const u=host.querySelector("#unlink"); if(u) u.onclick=()=>{ setLink(name,null); close(); if(view==="ajustes") renderAjustes(); };
+}
+function linkCardHTML(f){
+  const ln=linkedName(f.id);
+  if(ln){ const t=timesWith(ln); return `<div class="card"><h2>En tu diario</h2><p class="note">Es <b>«${esc(ln)}»</b> en Tu gente${t?` · habéis quedado <b>${t} ${t===1?"día":"días"}</b>`:""}.</p><button class="btn ghost" id="unlinkF">Desvincular</button></div>`; }
+  const free=db.people.filter(n=>!LINKS[n]), sug=free.find(n=>norm(n)===norm(f.name||"")||norm(n)===norm(f.alias||""));
+  return `<div class="card"><h2>¿Está en Tu gente?</h2><p class="note">Si ya apuntabas a ${esc(f.alias||f.name)} en tus días con otro nombre, vincúlalo. Solo lo ves tú.</p>
+    ${free.length?`<select class="sel" id="linkSel"><option value="">Elige un nombre…</option>${free.map(n=>`<option ${n===sug?"selected":""}>${esc(n)}</option>`).join("")}</select><button class="btn" id="linkGo">Vincular</button>`:""}
+    <button class="btn ghost" id="linkNew">Añadir a Tu gente como «${esc(f.alias||f.name)}»</button></div>`; }
+function bindLinkCard(f,refresh){
+  const g=id=>document.getElementById(id);
+  if(g("unlinkF")) g("unlinkF").onclick=()=>{ setLink(linkedName(f.id),null); refresh(); };
+  if(g("linkGo")) g("linkGo").onclick=()=>{ const v=g("linkSel").value; if(!v){ toast("Elige un nombre"); return; } setLink(v,f.id); toast(`${v} vinculado a ${f.alias||f.name}`); refresh(); };
+  if(g("linkNew")) g("linkNew").onclick=()=>{ let n=(f.alias||f.name||"").trim(); if(!n) return; if(db.people.some(p=>norm(p)===norm(n))&&LINKS[n]) n+=" ("+f.handle+")"; setLink(n,f.id); toast(`${n} añadido a Tu gente`); refresh(); };
+}
+// Sugerencia automática: un amigo se llama igual que alguien de Tu gente sin vincular
+function linkSuggestion(){
+  let skip=[]; try{ skip=JSON.parse(localStorage.getItem("mood-linkskip")||"[]"); }catch(e){}
+  for(const f of SOC.friends){ if(linkedName(f.id)) continue;
+    const n=db.people.find(n=>!LINKS[n]&&(norm(n)===norm(f.name||"")||norm(n)===norm(f.alias||""))&&!skip.includes(f.id+"|"+n)); if(n) return {f,n}; }
+  return null; }
+function paintLinkSuggestion(){
+  const box=document.getElementById("linkSug"), s=linkSuggestion(); if(!box) return; box.hidden=!s; if(!s) return;
+  box.innerHTML=`<span class="pdot" style="${friendDot(s.f)}"></span><span class="ls"><b>¿«${esc(s.n)}» de Tu gente es ${nmOf(s.f)}?</b><small>@${esc(s.f.handle)} · así sabrás cuántas veces habéis quedado</small></span>
+    <span class="acts"><button class="mini ok" id="lsYes">Sí</button><button class="mini" id="lsNo">No</button></span>`;
+  document.getElementById("lsYes").onclick=()=>{ setLink(s.n,s.f.id); toast(`${s.n} vinculado`); paintLinkSuggestion(); };
+  document.getElementById("lsNo").onclick=()=>{ let k=[]; try{ k=JSON.parse(localStorage.getItem("mood-linkskip")||"[]"); }catch(e){} k.push(s.f.id+"|"+s.n); try{ localStorage.setItem("mood-linkskip",JSON.stringify(k)); }catch(e){} paintLinkSuggestion(); };
+}
 function openReactionsSheet(){
   const fr=SOC.friends, byDay={}; RXS.received.forEach(x=>(byDay[x.day]=byDay[x.day]||[]).push(x));
   const days=Object.keys(byDay).sort().reverse().slice(0,3);
@@ -2068,6 +2127,7 @@ async function renderSocial(){
   await Promise.all([loadSocial(),loadReactions()]); paintSocial(); }
 function paintSocial(){
   try{ paintSocialLive(); }catch(e){ console.error(e); }
+  try{ paintLinkSuggestion(); }catch(e){ console.error(e); }
   const row=(f,right)=>`<div class="frow" data-id="${f.id}"><span class="fdot" style="${friendDot(f)}"></span><span class="fn"><b>${esc(f.alias||f.name||"@"+f.handle)}</b><small>@${esc(f.handle)}</small></span>${right}</div>`;
   const hasF=SOC.friends.length>0; document.getElementById("inviteCard").hidden=hasF; document.getElementById("fgrid").hidden=!hasF;
   document.getElementById("addDot").hidden=!SOC.received.length;
@@ -2102,10 +2162,13 @@ function openFriend(f){ if(!f) return;
     <div class="head"><div><div class="label">@${esc(f.handle)}</div><h1>${esc(f.alias||f.name)}</h1></div><button class="iconbtn" id="closeSheet" aria-label="Cerrar">✕</button></div>
     <div class="fhero" style="background:${hasMood(f)?gradient(f.last_emos,135):"var(--sunk)"}"><div class="label">Su última emoción · ${f.last_day?whenTxt(f.last_day):"sin registros"}</div><div class="orbtxt">${esc(hasMood(f)?Object.entries(f.last_emos).sort((a,b)=>b[1]-a[1]).map(([id])=>emoNameG(id,f.gender)).join(" + "):"Aún no ha registrado nada")}</div></div>
     ${hasMood(f)&&RXS.ok?`<div class="card"><h2>Reacciona</h2><div class="rx" id="fRx">${rxPills(f.id+"|"+f.last_day,RXS.sent[f.id+"|"+f.last_day])}</div><div class="rxtot" id="fRxTot" ${rxTotal(f.id+"|"+f.last_day)?"":"hidden"}>${pplTxt(rxTotal(f.id+"|"+f.last_day))}</div></div>`:""}
+    <div id="linkCard">${linkCardHTML(f)}</div>
     <div class="card"><h2>Alias</h2><p class="note">Solo lo ves tú. Si lo dejas vacío, verás su nombre: ${esc(f.name)}.</p><input type="text" id="aliasIn" maxlength="30" value="${esc(f.alias||"")}" placeholder="${esc(f.name)}"><button class="btn" id="aliasSave">Guardar alias</button></div>
     <button class="btn ghost wide" id="unfriend">Quitar de amigos</button></div></div>`;
   const close=()=>{ host.innerHTML=""; paintSocialLive(); };
   document.getElementById("closeSheet").onclick=close; document.getElementById("sheetBg").onclick=e=>{ if(e.target.id==="sheetBg") close(); };
+  const refreshLink=()=>{ document.getElementById("linkCard").innerHTML=linkCardHTML(f); bindLinkCard(f,refreshLink); };
+  bindLinkCard(f,refreshLink);
   const fx=document.getElementById("fRx");
   if(fx){ const k=f.id+"|"+f.last_day, bind=()=>fx.querySelectorAll("button").forEach(b=>b.onclick=async()=>{ const e=b.dataset.e, was=RXS.sent[k];
       const bump=(em,d)=>{ if(!em) return; const m=(RXC[k]=RXC[k]||{}); m[em]=Math.max(0,(m[em]||0)+d); };
