@@ -670,6 +670,19 @@ nav .ndot{top:6px!important;right:calc(50% - 20px)!important}
 .danger{border:0;background:none;color:#d64545;font:600 .92rem var(--body);padding:10px;cursor:pointer;border-radius:10px;align-self:flex-start}
 .danger.solid{background:#d64545;color:#fff;width:100%;padding:14px;border-radius:14px;align-self:stretch}
 .danger.solid:disabled{opacity:.4}
+.tour{position:fixed;inset:0;z-index:70}
+.tour.out{opacity:0;transition:opacity .25s}
+.tspot{position:fixed;border-radius:18px;box-shadow:0 0 0 9999px #0b0712b8;transition:all .35s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.tbub{position:fixed;left:16px;right:16px;max-width:420px;margin:0 auto;background:var(--surface);color:var(--fg);border-radius:18px;padding:16px 16px 12px;box-shadow:0 20px 50px -10px #000a;opacity:0;transform:translateY(8px)}
+.tbub.in{opacity:1;transform:none;transition:opacity .25s,transform .3s cubic-bezier(.2,1.3,.4,1)}
+.tbub::before{content:"";position:absolute;left:var(--ax);width:16px;height:16px;background:var(--surface);transform:rotate(45deg);bottom:-7px;border-radius:0 0 3px 0}
+.tbub.up::before{bottom:auto;top:-7px;border-radius:3px 0 0 0}
+.tbub b{font:700 1.15rem/1.2 var(--display);letter-spacing:-.02em;display:block;margin:2px 0 4px}
+.tbub p{margin:0;color:var(--muted);font-size:.95rem;line-height:1.4}
+.tstep{font:700 .7rem var(--body);letter-spacing:.12em;color:#f0479b}
+.tact{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.tskip{border:0;background:none;color:var(--muted);font:600 .9rem var(--body);cursor:pointer;padding:8px 4px}
+.tnext{border:0;background:var(--fg);color:var(--bg);border-radius:12px;padding:10px 18px;font:700 .92rem var(--body);cursor:pointer}
 /* ===== temas ===== */
 .themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
 .themes button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 6px 10px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--fg);font:500 .8rem var(--body);cursor:pointer}
@@ -803,6 +816,7 @@ nav .ndot{top:6px!important;right:calc(50% - 20px)!important}
       <button class="btn ghost" id="expJson">Descargar mis datos</button>
       <button class="btn ghost" id="expCsv">Descargar mis días en Excel (CSV)</button>
       <button class="danger" id="delAcc">Borrar mi cuenta</button></div>
+    <button class="btn ghost" id="tourAgain">Ver el tutorial otra vez</button>
     <button class="logout" id="logout">Cerrar sesión</button>
     <p class="note legal"><a href="privacy.html">Política de privacidad</a> · <a href="terms.html">Condiciones del servicio</a> · <a href="mailto:soportemoodapp@gmail.com">Contacto</a></p>
   </section>
@@ -2251,6 +2265,32 @@ async function handleInvite(){ let inv=null; try{ inv=localStorage.getItem(INV_K
   const r=data[0]; if(r.result==="friend"){ toast(`¡Ahora eres amig${gx("{a}")} de ${r.name}!`); show("social"); return true; }
   return false; }
 
+// ================= TUTORIAL (3 globos en Hoy, solo la primera vez) =================
+const TOUR=[
+  {sel:"#emoGrid",title:"¿Cómo te has sentido?",txt:()=>`Toca una o varias emociones. Si eliges varias, podrás decir cuánto pesó cada una.`},
+  {sel:"#topPeople",up:true,title:"¿Con quién has estado?",txt:()=>`Marca con quién has quedado. Puedes añadir a quien quieras con el buscador.`},
+  {sel:'nav button[data-v="cal"]',title:"Tu año en colores",txt:()=>`Cada día que guardas pinta tu calendario con el color de lo que has sentido.`}
+];
+function startTour(force){
+  try{ if(!force&&localStorage.getItem("mood-tour")) return; }catch(e){}
+  if(view!=="hoy"){ setEditDate(today); show("hoy"); }
+  let i=0; const ov=document.createElement("div"); ov.className="tour"; ov.innerHTML=`<div class="tspot"></div><div class="tbub" role="dialog" aria-live="polite"></div>`; document.body.appendChild(ov);
+  const spot=ov.querySelector(".tspot"), bub=ov.querySelector(".tbub");
+  const end=()=>{ try{ localStorage.setItem("mood-tour","1"); }catch(e){} ov.classList.add("out"); setTimeout(()=>ov.remove(),250); };
+  const place=()=>{ const st=TOUR[i], el=document.querySelector(st.sel); if(!el){ end(); return; }
+    if(!el.closest("nav")){ el.scrollIntoView({block:"center"}); }
+    setTimeout(()=>{ const r=el.getBoundingClientRect(), pad=8;
+      Object.assign(spot.style,{left:r.left-pad+"px",top:r.top-pad+"px",width:r.width+pad*2+"px",height:Math.min(r.height,innerHeight*.5)+pad*2+"px"});
+      bub.innerHTML=`<div class="tstep">${i+1}/${TOUR.length}</div><b>${st.title}</b><p>${st.txt()}</p><div class="tact"><button class="tskip">Saltar</button><button class="tnext">${i===TOUR.length-1?"¡Entendido!":"Siguiente"}</button></div>`;
+      const bh=bub.offsetHeight, below=r.top+Math.min(r.height,innerHeight*.5)+pad+14, above=r.top-pad-14-bh;
+      const top=(st.sel.startsWith("nav")||below+bh>innerHeight-10)?Math.max(12,above):below;
+      bub.style.top=top+"px"; bub.classList.toggle("up",top>r.top);  // flecha arriba si el globo queda debajo bub.style.setProperty("--ax",Math.min(Math.max(r.left+r.width/2-16,20),innerWidth-40)+"px");
+      bub.classList.remove("in"); void bub.offsetWidth; bub.classList.add("in");
+      bub.querySelector(".tskip").onclick=end; bub.querySelector(".tnext").onclick=()=>{ i++; if(i>=TOUR.length) end(); else place(); };
+    },220); };
+  place();
+}
+
 // ================= TUS DATOS: descargar y borrar =================
 function download(name,text,type){ const b=new Blob([text],{type}), a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); }
 document.getElementById("expJson").onclick=async()=>{ if(!sb||!USER) return; toast("Preparando tu copia…");
@@ -2270,6 +2310,7 @@ document.getElementById("expCsv").onclick=()=>{ const q=v=>`"${String(v??"").rep
   Object.keys(db.days).sort().forEach(k=>{ const r=db.days[k], e=Object.entries(r.emos||{}).sort((a,b)=>b[1]-a[1]);
     rows.push([k,q(e.map(([id])=>emo(id)?emo(id).n:id).join(", ")),q(e.map(([,v])=>v).join(", ")),q((r.phys||[]).map(p=>(PHYS.find(x=>x.id===p)||{n:p}).n).join(", ")),q((r.people||[]).join(", ")),q(r.note)].join(";")); });
   download(`mood-mis-dias-${iso(today)}.csv`,"﻿"+rows.join("\r\n"),"text/csv;charset=utf-8"); toast("Días descargados"); };
+document.getElementById("tourAgain").onclick=()=>startTour(true);
 document.getElementById("delAcc").onclick=()=>{
   const {host,close}=sheet(`<div class="head"><div><div class="label">Cuenta</div><h1>Borrar tu cuenta</h1></div><button class="iconbtn" data-close aria-label="Cerrar">✕</button></div>
     <div class="card"><p>Se borrarán para siempre tus días, tus notas, tu gente, tus amigos, tus reacciones y tus avisos. No se puede deshacer.</p>
@@ -2307,7 +2348,7 @@ function showScreen(id){ document.body.classList.toggle("inapp",id==="app"); ["l
 function enterApp(){ applyGender(); showScreen("app");
   if(new URLSearchParams(location.search).get("v")==="hoy"){ setEditDate(today); show("hoy"); history.replaceState(null,"",location.pathname); }
   else { setEditDate(defaultDate()); show("cal"); }
-  handleInvite(); loadSocial(); setTimeout(maybeAskInstall,900); }
+  handleInvite(); loadSocial(); setTimeout(maybeAskInstall,900); setTimeout(()=>{ if(!document.querySelector("#installHost .sheet")) startTour(); else { const iv=setInterval(()=>{ if(!document.querySelector("#installHost .sheet")){ clearInterval(iv); startTour(); } },500); } },1400); }
 function showOnboarding(){
   showScreen("onboard"); let g=GEN||"f";
   const meta=(USER&&USER.user_metadata)||{}; const n=document.getElementById("obName"); n.value=NAME||(meta.full_name||meta.name||"").split(" ")[0]||"";
