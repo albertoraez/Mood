@@ -161,6 +161,7 @@ h2{font-family:var(--body);font-weight:600;font-size:.95rem}
 .year{gap:18px 14px}
 .mini .mn{font-weight:500;font-size:.75rem;color:var(--muted)}
 .mini .g span{border-radius:2px}
+.mini.ymo{border:0;border-radius:0;padding:0;background:none;flex:initial}
 .yearstrip{height:8px;border-radius:4px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;gap:12px}
 .card span[style*="font-family"]{font-family:var(--display)!important;font-size:2rem!important}
@@ -747,6 +748,8 @@ nav .ndot{top:6px!important;right:calc(50% - 20px)!important}
 .wkline .label{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--muted)}
 .wkline p{margin:3px 0 0;font-weight:650;line-height:1.3}
 @media (prefers-reduced-motion:reduce){.worb i{animation:none}}
+.devrc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}.devrc label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:700;color:var(--muted)}.devrc input{font:inherit;color:var(--fg);background:var(--sunk);border:1px solid var(--line);border-radius:12px;padding:8px;min-width:0}
+.devrcb{display:flex;gap:8px;flex-wrap:wrap}
 .tile{position:relative;border:0;border-radius:20px;padding:14px 14px 12px;min-height:128px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:3px;cursor:pointer;overflow:hidden;font:inherit;transition:transform .15s}
 .tile:active{transform:scale(.97)}
 .tile::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 0%,#fff6,transparent 55%);pointer-events:none}
@@ -976,9 +979,13 @@ nav .ndot{top:6px!important;right:calc(50% - 20px)!important}
       <button class="btn" id="remindToggle">Activar recordatorio</button>
       <button class="btn ghost" id="remindTest" hidden>Enviar una notificación de prueba</button></div>
     <div class="card" id="installCard" hidden><h2>Instalar la app</h2><p class="note">Añade Mood a tu pantalla de inicio y ábrela como una app.</p><button class="btn" id="installBtn">Instalar</button></div>
-    <div class="card"><h2>MoodRecap</h2><p class="note" id="recapNote">Tu resumen del año se abre el 7 de diciembre a las 11:00 y puedes verlo hasta el 21.</p></div>
+    <div class="card" id="recapCard"><h2>MoodRecap</h2><p class="note" id="recapNote">Tu resumen del año se abre el 7 de diciembre a las 11:00 y puedes verlo hasta el 21.</p></div>
     <div class="card dev" id="devCard" hidden><h2>Modo desarrollador</h2><p class="note">Solo visible para tu cuenta.</p>
       <button class="btn" id="demoRecap">Ver MoodRecap ahora</button>
+      <div class="label">Cuándo se abre el MoodRecap para todos</div>
+      <div class="devrc"><label>Desde<input type="datetime-local" id="rcStart"></label><label>Hasta<input type="datetime-local" id="rcEnd"></label></div>
+      <div class="devrcb"><button class="btn" id="rcSave">Guardar fechas</button><button class="btn ghost" id="rcNow">Abrir ya para todos</button></div>
+      <p class="note" id="rcInfo">Solo lo verá quien tenga al menos 30 días apuntados en el último año.</p>
       <div class="label">Datos de Paula (Excel 2025–2026)</div>
       <select id="devUser" class="sel"><option>Cargando cuentas…</option></select>
       <p class="note" id="devUserInfo"></p>
@@ -1078,7 +1085,7 @@ function persist(){ try{ localStorage.setItem(cacheKey(),JSON.stringify({db,PROF
 function applyProfile(){ if(PROFILE){ if(PROFILE.theme) setTheme(PROFILE.theme,false); db.people=PROFILE.people||[]; db.remindAt=PROFILE.remind_at||"22:00"; GEN=PROFILE.gender||"f"; NAME=PROFILE.name||""; REMIND_ON=!!PROFILE.remind_on; LINKS=PROFILE.people_links||{}; SHOW_PERIOD=!!PROFILE.show_period; } applyGender(); }
 function applyGender(){ [...EMOS,...PHYS].forEach(e=>{ if(!e.base) e.base=e.n; e.n=gx(e.base); }); }
 async function loadAll(){
-  const {data:prof,error:pe}=await sb.from("profiles").select("*").eq("id",USER.id).maybeSingle(); if(pe) throw pe;
+  const [{data:prof,error:pe}]=await Promise.all([sb.from("profiles").select("*").eq("id",USER.id).maybeSingle(),loadRecapCfg().catch(()=>{})]); if(pe) throw pe;
   PROFILE=prof||null;
   let all=[],from=0;
   while(true){ const {data,error}=await sb.from("days").select("day,emos,phys,people,note,demo,acts").order("day").range(from,from+999); if(error) throw error; all=all.concat(data); if(data.length<1000) break; from+=1000; }
@@ -1188,18 +1195,28 @@ let calMode="mes";
 let calMonth = new Date(today.getFullYear(), today.getMonth(), 1);
 let calYear = today.getFullYear();
 
+// Fechas del MoodRecap: las decide la cuenta de desarrollador (tabla app_config). Por defecto, 7 dic 11:00 → 21 dic.
+let RECAP_CFG=(()=>{ try{ const c=JSON.parse(localStorage.getItem("mood-recap-cfg")||"null"); if(c) return {start:new Date(c.start),end:new Date(c.end)}; }catch(e){}
+  const y=new Date().getFullYear(); return {start:new Date(y,11,7,11,0),end:new Date(y,11,21,23,59,59)}; })();
+async function loadRecapCfg(){ if(!sb) return; const {data}=await sb.from("app_config").select("value").eq("key","recap").maybeSingle();
+  if(data&&data.value&&data.value.start){ RECAP_CFG={start:new Date(data.value.start),end:new Date(data.value.end)}; try{ localStorage.setItem("mood-recap-cfg",JSON.stringify(data.value)); }catch(e){} } }
+const RECAP_MIN_DAYS=30;
+function recapDays(){ const from=addDays(today,-365); return Object.entries(db.days).filter(([k,r])=>{ const d=parse(k); return d>=from&&d<=today&&r.emos&&Object.keys(r.emos).length; }).length; }
+const hhmm=d=>String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+const dayMes=d=>d.getDate()+" de "+MESES[d.getMonth()];
 function recapWindow(){
-  // Normal: del 7 de diciembre a las 11:00 al 21 de diciembre. Desarrollador: siempre.
-  const now=new Date(), y=now.getFullYear(), start=new Date(y,11,7,11,0), end=new Date(y,11,21,23,59,59);
-  return {y, open: now>=start && now<=end, before: now<start, daysTo: Math.round((new Date(y,11,7)-today)/864e5), start, end};
+  // Para todos: entre las fechas guardadas y con al menos 30 días apuntados. Desarrollador: siempre puede verlo.
+  const now=new Date(), {start,end}=RECAP_CFG, y=start.getFullYear(), s0=new Date(start.getFullYear(),start.getMonth(),start.getDate());
+  return {y, open: now>=start && now<=end, before: now<start, daysTo: Math.round((s0-today)/864e5), start, end, enough: recapDays()>=RECAP_MIN_DAYS};
 }
 function renderRecapSlot(){
   const w = recapWindow(), slot = document.getElementById("recapSlot");
+  if(!w.enough&&!IS_DEV){ slot.innerHTML=""; return; }   // sin 30 días apuntados no se ve nada
   if(w.open){
-    slot.innerHTML = `<button class="recapbar" id="openRecap"><span><b>Tu MoodRecap ${w.y} está listo</b><small>Disponible hasta el 21 de diciembre</small></span><span class="go">Abrir</span></button>`;
+    slot.innerHTML = `<button class="recapbar" id="openRecap"><span><b>Tu MoodRecap ${w.y} está listo</b><small>Disponible hasta el ${dayMes(w.end)}</small></span><span class="go">Abrir</span></button>`;
     document.getElementById("openRecap").onclick = openRecap;
   } else if(w.before && w.daysTo<=30){
-    const when = w.daysTo<=0 ? "Hoy a las 11:00" : w.daysTo===1 ? "Mañana a las 11:00" : `Llega en ${w.daysTo} días, el 7 de diciembre`;
+    const when = w.daysTo<=0 ? `Hoy a las ${hhmm(w.start)}` : w.daysTo===1 ? `Mañana a las ${hhmm(w.start)}` : `Llega en ${w.daysTo} días, el ${dayMes(w.start)}`;
     slot.innerHTML = `<div class="recapbar teaser"><span><b>MoodRecap ${w.y}</b><small>${when}</small></span>${IS_DEV?`<button class="go" id="peek">Ver adelanto</button>`:`<span class="go lock">Pronto</span>`}</div>`;
     if(IS_DEV) document.getElementById("peek").onclick = openRecap;
   } else slot.innerHTML="";
@@ -1276,7 +1293,7 @@ function renderCal(){
     let h = `<div class="year">`; const tot={}; let count=0, posW=0, allW=0;
     const strip=[];
     for(let m=0;m<12;m++){
-      h += `<button class="mini" data-m="${m}"><div class="mn">${cap(MESES[m]).slice(0,3)}</div><div class="g">`;
+      h += `<button class="mini ymo" data-m="${m}"><div class="mn">${cap(MESES[m]).slice(0,3)}</div><div class="g">`;
       const off=(new Date(y,m,1).getDay()+6)%7; for(let i=0;i<off;i++) h+=`<span style="background:none"></span>`;
       const n=new Date(y,m+1,0).getDate(); const mt={};
       for(let d=1; d<=n; d++){
@@ -1470,7 +1487,9 @@ function renderAjustes(){
   const curT=(()=>{ try{ return localStorage.getItem("mood-theme")||"auto"; }catch(e){ return "auto"; } })();
   document.querySelectorAll("#themes button").forEach(b=>{ b.setAttribute("aria-pressed",b.dataset.t===curT); b.onclick=()=>{ setTheme(b.dataset.t); renderAjustes(); }; });
   document.getElementById("devCard").hidden=!IS_DEV; if(IS_DEV&&sb) loadDevUsers();
-  const w=recapWindow(); document.getElementById("recapNote").textContent = w.open ? "Tu MoodRecap ya está disponible en el calendario hasta el 21 de diciembre." : "Tu resumen del año se abre el 7 de diciembre a las 11:00 y puedes verlo hasta el 21.";
+  const w=recapWindow(); document.getElementById("recapCard").hidden=!w.enough&&!IS_DEV;
+  document.getElementById("recapNote").textContent = w.open ? `Tu MoodRecap ya está disponible en el calendario hasta el ${dayMes(w.end)}.` : w.before ? `Tu resumen del año se abre el ${dayMes(w.start)} a las ${hhmm(w.start)} y puedes verlo hasta el ${dayMes(w.end)}.` : "Tu MoodRecap de este año ya ha cerrado. ¡Nos vemos el año que viene!";
+  if(IS_DEV) paintRecapDev();
   const l=document.getElementById("peopleList");
   const fr=(typeof SOC!=="undefined"&&SOC.friends)||[];
   l.innerHTML = db.people.map((n,i)=>{ const f=fr.find(x=>x.id===LINKS[n]);
@@ -1482,6 +1501,15 @@ function renderAjustes(){
 }
 document.getElementById("remindAt").onchange=e=>{ db.remindAt=e.target.value; saveProfile(); renderAjustes(); toast("Recordatorio a las "+e.target.value); };
 document.getElementById("demoRecap").onclick=openRecap;
+// --- Desarrollador: fechas del MoodRecap para todo el mundo ---
+const toLocalInput=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,16);
+function paintRecapDev(){ const a=document.getElementById("rcStart"), b=document.getElementById("rcEnd"); if(document.activeElement!==a) a.value=toLocalInput(RECAP_CFG.start); if(document.activeElement!==b) b.value=toLocalInput(RECAP_CFG.end); }
+async function saveRecapDates(st,en){ const {error}=await sb.rpc("dev_set_recap",{p_start:st.toISOString(),p_end:en.toISOString()});
+  if(error){ toast("No se ha podido guardar: "+error.message); return; }
+  await loadRecapCfg(); renderAjustes(); if(typeof renderRecapSlot==="function") renderRecapSlot(); toast("Fechas del MoodRecap guardadas"); }
+document.getElementById("rcSave").onclick=()=>{ const st=new Date(document.getElementById("rcStart").value), en=new Date(document.getElementById("rcEnd").value);
+  if(isNaN(st)||isNaN(en)||en<=st){ toast("Revisa las fechas: el final tiene que ir después del inicio"); return; } saveRecapDates(st,en); };
+document.getElementById("rcNow").onclick=()=>{ const en=RECAP_CFG.end>new Date()?RECAP_CFG.end:addDays(new Date(),14); saveRecapDates(new Date(),en); };
 // --- Desarrollador: asignar los datos de Paula a cualquier cuenta que haya entrado con Google ---
 let devUsers=[];
 async function loadDevUsers(){ const sel=document.getElementById("devUser");
@@ -1532,7 +1560,7 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; co
 document.getElementById("installBtn").onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; document.getElementById("installCard").hidden=true; };
 
 // ================= MOODRECAP (en recap.js, se carga aparte) =================
-const APPV="44";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
+const APPV="45";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
 let _recapP=null;
 function loadRecap(){ if(window.openRecapReal) return Promise.resolve();
   return _recapP||(_recapP=new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src="recap.js?v="+APPV; s.onload=ok; s.onerror=()=>{ _recapP=null; s.remove(); ko(); }; document.head.appendChild(s); })); }

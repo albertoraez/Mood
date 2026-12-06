@@ -1,7 +1,7 @@
 // Envía el recordatorio diario de Mood por notificación push.
 // - Llamada desde pg_cron cada 5 minutos con la cabecera x-cron-secret: avisa a quien le toque.
 // - Llamada desde la app con la sesión del usuario: le envía una notificación de prueba.
-// - Del 7 al 21 de diciembre, desde las 11:00 (hora de cada usuario), avisa una vez de que el MoodRecap ya está disponible.
+// - Cuando abre el MoodRecap (fechas en app_config), avisa una vez a quien tenga al menos 30 días apuntados.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
@@ -92,22 +92,30 @@ Deno.serve(async (req) => {
     sent += await sendTo(p.id, { ...frase(p.name ?? "", p.gender ?? "f"), url: "./?v=hoy" });
   }
 
-  // Aviso anual: «¡Ya está aquí tu MoodRecap!» (7–21 de diciembre, desde las 11:00, una sola vez)
-  const { data: subUsers } = await sb.from("push_subs").select("user_id");
-  const ids = [...new Set((subUsers ?? []).map((r) => r.user_id))];
+  // Aviso anual: «¡Ya está aquí tu MoodRecap!» — en cuanto abre (fechas en app_config, las pone la cuenta de desarrollador),
+  // una sola vez, y solo a quien tiene al menos 30 días apuntados en el último año.
+  const { data: cfg } = await sb.from("app_config").select("value").eq("key", "recap").maybeSingle();
+  const rs = cfg?.value?.start ? new Date(cfg.value.start) : null, re = cfg?.value?.end ? new Date(cfg.value.end) : null;
+  const nowD = new Date();
   let recap = 0;
-  if (ids.length) {
-    const { data: all } = await sb.from("profiles").select("id,name,tz,recap_notified_year").in("id", ids);
-    for (const p of all ?? []) {
-      let now; try { now = localNow(p.tz || "Europe/Madrid"); } catch { now = localNow("Europe/Madrid"); }
-      const [y, mo, d] = now.date.split("-").map(Number);
-      if (mo !== 12 || d < 7 || d > 21 || (d === 7 && now.mins < 11 * 60) || p.recap_notified_year === y) continue;
-      await sb.from("profiles").update({ recap_notified_year: y }).eq("id", p.id);
-      recap += await sendTo(p.id, {
-        title: `¡Ya está aquí tu MoodRecap ${y}! 🎁`,
-        body: p.name ? `${p.name}, descubre cómo ha sido tu año en emociones.` : "Descubre cómo ha sido tu año en emociones.",
-        url: "./", tag: "mood-recap",
-      });
+  if (rs && re && nowD >= rs && nowD <= re) {
+    const y = rs.getUTCFullYear();
+    const { data: subUsers } = await sb.from("push_subs").select("user_id");
+    const ids = [...new Set((subUsers ?? []).map((r) => r.user_id))];
+    if (ids.length) {
+      const { data: all } = await sb.from("profiles").select("id,name,recap_notified_year").in("id", ids);
+      const since = new Date(nowD.getTime() - 365 * 864e5).toISOString().slice(0, 10);
+      for (const p of all ?? []) {
+        if (p.recap_notified_year === y) continue;
+        const { count: nd } = await sb.from("days").select("day", { count: "exact", head: true }).eq("user_id", p.id).gte("day", since).neq("emos", "{}");
+        if ((nd ?? 0) < 30) continue;
+        await sb.from("profiles").update({ recap_notified_year: y }).eq("id", p.id);
+        recap += await sendTo(p.id, {
+          title: `¡Ya está aquí tu MoodRecap ${y}! 🎁`,
+          body: p.name ? `${p.name}, descubre cómo ha sido tu año en emociones.` : "Descubre cómo ha sido tu año en emociones.",
+          url: "./", tag: "mood-recap",
+        });
+      }
     }
   }
   return json({ checked: profs?.length ?? 0, sent, recap });
