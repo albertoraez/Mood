@@ -621,6 +621,22 @@ nav .ndot{top:6px!important;right:calc(50% - 20px)!important}
 .fhero .label{color:inherit;opacity:.7}
 #addSlot{display:flex;flex-direction:column;gap:14px}
 #addSlot .card{margin:0}
+.tplus{position:absolute;top:9px;right:9px;z-index:2;width:34px;height:34px;border-radius:50%;border:0;background:#ffffffd9;color:#1c1626;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 10px #0002;font-size:1rem;padding:0;transition:transform .15s}
+.tplus svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.tplus.on{background:#fff}
+.tplus:active{transform:scale(.88)}
+.tile .tn{padding-right:34px}
+.rxpop2{position:fixed;z-index:40;display:flex;gap:2px;padding:6px;border-radius:999px;background:var(--surface);box-shadow:0 10px 30px -6px #0005,0 0 0 1px var(--line);animation:popIn .18s cubic-bezier(.2,1.4,.4,1) both;transform-origin:var(--tail) 100%}
+.rxpop2.below{transform-origin:var(--tail) 0}
+.rxpop2::after{content:"";position:absolute;left:calc(var(--tail) - 7px);bottom:-6px;width:14px;height:14px;background:var(--surface);transform:rotate(45deg);box-shadow:3px 3px 0 0 var(--line);border-radius:0 0 3px 0}
+.rxpop2.below::after{bottom:auto;top:-6px;box-shadow:-1px -1px 0 0 var(--line);border-radius:3px 0 0 0}
+.rxpop2 button{position:relative;z-index:1;width:46px;height:46px;border:0;border-radius:50%;background:none;font-size:1.6rem;cursor:pointer;display:grid;place-items:center;animation:popEmoji .25s cubic-bezier(.2,1.6,.4,1) both;transition:transform .12s}
+.rxpop2 button:hover,.rxpop2 button:active{transform:scale(1.25) translateY(-3px)}
+.rxpop2 button.on{background:color-mix(in srgb,#f0479b 16%,var(--surface))}
+.rxpop2.out{animation:popOut .15s ease-in forwards}
+@keyframes popIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes popOut{to{opacity:0;transform:scale(.8)}}
+@keyframes popEmoji{from{opacity:0;transform:translateY(8px) scale(.5)}to{opacity:1;transform:none}}
 /* ===== temas ===== */
 .themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
 .themes button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 6px 10px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--fg);font:500 .8rem var(--body);cursor:pointer}
@@ -1980,10 +1996,40 @@ function paintSocialLive(){
   g.innerHTML=order.map((f,i)=>{ const d=domEmo(f), k=f.id+"|"+f.last_day, mine=RXS.sent[k], stale=!f.last_day||(today-parse(f.last_day))/864e5>1;
     const bg=d?gradient(f.last_emos,135):"var(--sunk)", ink=d?inkFor(emo(d).c):"none", sum=rxSummary(k);
     const what=hasMood(f)?Object.entries(f.last_emos).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([id])=>emoNameG(id,f.gender)).join(" + "):"Aún no ha registrado nada";
-    return `<button class="tile ink-${ink}${stale?" stale":""}" style="background:${bg};animation-delay:${i*45}ms" data-id="${f.id}">
+    return `<div class="tile ink-${ink}${stale?" stale":""}" role="button" tabindex="0" style="background:${bg};animation-delay:${i*45}ms" data-id="${f.id}">
       <span class="tn">${nmOf(f)}</span><span class="tw">${esc(what)}</span>
-      <span class="tf"><span class="tt">${f.last_day?whenTxt(f.last_day):""}</span>${sum?`<span class="trx">${sum}</span>`:""}${mine?`<span class="tme" title="Tu reacción">${mine}</span>`:""}</span></button>`; }).join("");
-  g.querySelectorAll(".tile").forEach(t=>t.onclick=()=>openFriend(fr.find(f=>f.id===t.dataset.id)));
+      <span class="tf"><span class="tt">${f.last_day?whenTxt(f.last_day):""}</span>${sum?`<span class="trx">${sum}</span>`:""}</span>
+      ${d&&RXS.ok?`<button class="tplus${mine?" on":""}" aria-label="${mine?"Tu reacción: "+mine+". Cambiar":"Reaccionar"}">${mine||`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>`}</button>`:""}</div>`; }).join("");
+  g.querySelectorAll(".tile").forEach(t=>{ const f=fr.find(x=>x.id===t.dataset.id);
+    t.onclick=()=>openFriend(f); t.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); openFriend(f); } };
+    const pb=t.querySelector(".tplus"); if(pb) pb.onclick=e=>{ e.stopPropagation(); openRxPop(f,pb); }; });
+}
+// --- Bocadillo de reacciones sobre cada casilla ---
+async function reactTo(f,e){
+  const k=f.id+"|"+f.last_day, was=RXS.sent[k];
+  const bump=(em,d)=>{ if(!em) return; const m=(RXC[k]=RXC[k]||{}); m[em]=Math.max(0,(m[em]||0)+d); };
+  bump(was,-1); if(was!==e){ bump(e,1); RXS.sent[k]=e; } else delete RXS.sent[k];
+  paintSocialLive();
+  const {error}= was===e ? await sb.from("mood_reactions").delete().match({from_id:USER.id,to_id:f.id,day:f.last_day})
+                         : await sb.from("mood_reactions").upsert({from_id:USER.id,to_id:f.id,day:f.last_day,emoji:e,created_at:new Date().toISOString()});
+  if(error){ toast("No se ha podido enviar la reacción"); if(was!==e) bump(e,-1); bump(was,1); if(was) RXS.sent[k]=was; else delete RXS.sent[k]; paintSocialLive(); }
+}
+function closeRxPop(){ const p=document.getElementById("rxPop"); if(p){ p.classList.add("out"); setTimeout(()=>p.remove(),150); }
+  document.removeEventListener("pointerdown",rxPopOutside,true); document.getElementById("app").removeEventListener("scroll",closeRxPop); }
+function rxPopOutside(e){ const p=document.getElementById("rxPop"); if(p&&!p.contains(e.target)&&!e.target.closest(".tplus")) closeRxPop(); }
+function openRxPop(f,btn){
+  const old=document.getElementById("rxPop"); if(old){ const same=old.dataset.id===f.id; old.remove(); if(same){ closeRxPop(); return; } }
+  const mine=RXS.sent[f.id+"|"+f.last_day], pop=document.createElement("div");
+  pop.id="rxPop"; pop.className="rxpop2"; pop.dataset.id=f.id; pop.setAttribute("role","menu");
+  pop.innerHTML=RX.map((e,i)=>`<button role="menuitem" data-e="${e}" class="${mine===e?"on":""}" style="animation-delay:${i*30}ms" aria-label="Reaccionar ${e}">${e}</button>`).join("");
+  document.body.appendChild(pop);
+  const r=btn.getBoundingClientRect(), w=pop.offsetWidth, h=pop.offsetHeight;
+  let left=Math.min(innerWidth-w-10,Math.max(10,r.right-w+8)), top=r.top-h-8, below=false;
+  if(top<10){ top=r.bottom+8; below=true; }
+  pop.style.left=left+"px"; pop.style.top=top+"px"; pop.classList.toggle("below",below);
+  pop.style.setProperty("--tail",(r.left+r.width/2-left)+"px");
+  pop.querySelectorAll("button").forEach(b=>b.onclick=e=>{ e.stopPropagation(); closeRxPop(); reactTo(f,b.dataset.e); });
+  setTimeout(()=>{ document.addEventListener("pointerdown",rxPopOutside,true); document.getElementById("app").addEventListener("scroll",closeRxPop,{once:true}); },0);
 }
 function openReactionsSheet(){
   const fr=SOC.friends, byDay={}; RXS.received.forEach(x=>(byDay[x.day]=byDay[x.day]||[]).push(x));
