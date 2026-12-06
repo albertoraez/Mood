@@ -2566,11 +2566,13 @@ const TOUR=[
   {sel:'nav button[data-v="cal"]',title:"Tu año en colores",txt:()=>`Cada día que guardas pinta tu calendario con el color de lo que has sentido.`}
 ];
 function startTour(force){
+  // una sola vez por cuenta (se guarda en el perfil, así no vuelve a salir en otro dispositivo)
+  if(!force&&PROFILE&&PROFILE.tour_done){ try{ localStorage.setItem("mood-tour","1"); }catch(e){} return; }
   try{ if(!force&&localStorage.getItem("mood-tour")) return; }catch(e){}
   if(view!=="hoy"){ setEditDate(today); show("hoy"); }
   let i=0; const ov=document.createElement("div"); ov.className="tour"; ov.innerHTML=`<div class="tspot"></div><div class="tbub" role="dialog" aria-live="polite"></div>`; document.body.appendChild(ov);
   const spot=ov.querySelector(".tspot"), bub=ov.querySelector(".tbub");
-  const end=()=>{ try{ localStorage.setItem("mood-tour","1"); }catch(e){} ov.classList.add("out"); setTimeout(()=>ov.remove(),250); };
+  const end=()=>{ try{ localStorage.setItem("mood-tour","1"); }catch(e){} if(USER&&!(PROFILE&&PROFILE.tour_done)){ PROFILE={...(PROFILE||{}),tour_done:true}; persist(); if(sb) sb.from("profiles").update({tour_done:true}).eq("id",USER.id).then(()=>{}); } ov.classList.add("out"); setTimeout(()=>ov.remove(),250); };
   const place=()=>{ const st=TOUR[i], el=document.querySelector(st.sel); if(!el){ end(); return; }
     if(!el.closest("nav")){ el.scrollIntoView({block:"center"}); }
     setTimeout(()=>{ const r=el.getBoundingClientRect(), pad=8;
