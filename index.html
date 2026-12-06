@@ -999,7 +999,7 @@ nav .ndot{top:6px!important;right:calc(50% - 20px)!important}
 // ================= TRATO (femenino / masculino / neutro) =================
 let GEN="f", NAME="", IS_DEV=false, USER=null, PROFILE=null, REMIND_ON=false, LINKS={};
 const GT={"{a}":["a","o","e"],"{Sola}":["Sola","Solo","A solas"],"{sola}":["sola","solo","a solas"],"{acompañada}":["acompañada","acompañado","con gente"]};
-const gx=t=>typeof t!=="string"?t:t.replace(/\{a\}|\{Sola\}|\{sola\}|\{acompañada\}/g,m=>GT[m]["fmn".indexOf(GEN)]);
+const gx=t=>typeof t!=="string"?t:t.replace(/\{a\}|\{Sola\}|\{sola\}|\{acompañada\}/g,m=>GT[m]["fmn".indexOf(GEN)]).replace(/\{([^{}|<>]*)\|([^{}|<>]*)\|([^{}|<>]*)\}/g,(m,f,ma,n)=>[f,ma,n]["fmn".indexOf(GEN)]);
 // ================= DATOS BASE =================
 const EMOS = [
   {id:"genial",n:"Genial",c:"#ffc53d",f:"🤩",pos:1},
@@ -1524,34 +1524,34 @@ document.getElementById("installBtn").onclick=async()=>{ if(!installEvt) return;
 const FAM={genial:"L",feliz:"L",orgullosa:"L",querida:"G",tranquila:"C",normal:"C",aburrida:"R",rara:"R",ansiosa:"T",estresada:"T",frustrada:"F",enfadada:"F",triste:"N",mierda:"N"};
 const FORD="LGCRTFN";
 const TYPES={
-  LL:["Fuegos Artificiales","Tu año ha sido una traca. Sin pausa."],
-  GL:["Alma de la Fiesta","Donde llegas tú, empieza el plan."],
-  CL:["Domingo Perfecto","Feliz sin hacer ruido. El sueño de cualquiera."],
-  LR:["Unicornio en Patines","Alegría, pero a tu manera rarísima."],
-  LT:["Sonrisa con Cafeína","Feliz y a mil por hora. A la vez."],
-  FL:["Dinamita con Purpurina","Brillas y explotas. Todo intenso."],
-  LN:["Arcoíris Tras la Tormenta","Hubo días grises, pero ganó la luz."],
-  GG:["Imán de Gente","Tu gente es tu superpoder. Y tú el suyo."],
-  CG:["Sofá Compartido","Tu plan ideal: tranqui y bien acompañad{a}."],
-  GR:["Friki Adorado","Raro, sí. Y aun así todos te quieren cerca."],
-  GT:["Equipo de Rescate","Ha sido un año loco, pero nunca estuviste {sola}."],
-  FG:["Leal con Garras","Quieres fuerte. Y defiendes más fuerte."],
-  GN:["Abrazo en Día de Lluvia","Lo pasaste mal, pero tu gente estuvo ahí."],
-  CC:["Modo Avión","Nada te despeina. Ni lo intentes."],
-  CR:["Filósofo de Sofá","Calma rara. Piensas cosas que nadie piensa."],
-  CT:["Pato en el Estanque","Por fuera, calma total. Por debajo, pataleando."],
-  CF:["Calma Antes del Trueno","Paciencia infinita… hasta que no."],
-  CN:["Lluvia en la Ventana","Melancolía tranquila. Año de mirar por dentro."],
-  RR:["Edición Limitada","Imposible de etiquetar. Imposible de copiar."],
-  RT:["37 Pestañas Abiertas","Tu cabeza no cierra ninguna. Ni lo pretende."],
-  FR:["Gato Callejero","Vas a tu bola y no te dejas domar."],
-  NR:["Poeta de Madrugada","Lo sientes todo y lo sientes raro. Arte puro."],
-  TT:["Agenda Tetris","Has encajado mil cosas a la vez. Respira."],
-  FT:["Olla a Presión","Mucha caña este año. Toca soltar vapor."],
-  NT:["Bucle de las 3 AM","Tu cabeza no paró. Ahora toca bajar marchas."],
-  FF:["Mecha Corta","Carácter de sobra. Bien canalizado, imparable."],
-  FN:["Corazón con Casco","Ha dolido y ha cabreado. Y aquí sigues."],
-  NN:["Hecho de Tormentas","Ha sido duro. Y aquí sigues, más fuerte."]
+  LL:["Sol con Patas","Tienes luz propia y parece que nunca se te acaba la batería."],
+  GL:["Alma Magnética","Tienes ese algo que hace que la gente quiera estar cerca de ti."],
+  CL:["Espíritu Bonito","Sabes disfrutar de la vida sin necesitar demasiado."],
+  LR:["Caos Encantador","Tienes una forma muy tuya de ver el mundo. Y eso te hace especial."],
+  LT:["Energía Inagotable","Mil ideas, mil planes y una cabeza que nunca descansa."],
+  FL:["Pasión Andante","Sientes todo intensamente. Cuando algo te importa, se nota."],
+  LN:["Corazón de Arcoíris","Has aprendido a encontrar luz incluso en tus días más complicados."],
+  GG:["Imán Humano","Tu mundo está hecho de personas. Y tú eres hogar para muchas."],
+  CG:["Refugio Emocional","Transmites paz. Contigo la gente puede ser ella misma."],
+  GR:["Bicho Querible","Tienes tus rarezas, tus cosas y una personalidad imposible de copiar."],
+  GT:["Corazón Multitarea","Siempre pendiente de todo el mundo, aunque a veces te olvides de ti."],
+  FG:["{Protectora|Protector|Protector} Salvaje","Quieres fuerte, defiendes fuerte y no te da miedo demostrarlo."],
+  GN:["Alma Sensible","Sientes profundamente y valoras muchísimo a quienes se quedan."],
+  CC:["Espíritu Zen","Has encontrado tu propio ritmo y no necesitas competir con nadie."],
+  CR:["Alma Extraterrestre","Vas a tu ritmo, piensas diferente y tienes tu propio universo."],
+  CT:["{Sobrepensadora|Sobrepensador|Sobrepensador} Silencios{a}","Por fuera transmites calma. Por dentro pasan 200 cosas."],
+  CF:["Carácter Tranquilo","Tienes paciencia, pero también límites muy claros."],
+  CN:["Alma Nostálgica","Reflexiv{a}, sensible y con una profundidad que no todo el mundo entiende."],
+  RR:["Ser Inclasificable","No encajas en ninguna etiqueta. Y tampoco lo necesitas."],
+  RT:["Mente Inquieta","Tu cabeza siempre está en algún sitio nuevo."],
+  FR:["Espíritu Indomable","Tienes carácter, personalidad y cero interés en fingir."],
+  NR:["Poeta Incomprendid{a}","Ves, piensas y sientes cosas que otros ni siquiera perciben."],
+  TT:["Cerebro en Ebullición","Siempre pensando, organizando, imaginando o anticipando."],
+  FT:["Personalidad Explosiva","Tienes intensidad para dar y regalar. No sabes vivir a medias."],
+  NT:["Alma Hiperpensante","Sientes mucho, piensas demasiado y a veces necesitas desconectar del mundo."],
+  FF:["Espíritu de Fuego","Tienes una personalidad arrolladora y no pasas desapercibid{a}."],
+  FN:["Corazón Indestructible","Has sentido mucho, has atravesado mucho y sigues teniendo mucho que dar."],
+  NN:["Alma de Invierno","Una sensibilidad enorme, un mundo interior profundo y una fortaleza que quizá no siempre ves."]
 };
 // → [nombre, frase, color 1, color 2]
 function archOf(R){
