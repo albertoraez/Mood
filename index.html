@@ -333,7 +333,11 @@ nav button[aria-current="true"]::before{background:var(--grad);height:3px}
 .bars span{flex:1;height:3px;border-radius:2px;background:#ffffff40;overflow:hidden}
 .bars span i{display:block;height:100%;width:0;background:#fff}
 .rtop{position:absolute;top:calc(env(safe-area-inset-top,0px) + 24px);right:12px;z-index:8;display:flex;gap:8px}
-.rtop button{border:0;background:#0004;backdrop-filter:blur(8px);color:#fff;width:38px;height:38px;border-radius:50%;font-size:1rem;cursor:pointer}
+.rtop button{border:1px solid #ffffff38;background:#ffffff1f;-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);color:#fff;width:40px;height:40px;border-radius:50%;cursor:pointer;display:grid;place-items:center;padding:0;box-shadow:0 6px 18px -8px #0008;transition:transform .15s,background .2s}
+.rtop button:active{transform:scale(.9)}
+.rtop button.off{background:#ffffff40}
+.rtop svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.rtop svg .f{fill:currentColor;stroke:none}
 .rbrand{position:absolute;top:calc(env(safe-area-inset-top,0px) + 32px);left:16px;z-index:7;font-weight:900;font-size:.72rem;letter-spacing:.18em;opacity:.8}
 .tapzone{position:absolute;inset:0;z-index:4;display:flex;touch-action:none;user-select:none;-webkit-user-select:none}
 .tapzone div{flex:1}.tapzone div:last-child{flex:2}
@@ -1312,6 +1316,14 @@ const fmt=d=>d.getDate()+" de "+MESES[d.getMonth()];
 const shuffle=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
 let quizDone=false, maxSeen=0;
 let R, slides, si=0, timer, t0, rouletteT;
+// Iconos de los controles del recap (mismo trazo que la barra de la app)
+const RICON={
+  pause:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5v11M15 6.5v11"/></svg>`,
+  play:`<svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M8.5 6.3v11.4c0 .8.9 1.3 1.6.9l8.6-5.7c.6-.4.6-1.4 0-1.8l-8.6-5.7c-.7-.4-1.6.1-1.6.9z"/></svg>`,
+  on:`<svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M4.5 9.6v4.8c0 .6.4 1 1 1h2.6l3.9 3.3c.6.5 1.5.1 1.5-.7V6c0-.8-.9-1.2-1.5-.7L8.1 8.6H5.5c-.6 0-1 .4-1 1z"/><path d="M16.3 9.2a4 4 0 0 1 0 5.6M18.8 6.8a7.4 7.4 0 0 1 0 10.4"/></svg>`,
+  off:`<svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M4.5 9.6v4.8c0 .6.4 1 1 1h2.6l3.9 3.3c.6.5 1.5.1 1.5-.7V6c0-.8-.9-1.2-1.5-.7L8.1 8.6H5.5c-.6 0-1 .4-1 1z"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg>`,
+  close:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>`
+};
 function openRecap(){
   if(!IS_DEV && !recapWindow().open){ toast("Tu MoodRecap llega el 7 de diciembre a las 11:00"); return; }
   paused=false;
@@ -1321,10 +1333,10 @@ function openRecap(){
   const el=document.getElementById("recap"); el.hidden=false;
   el.innerHTML=`<div class="story" id="story"><div class="mesh"><i></i><i></i><i></i><i></i><i></i></div><svg width="0" height="0" style="position:absolute"><filter id="liquid" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".004 .011" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="320" xChannelSelector="R" yChannelSelector="G"/></filter></svg><div class="vign"></div><div class="grain"></div><div class="grain grain2"></div><canvas id="fx"></canvas>
     <div class="rbrand">MOODRECAP ${R.year}</div>
-    <div class="rtop"><button id="rpause" aria-label="Pausar">⏸</button><button id="rmute" aria-label="Silenciar música">${muted?"🔇":"🔊"}</button><button id="rclose" aria-label="Cerrar recap">✕</button></div>
+    <div class="rtop"><button id="rpause" aria-label="Pausar">${RICON.pause}</button><button id="rmute" aria-label="${muted?"Activar música":"Silenciar música"}">${muted?RICON.off:RICON.on}</button><button id="rclose" aria-label="Cerrar recap">${RICON.close}</button></div>
     <div class="tapzone"></div><div class="slide" id="slide"></div><div class="flash" id="flash"></div><div class="nextwrap" id="nextwrap"><button class="nextbtn" id="nextBtn"><span id="nextTxt">Siguiente</span><span class="arr">→</span></button><div class="swipe">o desliza ←</div></div></div>`;
   document.getElementById("rclose").onclick=closeRecap;
-  document.getElementById("rmute").onclick=e=>{ const m=toggleMute(); e.currentTarget.textContent=m?"🔇":"🔊"; };
+  document.getElementById("rmute").onclick=e=>{ const m=toggleMute(), b=e.currentTarget; b.innerHTML=m?RICON.off:RICON.on; b.setAttribute("aria-label",m?"Activar música":"Silenciar música"); b.classList.toggle("off",m); };
   document.getElementById("rpause").onclick=()=>setPause(!paused);
   // Deslizar como en Instagram: la story sigue al dedo y asoma la siguiente.
   // Hay que arrastrar bastante (40 % del ancho, o un gesto rápido) para cambiar. Sin taps laterales.
@@ -1350,7 +1362,7 @@ function openRecap(){
 }
 let paused=false;
 function setPause(v,quiet){
-  paused=v; const b=document.getElementById("rpause"); if(b){ b.textContent=v?"▶":"⏸"; b.setAttribute("aria-label",v?"Continuar":"Pausar"); }
+  paused=v; const b=document.getElementById("rpause"); if(b){ b.innerHTML=v?RICON.play:RICON.pause; b.setAttribute("aria-label",v?"Continuar":"Pausar"); b.classList.toggle("off",v); }
   const st=document.getElementById("story"); if(st) st.classList.toggle("paused",v);
   if(AC){ v?AC.suspend():AC.resume(); }
   if(!quiet && v) toast("Recap en pausa");
