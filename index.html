@@ -652,6 +652,21 @@ nav .ndot{top:6px!important;right:calc(50% - 20px)!important}
 .linksug .ls{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .linksug .ls b{font-weight:600;font-size:.92rem;line-height:1.25}.linksug .ls small{color:var(--muted);font-size:.78rem}
 #linkCard .card{display:flex;flex-direction:column;gap:10px}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ptile{position:relative;aspect-ratio:1/.92;border-radius:16px;border:1px solid var(--line);background:var(--surface);color:var(--fg);display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:10px 10px 9px;cursor:pointer;font:inherit;text-align:left;overflow:hidden;transition:transform .15s,box-shadow .15s}
+.ptile:active{transform:scale(.95)}
+.ptile .pini{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 .95rem var(--display);background:var(--sunk);color:var(--muted)}
+.ptile .pnm{font-weight:600;font-size:.86rem;line-height:1.15;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:break-word}
+.ptile .pnm.long{font-size:.74rem;letter-spacing:-.01em}
+.ptile.col{border-color:transparent}
+.ptile.col::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 0%,#fff6,transparent 55%);pointer-events:none}
+.ptile.col .pini{background:#ffffff66;color:inherit}
+.ptile.ink-dark{color:#1c1626}.ptile.ink-light{color:#fff}
+.ptile.ink-light .pini{background:#ffffff33}
+.ptile[aria-pressed="true"]{box-shadow:0 0 0 2.5px var(--fg);border-color:transparent}
+.ptile .pchk{position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;background:var(--fg);display:grid;place-items:center}
+.ptile .pchk svg{width:14px;height:14px;fill:none;stroke:var(--bg);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.pmore{align-self:center;border:0;background:none;color:var(--muted);font:600 .85rem var(--body);cursor:pointer;padding:4px 10px}
 /* ===== temas ===== */
 .themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
 .themes button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 6px 10px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--fg);font:500 .8rem var(--body);cursor:pointer}
@@ -721,8 +736,8 @@ nav .ndot{top:6px!important;right:calc(50% - 20px)!important}
     <div class="card"><h2>¿Y el cuerpo?</h2><div class="chips" id="physChips"></div></div>
     <div class="card">
       <h2>¿Con quién has quedado?</h2>
-      <div class="label">Con quien más quedas últimamente</div>
-      <div class="chips" id="topPeople"></div>
+      <div class="pgrid" id="topPeople"></div>
+      <button class="pmore" id="pMore" hidden></button>
       <div class="search">
         <input type="text" id="pSearch" placeholder="Busca o añade a alguien…" autocomplete="off">
         <div class="sugg" id="sugg" hidden></div>
@@ -1143,20 +1158,30 @@ function renderPhys(){
   c.innerHTML = PHYS.map(p=>`<button class="chip" data-id="${p.id}" aria-pressed="${draft.phys.includes(p.id)}">${p.n}</button>`).join("");
   c.querySelectorAll("button").forEach(b=>b.onclick=()=>{ const id=b.dataset.id; draft.phys = draft.phys.includes(id)?draft.phys.filter(x=>x!==id):[...draft.phys,id]; renderPhys(); });
 }
-function topPeople(){
+function topPeople(all){
   const cnt={}; const from=addDays(today,-60);
   Object.entries(db.days).forEach(([k,r])=>{ if(parse(k)>=from) r.people.forEach(p=>cnt[p]=(cnt[p]||0)+1); });
-  const list = db.people.slice().sort((a,b)=>(cnt[b]||0)-(cnt[a]||0));
-  return list.slice(0,5);
+  const list = db.people.slice().sort((a,b)=>(cnt[b]||0)-(cnt[a]||0)||a.localeCompare(b));
+  if(all) return list;
+  const top=list.slice(0,6); draft.people.forEach(n=>{ if(!top.includes(n)) top.push(n); });  // las elegidas siempre a la vista
+  return top;
 }
+let showAllPeople=false;
 function togglePerson(n){ draft.people = draft.people.includes(n)?draft.people.filter(x=>x!==n):[...draft.people,n]; renderPeople(); }
 function renderPeople(){
-  const t=document.getElementById("topPeople");
-  t.innerHTML = topPeople().map(n=>`<button class="chip" aria-pressed="${draft.people.includes(n)}">${n}</button>`).join("") || `<p class="note">Aún no has añadido a nadie.</p>`;
-  t.querySelectorAll("button").forEach(b=>b.onclick=()=>togglePerson(b.textContent));
-  const s=document.getElementById("selPeople");
-  s.innerHTML = draft.people.length ? draft.people.map(n=>`<button class="chip x" aria-label="Quitar ${n}">${n} ×</button>`).join("") : "";
-  s.querySelectorAll("button").forEach((b,i)=>b.onclick=()=>togglePerson(draft.people[i]));
+  // Cuadrícula de 3 en 3; si la persona está vinculada a un amigo, lleva el color de su última emoción
+  const t=document.getElementById("topPeople"), list=topPeople(showAllPeople), total=db.people.length;
+  const fr=(typeof SOC!=="undefined"&&SOC.friends)||[];
+  t.innerHTML = list.map(n=>{ const f=fr.find(x=>x.id===LINKS[n]), col=f&&f.last_emos&&Object.keys(f.last_emos).length, on=draft.people.includes(n);
+    const d=col?Object.entries(f.last_emos).sort((a,b)=>b[1]-a[1])[0][0]:null;
+    return `<button class="ptile${col?" col ink-"+inkFor(emo(d).c):""}" aria-pressed="${on}" data-n="${esc(n)}" style="${col?`background:${gradient(f.last_emos,135)}`:""}">
+      <span class="pini">${esc([...n.trim()][0]||"?").toUpperCase()}</span><span class="pnm${n.length>9?" long":""}">${esc(n)}</span>${on?'<span class="pchk" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg></span>':""}</button>`; }).join("")
+    || `<p class="note">Aún no has añadido a nadie. Escribe un nombre abajo.</p>`;
+  t.querySelectorAll(".ptile").forEach(b=>b.onclick=()=>togglePerson(b.dataset.n));
+  const more=document.getElementById("pMore"), hidden=total-topPeople(false).length;
+  more.hidden=!showAllPeople&&hidden<=0; more.textContent=showAllPeople?"Ver menos":`Ver todos (${total})`;
+  more.onclick=()=>{ showAllPeople=!showAllPeople; renderPeople(); };
+  const s=document.getElementById("selPeople"); s.innerHTML="";
 }
 const pSearch=document.getElementById("pSearch"), sugg=document.getElementById("sugg");
 let suggList=[];
@@ -1978,7 +2003,8 @@ async function loadSocial(){ if(!sb||!USER) return;
   // Ignora emociones que esta versión de la app no conoce, para que nada se rompa al pintar
   data.forEach(r=>{ if(r.last_emos) r.last_emos=Object.fromEntries(Object.entries(r.last_emos).filter(([id])=>emo(id))); });
   SOC={friends:data.filter(r=>r.kind==="friend"),received:data.filter(r=>r.kind==="received"),sent:data.filter(r=>r.kind==="sent")};
-  document.getElementById("navDot").hidden=!SOC.received.length; }
+  document.getElementById("navDot").hidden=!SOC.received.length;
+  if(view==="hoy") renderPeople(); }
 async function myHandle(){ if(PROFILE&&PROFILE.handle) return PROFILE.handle;
   const {data}=await sb.from("profiles").select("handle").eq("id",USER.id).maybeSingle(); if(data&&data.handle){ PROFILE={...(PROFILE||{}),handle:data.handle}; persist(); } return data&&data.handle; }
 
