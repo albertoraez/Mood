@@ -536,7 +536,7 @@ cite{font-style:normal;font-weight:900;font-size:.9rem;opacity:.85;letter-spacin
    la página no se mueve y la barra de abajo queda quieta */
 html,body{overscroll-behavior:none}
 body.inapp{position:fixed;inset:0;overflow:hidden}
-body.inapp #app{position:fixed;top:0;bottom:0;left:0;right:0;margin:0 auto;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:auto}
+body.inapp #app{position:fixed;top:0;bottom:0;left:0;right:0;margin:0 auto;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:none;will-change:transform}
 nav{transform:translateZ(0)}
 /* --- barra inferior estilo iPhone --- */
 nav{padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))!important;gap:0}
@@ -593,6 +593,34 @@ nav .ndot{top:6px!important;right:calc(50% - 20px)!important}
 .fold[open] summary{margin-bottom:6px}
 .note.legal{text-align:center;font-size:.8rem}
 .note.legal a{color:inherit}
+/* --- Social: cuadrícula de colores --- */
+.addbtn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:8px 14px 8px 11px;font:600 .9rem var(--body);cursor:pointer;position:relative;flex:none}
+.addbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.adot{position:absolute;top:-2px;right:-2px;width:10px;height:10px;border-radius:50%;background:#f0479b;border:2px solid var(--bg)}
+.rxnote{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:16px;padding:12px 14px;font:600 .92rem var(--body);cursor:pointer}
+.rxnote .re{font-size:1.15rem;letter-spacing:2px}
+.rxnote span:nth-child(2){flex:1}
+.pulse2{display:flex;flex-direction:column;gap:6px}
+.pulse2 .pbar{height:8px;border-radius:4px;overflow:hidden;display:flex;background:var(--sunk)}
+.pulse2 .ptxt{margin:0;font-size:.85rem;color:var(--muted);font-weight:500}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{position:relative;border:0;border-radius:20px;padding:14px 14px 12px;min-height:128px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:3px;cursor:pointer;overflow:hidden;font:inherit;transition:transform .15s}
+.tile:active{transform:scale(.97)}
+.tile::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 0%,#fff6,transparent 55%);pointer-events:none}
+.tile.ink-dark{color:#1c1626}.tile.ink-light{color:#fff}.tile.ink-none{color:var(--fg);box-shadow:inset 0 0 0 1px var(--line)}
+.tile .tn{font:750 1.12rem/1.15 var(--display);letter-spacing:-.02em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile .tw{font-size:.84rem;font-weight:600;opacity:.85;line-height:1.25}
+.tile .tf{margin-top:auto;display:flex;align-items:center;gap:6px;width:100%;flex-wrap:wrap;font-size:.76rem;font-weight:700}
+.tile .tt{opacity:.75}
+.tile .trx{background:#ffffff59;border-radius:999px;padding:2px 7px}
+.tile.ink-light .trx{background:#00000026}
+.tile .tme{position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:.95rem;box-shadow:0 2px 8px #0002}
+.tile.stale{filter:saturate(.55);opacity:.8}
+.fgrid.anim .tile{animation:fcIn .5s cubic-bezier(.2,.8,.2,1) both}
+.fhero{border-radius:20px;padding:18px;color:#1c1626;display:flex;flex-direction:column;gap:4px;box-shadow:inset 0 0 0 1px #0000000d}
+.fhero .label{color:inherit;opacity:.7}
+#addSlot{display:flex;flex-direction:column;gap:14px}
+#addSlot .card{margin:0}
 /* ===== temas ===== */
 .themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
 .themes button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 6px 10px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--fg);font:500 .8rem var(--body);cursor:pointer}
@@ -676,22 +704,22 @@ nav .ndot{top:6px!important;right:calc(50% - 20px)!important}
 
   <!-- SOCIAL -->
   <section id="v-social" hidden>
-    <div class="head"><div><div class="label">Tu gente en Mood</div><h1>Social</h1></div></div>
-    <div class="card invite" id="inviteCard"><h2>Invita a tus amigos</h2>
+    <div class="head"><div><div class="label">Tu gente en Mood</div><h1>Social</h1></div>
+      <button class="addbtn" id="addBtn" aria-label="Añadir amigos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.4"/><path d="M3.5 19.5c.7-3.4 3.3-5.3 6.5-5.3 1.4 0 2.6.3 3.6.9"/><path d="M18 14v6M15 17h6"/></svg>Añadir<i class="adot" id="addDot" hidden></i></button></div>
+    <button class="rxnote" id="rxNote" hidden></button>
+    <div class="pulse2" id="pulse2" hidden><div class="pbar" id="pulseBar"></div><p class="ptxt" id="pulseTxt"></p></div>
+    <div class="fgrid" id="fgrid"></div>
+    <div class="card invite" id="inviteCard" hidden><h2>Invita a tus amigos</h2>
       <p class="note">Comparte tu enlace de invitación. Cuando alguien entre en Mood con él, os añadiréis como amigos.</p>
       <div class="me">Tu usuario <b class="myHandle">…</b></div>
       <button class="btn" id="inviteBtn">Invitar amigos</button></div>
-    <div id="socLive" hidden>
-      <div class="pulse card" id="pulseCard"><div class="label">Tu gente hoy</div><div class="pbar" id="pulseBar"></div><p class="ptxt" id="pulseTxt"></p></div>
-      <div class="storyrow" id="storyRow"></div>
-      <div class="card rxin" id="rxIn" hidden><div class="label">Te han reaccionado</div><div id="rxInList"></div></div>
-      <div class="feed" id="feed"></div>
+    <!-- Panel «Añadir»: se muestra dentro de una hoja -->
+    <div id="addPanel" hidden>
+      <div class="card"><h2>Invitar</h2><p class="note">Tu usuario <b class="myHandle">…</b></p><button class="btn" id="inviteBtn2">Compartir mi enlace</button></div>
+      <div class="card" id="reqCard" hidden><h2>Solicitudes <span class="badge" id="reqCount"></span></h2><div id="reqList" class="slist"></div></div>
+      <div class="card"><h2>Buscar</h2><input type="text" id="sSearch" placeholder="Busca por @usuario o correo" autocomplete="off" autocapitalize="off"><div id="sResults" class="slist"></div></div>
+      <div class="card" id="sentCard" hidden><h2>Enviadas</h2><div id="sentList" class="slist"></div></div>
     </div>
-    <div class="card"><h2>Buscar</h2><input type="text" id="sSearch" placeholder="Busca por @usuario o correo" autocomplete="off" autocapitalize="off"><div id="sResults" class="slist"></div></div>
-    <div class="card" id="reqCard" hidden><h2>Solicitudes <span class="badge" id="reqCount"></span></h2><div id="reqList" class="slist"></div></div>
-    <details class="card fold" id="friendFold"><summary><h2>Tus amigos <span class="cnt" id="friendCount"></span></h2><span class="fchev" aria-hidden="true"></span></summary><div id="friendList" class="slist"><p class="note">Cargando…</p></div></details>
-    <div class="card" id="sentCard" hidden><h2>Enviadas</h2><div id="sentList" class="slist"></div></div>
-    <div class="invmini" id="inviteMini" hidden><button class="btn ghost wide" id="inviteBtn2">Invitar amigos</button><p class="note">Tu usuario <b class="myHandle">…</b></p></div>
   </section>
 
   <!-- AJUSTES -->
@@ -1926,63 +1954,65 @@ function rxPills(k,mine){ return RX.map(e=>{ const n=(RXC[k]||{})[e]||0;
   return `<button class="rxb${n?" has":""}" data-e="${e}" aria-pressed="${mine===e}" aria-label="Reaccionar ${e}${n?`, ${n}`:""}"><span class="re">${e}</span><b class="rn">${n||""}</b></button>`; }).join(""); }
 const pplTxt=n=>n===1?"1 persona ha reaccionado":`${n} personas han reaccionado`;
 const hasMood=f=>f.last_emos&&Object.keys(f.last_emos).length;
+// Color de texto legible sobre el color dominante de cada amigo
+function inkFor(hex){ const h=hex.replace("#",""), r=parseInt(h.slice(0,2),16), g=parseInt(h.slice(2,4),16), b=parseInt(h.slice(4,6),16);
+  return (0.299*r+0.587*g+0.114*b)>150 ? "dark" : "light"; }
+const domEmo=f=>hasMood(f)?Object.entries(f.last_emos).sort((a,b)=>b[1]-a[1])[0][0]:null;
+const nmOf=f=>esc(f.alias||f.name||"@"+f.handle);
+function rxSummary(k){ const c=RXC[k]||{}; return Object.entries(c).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]).map(([e,n])=>`${e} ${n}`).join(" · "); }
 function paintSocialLive(){
-  const fr=SOC.friends, live=document.getElementById("socLive"); live.hidden=!fr.length; if(!fr.length) return;
-  const nm=f=>esc(f.alias||f.name||"@"+f.handle);
-  // Pulso del grupo: mezcla de las últimas emociones de hoy y ayer
-  const recent=fr.filter(f=>hasMood(f)&&f.last_day&&(today-parse(f.last_day))/864e5<=1), tot={}; let all=0;
-  recent.forEach(f=>Object.entries(f.last_emos).forEach(([id,v])=>{ tot[id]=(tot[id]||0)+v; all+=v; }));
-  const rk=Object.entries(tot).sort((a,b)=>b[1]-a[1]);
-  document.getElementById("pulseBar").innerHTML=rk.map(([id,v])=>`<span style="flex:${v};background:${emo(id).c}" title="${emo(id).n}"></span>`).join("");
-  document.getElementById("pulseTxt").textContent = rk.length ? rk.slice(0,3).map(([id,v],i)=>(i===0?"mucho ":v/all>.2?"bastante ":"algo de ")+emo(id).n.toLowerCase()).join(", ").replace(/^./,c=>c.toUpperCase())+"." : "Nadie ha contado aún cómo le va hoy.";
-  // Historias: anillo de color si ha actualizado hoy
-  const order=fr.slice().sort((a,b)=>(b.last_day||"")>(a.last_day||"")?1:-1);
-  const sr=document.getElementById("storyRow");
-  sr.innerHTML=order.map(f=>{ const fresh=f.last_day===iso(today); return `<button class="st ${fresh?"fresh":"stale"}" data-id="${f.id}" aria-label="${nm(f)}${fresh?", ha actualizado hoy":""}"><span class="ring"><div class="orb" style="${friendDot(f)}">${hasMood(f)?orbHTML(f.last_emos):""}</div></span><small>${nm(f)}</small></button>`; }).join("");
-  sr.querySelectorAll(".st").forEach(b=>b.onclick=()=>openFriend(fr.find(f=>f.id===b.dataset.id)));
-  // Reacciones recibidas
-  const rin=document.getElementById("rxIn"), byDay={};
-  RXS.received.forEach(x=>(byDay[x.day]=byDay[x.day]||[]).push(x));
-  const days=Object.keys(byDay).sort().reverse().slice(0,3); rin.hidden=!days.length;
-  document.getElementById("rxInList").innerHTML=days.map(d=>{ const xs=byDay[d], c={}; xs.forEach(x=>c[x.emoji]=(c[x.emoji]||0)+1);
-    const names=xs.map(x=>{ const f=fr.find(q=>q.id===x.from_id); return f?nm(f):"Alguien"; });
-    const who=names.length<=2?names.join(" y "):names.slice(0,2).join(", ")+` y ${names.length-2} más`;
+  const fr=SOC.friends;
+  // Aviso de reacciones recibidas
+  const note=document.getElementById("rxNote"), recent=RXS.received.filter(x=>(today-parse(x.day))/864e5<=1);
+  if(recent.length){ const em=[...new Set(recent.map(x=>x.emoji))].slice(0,3).join("");
+    note.innerHTML=`<span class="re">${em}</span><span>${pplTxt(recent.length).replace("han reaccionado","han reaccionado a tu día").replace("ha reaccionado","ha reaccionado a tu día")}</span><span class="chev">›</span>`;
+    note.hidden=false; note.onclick=openReactionsSheet; } else note.hidden=true;
+  // Pulso del grupo
+  const today2=fr.filter(f=>hasMood(f)&&f.last_day&&(today-parse(f.last_day))/864e5<=1), tot={}; let all=0;
+  today2.forEach(f=>Object.entries(f.last_emos).forEach(([id,v])=>{ tot[id]=(tot[id]||0)+v; all+=v; }));
+  const rk=Object.entries(tot).sort((a,b)=>b[1]-a[1]); document.getElementById("pulse2").hidden=!rk.length;
+  document.getElementById("pulseBar").innerHTML=rk.map(([id,v])=>`<span style="flex:${v};background:${emo(id).c}"></span>`).join("");
+  document.getElementById("pulseTxt").textContent=rk.length?"Tu gente hoy: "+rk.slice(0,3).map(([id,v],i)=>(i===0?"mucho ":v/all>.2?"bastante ":"algo de ")+emo(id).n.toLowerCase()).join(", ")+".":"";
+  // Cuadrícula: primero quien ha actualizado más recientemente
+  const order=fr.slice().sort((a,b)=>(b.last_day||"")>(a.last_day||"")?1:(b.last_day||"")<(a.last_day||"")?-1:nmOf(a).localeCompare(nmOf(b)));
+  const g=document.getElementById("fgrid");
+  g.classList.toggle("anim",!socAnimated); socAnimated=true;
+  g.innerHTML=order.map((f,i)=>{ const d=domEmo(f), k=f.id+"|"+f.last_day, mine=RXS.sent[k], stale=!f.last_day||(today-parse(f.last_day))/864e5>1;
+    const bg=d?gradient(f.last_emos,135):"var(--sunk)", ink=d?inkFor(emo(d).c):"none", sum=rxSummary(k);
+    const what=hasMood(f)?Object.entries(f.last_emos).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([id])=>emoNameG(id,f.gender)).join(" + "):"Aún no ha registrado nada";
+    return `<button class="tile ink-${ink}${stale?" stale":""}" style="background:${bg};animation-delay:${i*45}ms" data-id="${f.id}">
+      <span class="tn">${nmOf(f)}</span><span class="tw">${esc(what)}</span>
+      <span class="tf"><span class="tt">${f.last_day?whenTxt(f.last_day):""}</span>${sum?`<span class="trx">${sum}</span>`:""}${mine?`<span class="tme" title="Tu reacción">${mine}</span>`:""}</span></button>`; }).join("");
+  g.querySelectorAll(".tile").forEach(t=>t.onclick=()=>openFriend(fr.find(f=>f.id===t.dataset.id)));
+}
+function openReactionsSheet(){
+  const fr=SOC.friends, byDay={}; RXS.received.forEach(x=>(byDay[x.day]=byDay[x.day]||[]).push(x));
+  const days=Object.keys(byDay).sort().reverse().slice(0,3);
+  const body=days.map(d=>{ const xs=byDay[d], c={}; xs.forEach(x=>c[x.emoji]=(c[x.emoji]||0)+1);
     return `<div class="rxday"><div class="rxdh"><b>Tu día ${whenTxt(d)==="hoy"?"de hoy":"de "+whenTxt(d)}</b><span>${pplTxt(xs.length)}</span></div>
       <div class="rxsum">${Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([e,n])=>`<span class="rxchip"><span>${e}</span><b>${n}</b></span>`).join("")}</div>
-      <p class="rxwho">${who}</p></div>`; }).join("");
-  // Muro: una tarjeta por amigo con su última emoción
-  const feed=document.getElementById("feed");
-  feed.classList.toggle("anim",!socAnimated); socAnimated=true;
-  feed.innerHTML=order.filter(hasMood).map((f,i)=>{ const k=f.id+"|"+f.last_day, mine=RXS.sent[k];
-    return `<div class="fcard" style="--g:${gradient(f.last_emos,120)};animation-delay:${i*60}ms" data-id="${f.id}" data-day="${f.last_day}">
-      <div class="orb" style="${friendDot(f)}">${orbHTML(f.last_emos)}</div>
-      <div><div class="who">${nm(f)}</div><div class="what">se sintió ${esc(Object.entries(f.last_emos).sort((a,b)=>b[1]-a[1]).map(([id])=>emoNameG(id,f.gender).toLowerCase()).slice(0,3).join(" + "))}</div><div class="when">${whenTxt(f.last_day)}</div></div>
-      ${RXS.ok?`<div class="rx">${rxPills(k,mine)}</div><div class="rxtot" ${rxTotal(k)?"":"hidden"}>${pplTxt(rxTotal(k))}</div>`:""}
-    </div>`; }).join("") || `<p class="note">Cuando tus amigos rellenen su día, lo verás aquí.</p>`;
-  const bind=c=>c.querySelectorAll(".rx button").forEach(b=>b.onclick=async()=>{
-    const to=c.dataset.id, day=c.dataset.day, k=to+"|"+day, e=b.dataset.e, was=RXS.sent[k];
-    const bump=(em,d)=>{ if(!em) return; const m=(RXC[k]=RXC[k]||{}); m[em]=Math.max(0,(m[em]||0)+d); };
-    const repaint=mine=>{ c.querySelector(".rx").innerHTML=rxPills(k,mine); const t=c.querySelector(".rxtot"), n=rxTotal(k); t.hidden=!n; t.textContent=pplTxt(n); bind(c); };
-    bump(was,-1); if(was!==e) bump(e,1); repaint(was===e?undefined:e);
-    if(was!==e){ const nb=c.querySelector(`.rx [data-e="${e}"]`), pop=document.createElement("span"); pop.className="rxpop"; pop.textContent=e; pop.style.left=(nb?nb.offsetLeft:0)+"px"; c.querySelector(".rx").appendChild(pop); setTimeout(()=>pop.remove(),900); }
-    const {error}= was===e ? await sb.from("mood_reactions").delete().match({from_id:USER.id,to_id:to,day})
-                           : await sb.from("mood_reactions").upsert({from_id:USER.id,to_id:to,day,emoji:e,created_at:new Date().toISOString()});
-    if(error){ toast("No se ha podido enviar la reacción"); if(was!==e) bump(e,-1); bump(was,1); repaint(was); return; }
-    if(was===e) delete RXS.sent[k]; else RXS.sent[k]=e;
-  });
-  feed.querySelectorAll(".fcard").forEach(bind);
+      <div class="slist">${xs.map(x=>{ const f=fr.find(q=>q.id===x.from_id); return `<div class="frow"><span class="fdot" style="${f?friendDot(f):""}"></span><span class="fn"><b>${f?nmOf(f):"Alguien"}</b></span><span class="re">${x.emoji}</span></div>`; }).join("")}</div></div>`; }).join("");
+  sheet(`<div class="head"><div><div class="label">Reacciones</div><h1>A tu día</h1></div><button class="iconbtn" data-close aria-label="Cerrar">✕</button></div><div class="card">${body}</div>`);
 }
+function sheet(html,onClose){ const host=document.getElementById("sheetHost");
+  host.innerHTML=`<div class="sheetbg" id="sheetBg"><div class="sheet" role="dialog" aria-modal="true">${html}</div></div>`;
+  const close=()=>{ if(onClose) onClose(); host.innerHTML=""; };
+  host.querySelectorAll("[data-close]").forEach(b=>b.onclick=close); document.getElementById("sheetBg").onclick=e=>{ if(e.target.id==="sheetBg") close(); };
+  return {host,close}; }
+function openAddSheet(){
+  const panel=document.getElementById("addPanel"), home=panel.parentElement;
+  const {host}=sheet(`<div class="head"><div><div class="label">Social</div><h1>Añadir amigos</h1></div><button class="iconbtn" data-close aria-label="Cerrar">✕</button></div><div id="addSlot"></div>`,
+    ()=>{ panel.hidden=true; home.appendChild(panel); });
+  host.querySelector("#addSlot").appendChild(panel); panel.hidden=false; }
+document.getElementById("addBtn").onclick=openAddSheet;
 async function renderSocial(){
   myHandle().then(h=>document.querySelectorAll(".myHandle").forEach(e=>e.textContent=h?"@"+h:"—"));
   await Promise.all([loadSocial(),loadReactions()]); paintSocial(); }
 function paintSocial(){
-  try{ paintSocialLive(); }catch(e){ console.error(e); document.getElementById("socLive").hidden=true; }
-  const row=(f,right)=>`<div class="frow" data-id="${f.id}"><span class="fdot" style="${friendDot(f)}"></span><span class="fn"><b>${esc(f.alias||f.name||"@"+f.handle)}</b><small>${f.kind==="friend"?esc(friendMood(f)):"@"+esc(f.handle)}</small></span>${right}</div>`;
-  const hasF=SOC.friends.length>0; document.getElementById("inviteCard").hidden=hasF; document.getElementById("inviteMini").hidden=!hasF;
-  document.getElementById("friendCount").textContent=SOC.friends.length||"";
-  const fl=document.getElementById("friendList");
-  fl.innerHTML=SOC.friends.length?SOC.friends.map(f=>row(f,'<span class="chev">›</span>')).join(""):`<p class="note">Aún no tienes amigos en Mood. ¡Invita a alguien!</p>`;
-  fl.querySelectorAll(".frow").forEach(r=>r.onclick=()=>openFriend(SOC.friends.find(f=>f.id===r.dataset.id)));
+  try{ paintSocialLive(); }catch(e){ console.error(e); }
+  const row=(f,right)=>`<div class="frow" data-id="${f.id}"><span class="fdot" style="${friendDot(f)}"></span><span class="fn"><b>${esc(f.alias||f.name||"@"+f.handle)}</b><small>@${esc(f.handle)}</small></span>${right}</div>`;
+  const hasF=SOC.friends.length>0; document.getElementById("inviteCard").hidden=hasF; document.getElementById("fgrid").hidden=!hasF;
+  document.getElementById("addDot").hidden=!SOC.received.length;
   document.getElementById("reqCard").hidden=!SOC.received.length; document.getElementById("reqCount").textContent=SOC.received.length||"";
   const rl=document.getElementById("reqList"); rl.innerHTML=SOC.received.map(f=>row(f,`<span class="acts"><button class="mini ok" data-a="1">Aceptar</button><button class="mini" data-a="0">Rechazar</button></span>`)).join("");
   rl.querySelectorAll(".frow").forEach(r=>r.querySelectorAll("button").forEach(b=>b.onclick=async e=>{ e.stopPropagation(); b.disabled=true;
@@ -2012,11 +2042,22 @@ function openFriend(f){ if(!f) return;
   const host=document.getElementById("sheetHost");
   host.innerHTML=`<div class="sheetbg" id="sheetBg"><div class="sheet" role="dialog" aria-modal="true">
     <div class="head"><div><div class="label">@${esc(f.handle)}</div><h1>${esc(f.alias||f.name)}</h1></div><button class="iconbtn" id="closeSheet" aria-label="Cerrar">✕</button></div>
-    <div class="orbwrap"><div class="orb sm" style="${friendDot(f)}"></div><div><div class="label">Su última emoción</div><div class="orbtxt">${esc(friendMood(f))}</div></div></div>
+    <div class="fhero" style="background:${hasMood(f)?gradient(f.last_emos,135):"var(--sunk)"}"><div class="label">Su última emoción · ${f.last_day?whenTxt(f.last_day):"sin registros"}</div><div class="orbtxt">${esc(hasMood(f)?Object.entries(f.last_emos).sort((a,b)=>b[1]-a[1]).map(([id])=>emoNameG(id,f.gender)).join(" + "):"Aún no ha registrado nada")}</div></div>
+    ${hasMood(f)&&RXS.ok?`<div class="card"><h2>Reacciona</h2><div class="rx" id="fRx">${rxPills(f.id+"|"+f.last_day,RXS.sent[f.id+"|"+f.last_day])}</div><div class="rxtot" id="fRxTot" ${rxTotal(f.id+"|"+f.last_day)?"":"hidden"}>${pplTxt(rxTotal(f.id+"|"+f.last_day))}</div></div>`:""}
     <div class="card"><h2>Alias</h2><p class="note">Solo lo ves tú. Si lo dejas vacío, verás su nombre: ${esc(f.name)}.</p><input type="text" id="aliasIn" maxlength="30" value="${esc(f.alias||"")}" placeholder="${esc(f.name)}"><button class="btn" id="aliasSave">Guardar alias</button></div>
     <button class="btn ghost wide" id="unfriend">Quitar de amigos</button></div></div>`;
-  const close=()=>host.innerHTML="";
+  const close=()=>{ host.innerHTML=""; paintSocialLive(); };
   document.getElementById("closeSheet").onclick=close; document.getElementById("sheetBg").onclick=e=>{ if(e.target.id==="sheetBg") close(); };
+  const fx=document.getElementById("fRx");
+  if(fx){ const k=f.id+"|"+f.last_day, bind=()=>fx.querySelectorAll("button").forEach(b=>b.onclick=async()=>{ const e=b.dataset.e, was=RXS.sent[k];
+      const bump=(em,d)=>{ if(!em) return; const m=(RXC[k]=RXC[k]||{}); m[em]=Math.max(0,(m[em]||0)+d); };
+      const paint=mine=>{ fx.innerHTML=rxPills(k,mine); const t=document.getElementById("fRxTot"), n=rxTotal(k); t.hidden=!n; t.textContent=pplTxt(n); bind(); };
+      bump(was,-1); if(was!==e) bump(e,1); paint(was===e?undefined:e);
+      const {error}= was===e ? await sb.from("mood_reactions").delete().match({from_id:USER.id,to_id:f.id,day:f.last_day})
+                             : await sb.from("mood_reactions").upsert({from_id:USER.id,to_id:f.id,day:f.last_day,emoji:e,created_at:new Date().toISOString()});
+      if(error){ toast("No se ha podido enviar la reacción"); if(was!==e) bump(e,-1); bump(was,1); paint(was); return; }
+      if(was===e) delete RXS.sent[k]; else RXS.sent[k]=e; });
+    bind(); }
   document.getElementById("aliasSave").onclick=async()=>{ const v=document.getElementById("aliasIn").value.trim();
     const {error}=v?await sb.from("friend_alias").upsert({owner:USER.id,friend:f.id,alias:v}):await sb.from("friend_alias").delete().eq("friend",f.id);
     if(error){ toast("No se ha podido guardar"); return; } toast("Alias guardado"); close(); await loadSocial(); paintSocial(); };
@@ -2054,6 +2095,21 @@ async function handleInvite(){ let inv=null; try{ inv=localStorage.getItem(INV_K
   const {data,error}=await sb.rpc("social_join",{h:inv}); if(error||!data||!data[0]) return false;
   const r=data[0]; if(r.result==="friend"){ toast(`¡Ahora eres amig${gx("{a}")} de ${r.name}!`); show("social"); return true; }
   return false; }
+
+// ================= REBOTE =================
+// Al tirar más allá del principio o del final, el contenido se estira con resistencia y vuelve con un muelle.
+// Solo se mueve el contenido: la barra de abajo queda quieta.
+(()=>{ const ap=document.getElementById("app"); let last=null, pull=0, raf=0;
+  const apply=()=>{ raf=0; const r=Math.sign(pull)*Math.min(110,Math.pow(Math.abs(pull),.82)*.55); ap.style.transform=pull?`translateY(${r}px)`:""; };
+  ap.addEventListener("touchstart",e=>{ if(e.touches.length!==1) return; last=e.touches[0].clientY; pull=0; ap.style.transition="none"; },{passive:true});
+  ap.addEventListener("touchmove",e=>{ if(last===null) return; const y=e.touches[0].clientY, d=y-last; last=y;
+    const top=ap.scrollTop<=0, bot=ap.scrollTop+ap.clientHeight>=ap.scrollHeight-1;
+    if(pull>0||(top&&d>0&&pull>=0)) pull=Math.max(0,pull+d);
+    else if(pull<0||(bot&&d<0)) pull=Math.min(0,pull+d);
+    if(!raf) raf=requestAnimationFrame(apply); },{passive:true});
+  const end=()=>{ last=null; if(!pull) return; pull=0; ap.style.transition="transform .5s cubic-bezier(.25,1.5,.45,1)"; ap.style.transform=""; };
+  ap.addEventListener("touchend",end); ap.addEventListener("touchcancel",end);
+})();
 
 // ================= ARRANQUE =================
 // Pantalla de carga → (sin sesión) landing → (primera vez) nombre y trato → app
