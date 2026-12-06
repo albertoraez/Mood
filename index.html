@@ -750,6 +750,7 @@ nav .ndot{top:6px!important;right:calc(50% - 20px)!important}
 @media (prefers-reduced-motion:reduce){.worb i{animation:none}}
 .devrc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}.devrc label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:700;color:var(--muted)}.devrc input{font:inherit;color:var(--fg);background:var(--sunk);border:1px solid var(--line);border-radius:12px;padding:8px;min-width:0}
 .devrcb{display:flex;gap:8px;flex-wrap:wrap}
+.fhero.empty,.fhero.empty .label,.fhero.empty .orbtxt{color:var(--fg)!important}.fhero.empty .label{opacity:.6}.fhero.empty .orbtxt{opacity:.85}
 .tile{position:relative;border:0;border-radius:20px;padding:14px 14px 12px;min-height:128px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:3px;cursor:pointer;overflow:hidden;font:inherit;transition:transform .15s}
 .tile:active{transform:scale(.97)}
 .tile::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 0%,#fff6,transparent 55%);pointer-events:none}
@@ -1560,7 +1561,7 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; co
 document.getElementById("installBtn").onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; document.getElementById("installCard").hidden=true; };
 
 // ================= MOODRECAP (en recap.js, se carga aparte) =================
-const APPV="47";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
+const APPV="48";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
 let _recapP=null;
 function loadRecap(){ if(window.openRecapReal) return Promise.resolve();
   return _recapP||(_recapP=new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src="recap.js?v="+APPV; s.onload=ok; s.onerror=()=>{ _recapP=null; s.remove(); ko(); }; document.head.appendChild(s); })); }
@@ -1804,7 +1805,7 @@ function openFriend(f){ if(!f) return;
       <button class="aliasbtn" id="aliasToggle">${f.alias?"Cambiar alias":"Añadir alias"}</button>
       <div class="aliasbox" id="aliasBox" hidden><input type="text" id="aliasIn" maxlength="30" value="${esc(f.alias||"")}" placeholder="Alias para ${esc(f.name)}"><button class="btn" id="aliasSave">Guardar</button>${f.alias?`<button class="aliasclr" id="aliasClr">Quitar alias</button>`:""}<p class="note">Solo lo ves tú.</p></div></div>
       <button class="iconbtn" id="closeSheet" aria-label="Cerrar">✕</button></div>
-    <div class="fhero" style="background:${hasMood(f)?gradient(f.last_emos,135):"var(--sunk)"}"><div class="label">Su última emoción · ${f.last_day?whenTxt(f.last_day):"sin registros"}</div><div class="orbtxt">${esc(hasMood(f)?Object.entries(f.last_emos).sort((a,b)=>b[1]-a[1]).map(([id])=>emoNameG(id,f.gender)).join(" + "):"Aún no ha registrado nada")}</div></div>
+    <div class="fhero${hasMood(f)?"":" empty"}" style="background:${hasMood(f)?gradient(f.last_emos,135):"var(--sunk)"}"><div class="label">Su última emoción · ${f.last_day?whenTxt(f.last_day):"sin registros"}</div><div class="orbtxt">${esc(hasMood(f)?Object.entries(f.last_emos).sort((a,b)=>b[1]-a[1]).map(([id])=>emoNameG(id,f.gender)).join(" + "):"Aún no ha registrado nada")}</div></div>
     <div class="wkline">${weekOrb(f,"big")}<div><div class="label">Sus últimos 7 días</div><p>${esc(weekLine(f))}</p></div></div>
     ${hasMood(f)&&RXS.ok?`<div class="card"><h2>Reacciona</h2><div class="rx" id="fRx">${rxPills(f.id+"|"+f.last_day,RXS.sent[f.id+"|"+f.last_day])}</div><div class="rxtot" id="fRxTot" ${rxTotal(f.id+"|"+f.last_day)?"":"hidden"}>${pplTxt(rxTotal(f.id+"|"+f.last_day))}</div></div>`:""}
     <div id="linkCard">${linkCardHTML(f)}</div>
