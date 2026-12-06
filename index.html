@@ -534,6 +534,59 @@ cite{font-style:normal;font-weight:900;font-size:.9rem;opacity:.85;letter-spacin
 /* sin rebote al llegar arriba o abajo: la barra de abajo queda fija */
 html,body{overscroll-behavior:none}
 nav{transform:translateZ(0)}
+/* --- barra inferior estilo iPhone --- */
+nav{padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))!important;gap:0}
+nav button{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;padding:4px 0!important;color:var(--muted)}
+nav button .ic{width:27px;height:27px;display:block!important}
+nav button .lb{font:600 .66rem/1 var(--body);letter-spacing:.01em}
+nav button[aria-current="true"]{color:var(--fg)}
+nav button[aria-current="true"]::before{display:none!important}
+nav button[aria-current="true"] .ic{stroke-width:2.2}
+nav button:active .ic{transform:scale(.9)}
+nav button .ic{transition:transform .15s}
+nav .ndot{top:6px!important;right:calc(50% - 20px)!important}
+/* --- Social: historias con anillo blanco y mezcla viva --- */
+.st{width:76px}
+.st .ring,.st.fresh .ring{width:72px;height:72px;padding:3px;background:var(--surface);box-shadow:0 0 0 1px var(--line),0 4px 14px -6px #0004;position:relative}
+.st .ring > div{border:0!important;width:100%;height:100%;border-radius:50%;position:relative;overflow:hidden}
+.st .ring .orb{width:100%;height:100%;box-shadow:none}
+.st .ring .orb .blob,.fcard .orb .blob{display:block!important}
+.st.fresh .ring::after{content:"";position:absolute;right:2px;bottom:2px;width:15px;height:15px;border-radius:50%;background:#3ddc97;border:3px solid var(--surface)}
+.st small{font-weight:600}
+.st.stale .ring{opacity:.75}
+/* --- muro: animación de entrada suave, solo la primera vez --- */
+.fcard{animation:none!important}
+.feed.anim .fcard{animation:fcIn .5s cubic-bezier(.2,.8,.2,1) both!important}
+@keyframes fcIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+.fcard .orb{box-shadow:none}
+/* --- reacciones con recuento --- */
+.rx{display:flex;gap:6px;flex-wrap:wrap}
+.rx .rxb{display:inline-flex;align-items:center;gap:5px;height:36px;min-width:46px;justify-content:center;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--bg);cursor:pointer;transition:transform .15s,background .2s,border-color .2s;font:inherit;color:var(--fg)}
+.rx .rxb .re{font-size:1.1rem;line-height:1}
+.rx .rxb .rn{font:700 .85rem var(--body);min-width:0}
+.rx .rxb .rn:empty{display:none}
+.rx .rxb.has{background:var(--surface)}
+.rx .rxb[aria-pressed="true"]{transform:none;background:color-mix(in srgb,#f0479b 14%,var(--surface));border-color:#f0479b;color:#b8246b}
+:root[data-theme="dark"] .rx .rxb[aria-pressed="true"],:root[data-theme="midnight"] .rx .rxb[aria-pressed="true"]{color:#ff9ac6}
+.rx .rxb:active{transform:scale(.92)}
+.rxtot{grid-column:1/-1;font-size:.8rem;color:var(--muted);font-weight:600;margin-top:-4px}
+.rxday{padding:10px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.rxday:last-child{border-bottom:0;padding-bottom:0}
+.rxdh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.rxdh span{font-size:.8rem;color:var(--muted);font-weight:600}
+.rxsum{display:flex;gap:6px;flex-wrap:wrap}
+.rxchip{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:999px;background:var(--sunk);font-size:1.05rem}
+.rxchip b{font:700 .9rem var(--body)}
+.rxwho{margin:0;font-size:.85rem;color:var(--muted)}
+/* --- amigos desplegable --- */
+.fold summary{list-style:none;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+.fold summary::-webkit-details-marker{display:none}
+.fold summary h2{display:flex;align-items:center;gap:8px}
+.fold .cnt{font:600 .8rem var(--body);color:var(--muted);background:var(--sunk);border-radius:99px;padding:2px 9px}
+.fold .cnt:empty{display:none}
+.fchev{width:10px;height:10px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .2s;margin-right:4px}
+.fold[open] .fchev{transform:rotate(-135deg)}
+.fold[open] summary{margin-bottom:6px}
 /* ===== temas ===== */
 .themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
 .themes button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 6px 10px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--fg);font:500 .8rem var(--body);cursor:pointer}
@@ -629,7 +682,7 @@ nav{transform:translateZ(0)}
     </div>
     <div class="card"><h2>Buscar</h2><input type="text" id="sSearch" placeholder="Busca por @usuario o correo" autocomplete="off" autocapitalize="off"><div id="sResults" class="slist"></div></div>
     <div class="card" id="reqCard" hidden><h2>Solicitudes <span class="badge" id="reqCount"></span></h2><div id="reqList" class="slist"></div></div>
-    <div class="card"><h2>Tus amigos</h2><div id="friendList" class="slist"><p class="note">Cargando…</p></div></div>
+    <details class="card fold" id="friendFold"><summary><h2>Tus amigos <span class="cnt" id="friendCount"></span></h2><span class="fchev" aria-hidden="true"></span></summary><div id="friendList" class="slist"><p class="note">Cargando…</p></div></details>
     <div class="card" id="sentCard" hidden><h2>Enviadas</h2><div id="sentList" class="slist"></div></div>
     <div class="invmini" id="inviteMini" hidden><button class="btn ghost wide" id="inviteBtn2">Invitar amigos</button><p class="note">Tu usuario <b class="myHandle">…</b></p></div>
   </section>
@@ -665,10 +718,10 @@ nav{transform:translateZ(0)}
 </div>
 
 <nav id="nav" hidden>
-  <button data-v="hoy" aria-label="Hoy" title="Hoy"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button>
-  <button data-v="cal" aria-label="Calendario" title="Calendario"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="8.5" cy="14.5" r="1.1" class="f"/><circle cx="12" cy="14.5" r="1.1" class="f"/></svg></button>
-  <button data-v="social" aria-label="Social" title="Social"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9.5" r="2.4"/><path d="M15.8 14.6c2.4-.3 4.3 1.2 4.7 4"/></svg><i class="ndot" id="navDot" hidden></i></button>
-  <button data-v="ajustes" aria-label="Ajustes" title="Ajustes"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.2h3.4l.5 2.4a7 7 0 0 1 1.9 1.1l2.3-.8 1.7 2.9-1.8 1.6a7 7 0 0 1 0 2.2l1.8 1.6-1.7 2.9-2.3-.8a7 7 0 0 1-1.9 1.1l-.5 2.4h-3.4l-.5-2.4a7 7 0 0 1-1.9-1.1l-2.3.8-1.7-2.9 1.8-1.6a7 7 0 0 1 0-2.2L3.9 8.8l1.7-2.9 2.3.8a7 7 0 0 1 1.9-1.1z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
+  <button data-v="hoy" aria-label="Hoy" title="Hoy"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg><span class="lb">Hoy</span></button>
+  <button data-v="cal" aria-label="Calendario" title="Calendario"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="8.5" cy="14.5" r="1.1" class="f"/><circle cx="12" cy="14.5" r="1.1" class="f"/></svg><span class="lb">Calendario</span></button>
+  <button data-v="social" aria-label="Social" title="Social"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9.5" r="2.4"/><path d="M15.8 14.6c2.4-.3 4.3 1.2 4.7 4"/></svg><span class="lb">Social</span><i class="ndot" id="navDot" hidden></i></button>
+  <button data-v="ajustes" aria-label="Ajustes" title="Ajustes"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.2h3.4l.5 2.4a7 7 0 0 1 1.9 1.1l2.3-.8 1.7 2.9-1.8 1.6a7 7 0 0 1 0 2.2l1.8 1.6-1.7 2.9-2.3-.8a7 7 0 0 1-1.9 1.1l-.5 2.4h-3.4l-.5-2.4a7 7 0 0 1-1.9-1.1l-2.3.8-1.7-2.9 1.8-1.6a7 7 0 0 1 0-2.2L3.9 8.8l1.7-2.9 2.3.8a7 7 0 0 1 1.9-1.1z"/><circle cx="12" cy="12" r="2.8"/></svg><span class="lb">Ajustes</span></button>
 </nav>
 <div id="sheetHost"></div>
 <div id="installHost"></div>
@@ -1847,7 +1900,7 @@ async function myHandle(){ if(PROFILE&&PROFILE.handle) return PROFILE.handle;
   const {data}=await sb.from("profiles").select("handle").eq("id",USER.id).maybeSingle(); if(data&&data.handle){ PROFILE={...(PROFILE||{}),handle:data.handle}; persist(); } return data&&data.handle; }
 
 // ---------- Social vistoso: sólo se ve la última emoción de cada amigo ----------
-const RX=["❤️","🔥","🤗","💪","😂"]; let RXS={sent:{},received:[],ok:true};
+const RX=["❤️","🔥","🤗","💪","😂"]; let RXS={sent:{},received:[],ok:true}, RXC={}, socAnimated=false;
 async function loadReactions(){
   if(!sb||!USER) return; const since=iso(addDays(today,-3));
   const {data,error}=await sb.from("mood_reactions").select("from_id,to_id,day,emoji,created_at").or(`to_id.eq.${USER.id},from_id.eq.${USER.id}`).gte("day",since);
@@ -1855,7 +1908,13 @@ async function loadReactions(){
   RXS={ok:true,sent:{},received:[]};
   data.forEach(x=>{ if(x.from_id===USER.id) RXS.sent[x.to_id+"|"+x.day]=x.emoji; else RXS.received.push(x); });
   RXS.received.sort((a,b)=>a.created_at<b.created_at?1:-1);
+  RXC={}; const {data:cnt}=await sb.rpc("social_reaction_counts",{since});
+  (cnt||[]).forEach(x=>{ const k=x.to_id+"|"+x.day; (RXC[k]=RXC[k]||{})[x.emoji]=Number(x.n); });
 }
+const rxTotal=k=>Object.values(RXC[k]||{}).reduce((a,b)=>a+b,0);
+function rxPills(k,mine){ return RX.map(e=>{ const n=(RXC[k]||{})[e]||0;
+  return `<button class="rxb${n?" has":""}" data-e="${e}" aria-pressed="${mine===e}" aria-label="Reaccionar ${e}${n?`, ${n}`:""}"><span class="re">${e}</span><b class="rn">${n||""}</b></button>`; }).join(""); }
+const pplTxt=n=>n===1?"1 persona ha reaccionado":`${n} personas han reaccionado`;
 const hasMood=f=>f.last_emos&&Object.keys(f.last_emos).length;
 function paintSocialLive(){
   const fr=SOC.friends, live=document.getElementById("socLive"); live.hidden=!fr.length; if(!fr.length) return;
@@ -1869,29 +1928,39 @@ function paintSocialLive(){
   // Historias: anillo de color si ha actualizado hoy
   const order=fr.slice().sort((a,b)=>(b.last_day||"")>(a.last_day||"")?1:-1);
   const sr=document.getElementById("storyRow");
-  sr.innerHTML=order.map(f=>{ const fresh=f.last_day===iso(today); return `<button class="st ${fresh?"fresh":"stale"}" data-id="${f.id}"><span class="ring"><div style="${friendDot(f)}"></div></span><small>${nm(f)}</small></button>`; }).join("");
+  sr.innerHTML=order.map(f=>{ const fresh=f.last_day===iso(today); return `<button class="st ${fresh?"fresh":"stale"}" data-id="${f.id}" aria-label="${nm(f)}${fresh?", ha actualizado hoy":""}"><span class="ring"><div class="orb" style="${friendDot(f)}">${hasMood(f)?orbHTML(f.last_emos):""}</div></span><small>${nm(f)}</small></button>`; }).join("");
   sr.querySelectorAll(".st").forEach(b=>b.onclick=()=>openFriend(fr.find(f=>f.id===b.dataset.id)));
   // Reacciones recibidas
-  const rin=document.getElementById("rxIn"); const got=RXS.received.slice(0,5);
-  rin.hidden=!got.length;
-  document.getElementById("rxInList").innerHTML=got.map(x=>{ const f=fr.find(q=>q.id===x.from_id); return `<div class="rxrow"><span class="e">${x.emoji}</span><span>${f?nm(f):"Alguien"} ha reaccionado a tu ${whenTxt(x.day)==="hoy"?"día de hoy":"día de "+whenTxt(x.day)}</span></div>`; }).join("");
+  const rin=document.getElementById("rxIn"), byDay={};
+  RXS.received.forEach(x=>(byDay[x.day]=byDay[x.day]||[]).push(x));
+  const days=Object.keys(byDay).sort().reverse().slice(0,3); rin.hidden=!days.length;
+  document.getElementById("rxInList").innerHTML=days.map(d=>{ const xs=byDay[d], c={}; xs.forEach(x=>c[x.emoji]=(c[x.emoji]||0)+1);
+    const names=xs.map(x=>{ const f=fr.find(q=>q.id===x.from_id); return f?nm(f):"Alguien"; });
+    const who=names.length<=2?names.join(" y "):names.slice(0,2).join(", ")+` y ${names.length-2} más`;
+    return `<div class="rxday"><div class="rxdh"><b>Tu día ${whenTxt(d)==="hoy"?"de hoy":"de "+whenTxt(d)}</b><span>${pplTxt(xs.length)}</span></div>
+      <div class="rxsum">${Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([e,n])=>`<span class="rxchip"><span>${e}</span><b>${n}</b></span>`).join("")}</div>
+      <p class="rxwho">${who}</p></div>`; }).join("");
   // Muro: una tarjeta por amigo con su última emoción
   const feed=document.getElementById("feed");
+  feed.classList.toggle("anim",!socAnimated); socAnimated=true;
   feed.innerHTML=order.filter(hasMood).map((f,i)=>{ const k=f.id+"|"+f.last_day, mine=RXS.sent[k];
     return `<div class="fcard" style="--g:${gradient(f.last_emos,120)};animation-delay:${i*60}ms" data-id="${f.id}" data-day="${f.last_day}">
       <div class="orb" style="${friendDot(f)}">${orbHTML(f.last_emos)}</div>
       <div><div class="who">${nm(f)}</div><div class="what">se sintió ${esc(Object.entries(f.last_emos).sort((a,b)=>b[1]-a[1]).map(([id])=>emoNameG(id,f.gender).toLowerCase()).slice(0,3).join(" + "))}</div><div class="when">${whenTxt(f.last_day)}</div></div>
-      ${RXS.ok?`<div class="rx">${RX.map(e=>`<button data-e="${e}" aria-pressed="${mine===e}" aria-label="Reaccionar ${e}">${e}</button>`).join("")}</div>`:""}
+      ${RXS.ok?`<div class="rx">${rxPills(k,mine)}</div><div class="rxtot" ${rxTotal(k)?"":"hidden"}>${pplTxt(rxTotal(k))}</div>`:""}
     </div>`; }).join("") || `<p class="note">Cuando tus amigos rellenen su día, lo verás aquí.</p>`;
-  feed.querySelectorAll(".fcard").forEach(c=>c.querySelectorAll(".rx button").forEach(b=>b.onclick=async()=>{
+  const bind=c=>c.querySelectorAll(".rx button").forEach(b=>b.onclick=async()=>{
     const to=c.dataset.id, day=c.dataset.day, k=to+"|"+day, e=b.dataset.e, was=RXS.sent[k];
-    c.querySelectorAll(".rx button").forEach(x=>x.setAttribute("aria-pressed", was!==e && x===b));
-    if(was!==e){ const pop=document.createElement("span"); pop.className="rxpop"; pop.textContent=e; pop.style.left=b.offsetLeft+"px"; b.parentElement.appendChild(pop); setTimeout(()=>pop.remove(),900); }
+    const bump=(em,d)=>{ if(!em) return; const m=(RXC[k]=RXC[k]||{}); m[em]=Math.max(0,(m[em]||0)+d); };
+    const repaint=mine=>{ c.querySelector(".rx").innerHTML=rxPills(k,mine); const t=c.querySelector(".rxtot"), n=rxTotal(k); t.hidden=!n; t.textContent=pplTxt(n); bind(c); };
+    bump(was,-1); if(was!==e) bump(e,1); repaint(was===e?undefined:e);
+    if(was!==e){ const nb=c.querySelector(`.rx [data-e="${e}"]`), pop=document.createElement("span"); pop.className="rxpop"; pop.textContent=e; pop.style.left=(nb?nb.offsetLeft:0)+"px"; c.querySelector(".rx").appendChild(pop); setTimeout(()=>pop.remove(),900); }
     const {error}= was===e ? await sb.from("mood_reactions").delete().match({from_id:USER.id,to_id:to,day})
                            : await sb.from("mood_reactions").upsert({from_id:USER.id,to_id:to,day,emoji:e,created_at:new Date().toISOString()});
-    if(error){ toast("No se ha podido enviar la reacción"); c.querySelectorAll(".rx button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.e===was)); return; }
+    if(error){ toast("No se ha podido enviar la reacción"); if(was!==e) bump(e,-1); bump(was,1); repaint(was); return; }
     if(was===e) delete RXS.sent[k]; else RXS.sent[k]=e;
-  }));
+  });
+  feed.querySelectorAll(".fcard").forEach(bind);
 }
 async function renderSocial(){
   myHandle().then(h=>document.querySelectorAll(".myHandle").forEach(e=>e.textContent=h?"@"+h:"—"));
@@ -1900,6 +1969,7 @@ function paintSocial(){
   paintSocialLive();
   const row=(f,right)=>`<div class="frow" data-id="${f.id}"><span class="fdot" style="${friendDot(f)}"></span><span class="fn"><b>${esc(f.alias||f.name||"@"+f.handle)}</b><small>${f.kind==="friend"?esc(friendMood(f)):"@"+esc(f.handle)}</small></span>${right}</div>`;
   const hasF=SOC.friends.length>0; document.getElementById("inviteCard").hidden=hasF; document.getElementById("inviteMini").hidden=!hasF;
+  document.getElementById("friendCount").textContent=SOC.friends.length||"";
   const fl=document.getElementById("friendList");
   fl.innerHTML=SOC.friends.length?SOC.friends.map(f=>row(f,'<span class="chev">›</span>')).join(""):`<p class="note">Aún no tienes amigos en Mood. ¡Invita a alguien!</p>`;
   fl.querySelectorAll(".frow").forEach(r=>r.onclick=()=>openFriend(SOC.friends.find(f=>f.id===r.dataset.id)));
