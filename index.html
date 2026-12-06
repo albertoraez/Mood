@@ -2097,15 +2097,14 @@ async function handleInvite(){ let inv=null; try{ inv=localStorage.getItem(INV_K
   return false; }
 
 // ================= REBOTE =================
-// Al tirar más allá del principio o del final, el contenido se estira con resistencia y vuelve con un muelle.
+// Al tirar más allá del final, el contenido se estira con resistencia y vuelve con un muelle (arriba no).
 // Solo se mueve el contenido: la barra de abajo queda quieta.
 (()=>{ const ap=document.getElementById("app"); let last=null, pull=0, raf=0;
   const apply=()=>{ raf=0; const r=Math.sign(pull)*Math.min(110,Math.pow(Math.abs(pull),.82)*.55); ap.style.transform=pull?`translateY(${r}px)`:""; };
   ap.addEventListener("touchstart",e=>{ if(e.touches.length!==1) return; last=e.touches[0].clientY; pull=0; ap.style.transition="none"; },{passive:true});
   ap.addEventListener("touchmove",e=>{ if(last===null) return; const y=e.touches[0].clientY, d=y-last; last=y;
     const top=ap.scrollTop<=0, bot=ap.scrollTop+ap.clientHeight>=ap.scrollHeight-1;
-    if(pull>0||(top&&d>0&&pull>=0)) pull=Math.max(0,pull+d);
-    else if(pull<0||(bot&&d<0)) pull=Math.min(0,pull+d);
+    if(pull<0||(bot&&d<0)) pull=Math.min(0,pull+d); // solo abajo: arriba no se estira
     if(!raf) raf=requestAnimationFrame(apply); },{passive:true});
   const end=()=>{ last=null; if(!pull) return; pull=0; ap.style.transition="transform .5s cubic-bezier(.25,1.5,.45,1)"; ap.style.transform=""; };
   ap.addEventListener("touchend",end); ap.addEventListener("touchcancel",end);
