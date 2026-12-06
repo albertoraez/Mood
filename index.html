@@ -520,27 +520,27 @@ cite{font-style:normal;font-weight:900;font-size:.9rem;opacity:.85;letter-spacin
 @keyframes lavaA{0%{translate:0 0}35%{translate:8% -38%}70%{translate:-6% -62%}100%{translate:4% -20%}}
 @keyframes lavaB{0%{translate:0 0}40%{translate:-10% 42%}75%{translate:6% 70%}100%{translate:-4% 24%}}
 @keyframes lavaC{0%{translate:0 0}30%{translate:12% -30%}65%{translate:-8% -55%}100%{translate:6% -12%}}
-@keyframes blobby{0%{border-radius:47% 53% 41% 59%/55% 44% 56% 45%;scale:1}33%{border-radius:62% 38% 55% 45%/40% 60% 40% 60%;scale:1.12 .92}66%{border-radius:38% 62% 48% 52%/62% 38% 62% 38%;scale:.94 1.1}100%{border-radius:55% 45% 60% 40%/45% 58% 42% 55%;scale:1.05}}
-@keyframes meshBeat{0%{transform:scale(1.45);filter:blur(30px) saturate(2.2) brightness(1.3)}100%{transform:none}}
+@keyframes blobby{0%{scale:1}33%{scale:1.14 .9}66%{scale:.92 1.12}100%{scale:1.06}}
+#recap .mesh i{border-radius:47% 53% 41% 59%/55% 44% 56% 45%}
+#recap .mesh i:nth-child(even){border-radius:62% 38% 55% 45%/40% 60% 40% 60%}
+@keyframes meshBeat{0%{transform:scale(1.3)}100%{transform:none}}
 /* salida de la story anterior */
-.slide.leaving{z-index:6;animation:leave .55s cubic-bezier(.5,0,.75,0) forwards!important;pointer-events:none}
 @keyframes leave{to{opacity:0;transform:scale(1.08);filter:blur(14px)}}
-.slide.leaving *{animation-delay:0s!important;animation-duration:0s!important;animation-iteration-count:1!important;transition:none!important}
-.slide.leaving .gift,.slide.leaving .qfb{display:none}
 .week .worst b{background:#ff6b6b;box-shadow:0 0 30px #ff6b6b99}
 /* ===== revelaciones ===== */
-.flood{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 42%,var(--fc) 0,color-mix(in srgb,var(--fc) 60%,transparent) 45%,transparent 75%)}
+.flood{position:absolute;left:50%;top:42%;width:240vmax;height:240vmax;margin:-120vmax;border-radius:50%;z-index:4;pointer-events:none;opacity:0;transform:scale(0);will-change:transform,opacity;background:radial-gradient(circle,var(--fc) 0,color-mix(in srgb,var(--fc) 55%,transparent) 22%,transparent 45%)}
 .flood.go{animation:flood 1.4s cubic-bezier(.2,.8,.2,1)}
-@keyframes flood{0%{opacity:1;clip-path:circle(0 at 50% 42%)}30%{opacity:.9;clip-path:circle(75% at 50% 42%)}100%{opacity:0;clip-path:circle(130% at 50% 42%)}}
+@keyframes flood{0%{opacity:1;transform:scale(0)}30%{opacity:.85;transform:scale(.6)}100%{opacity:0;transform:scale(1)}}
 .waves{position:absolute;left:50%;top:42%;z-index:4;pointer-events:none}
-.waves i{position:absolute;left:-12px;top:-12px;width:24px;height:24px;border-radius:50%;border:4px solid var(--fc);opacity:0}
+.waves i{will-change:transform,opacity;position:absolute;left:-12px;top:-12px;width:24px;height:24px;border-radius:50%;border:4px solid var(--fc);opacity:0}
 .waves.go i{animation:ring 1.3s cubic-bezier(.1,.7,.2,1) forwards}
 .waves.go i:nth-child(2){animation-delay:.12s}.waves.go i:nth-child(3){animation-delay:.26s}
 @keyframes ring{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(26);border-width:.4px}}
-#story.shake{animation:shake .5s cubic-bezier(.36,.07,.19,.97)}
+#slide.shake{animation:shake .5s cubic-bezier(.36,.07,.19,.97)}
+.mesh{will-change:transform}.sl{will-change:transform,opacity}
 @keyframes shake{10%,90%{translate:-2px 0}20%,80%{translate:5px 1px}30%,50%,70%{translate:-8px -2px}40%,60%{translate:8px 2px}}
 .sl{display:inline-block;opacity:0;animation:slamIn .5s cubic-bezier(.2,1.6,.4,1) forwards}
-@keyframes slamIn{0%{opacity:0;transform:scale(2.8) translateY(-14px);filter:blur(8px)}100%{opacity:1;transform:none;filter:none}}
+@keyframes slamIn{0%{opacity:0;transform:scale(2.4) translateY(-14px)}100%{opacity:1;transform:none}}
 /* caja sorpresa */
 .gstage{position:relative;height:300px;width:100%;align-self:center;display:grid;place-items:center}
 .gstage .bigorb{width:min(52vw,210px)}
@@ -589,7 +589,10 @@ cite{font-style:normal;font-weight:900;font-size:.9rem;opacity:.85;letter-spacin
 @keyframes lglow{to{opacity:1;transform:scale(1.15)}}
 #recap .letter.done ~ *,#recap .letter.done{}
 /* legibilidad: sombra suave detrás del texto y fondos algo más oscuros */
-.mesh{filter:url(#liquid) blur(30px) saturate(1.6) contrast(1.1) brightness(.85)!important}  /* bordes suaves, como nubes */
+/* rendimiento en móvil: el desenfoque va en cada mancha (se pinta una vez y luego solo se mueve), sin filtro SVG de distorsión animado */
+.mesh{filter:none!important;contain:strict}
+.mesh i{filter:blur(42px) saturate(1.5) brightness(.88);will-change:transform}
+.grain3{animation:none}
 #recap .slide p,#recap .slide .big,#recap .slide .mega,#recap .slide cite,#recap .letter,#recap .swipe,#recap .cards figcaption{text-shadow:0 1px 2px #000a,0 2px 22px #0008}
 #recap .arch{filter:drop-shadow(0 3px 2px #0009) drop-shadow(0 6px 24px #0008)}
 #recap .slide[style*="2a1500"] p,#recap .slide[style*="2a1500"] .big,#recap .slide[style*="2a1500"] .mega{text-shadow:0 1px 14px #fff8}
@@ -1585,7 +1588,7 @@ function computeRecap(){
 function revealFX(col,at){ const id=si; setTimeout(()=>{ if(si!==id) return;
   const st=document.getElementById("story"), fl=document.getElementById("flood"), w=document.getElementById("waves"); if(!st) return;
   [fl,w].forEach(e=>{ e.style.setProperty("--fc",col); e.classList.remove("go"); void e.offsetWidth; e.classList.add("go"); });
-  st.classList.remove("shake"); void st.offsetWidth; st.classList.add("shake");
+  const sl=document.getElementById("slide"); sl.classList.remove("shake"); void sl.offsetWidth; sl.classList.add("shake");
   try{ if(navigator.vibrate) navigator.vibrate([18,40,70]); }catch(e){}
   sfxImpact(); },at); }
 // Letras que se estampan una a una
@@ -1611,7 +1614,7 @@ function openRecap(){
   if(R.n<10){ toast("Necesitas al menos 10 días registrados para tu recap"); return; }
   slides=buildSlides(); si=0; maxSeen=0;
   const el=document.getElementById("recap"); el.hidden=false;
-  el.innerHTML=`<div class="story" id="story"><div class="mesh"><i></i><i></i><i></i><i></i><i></i></div><svg width="0" height="0" style="position:absolute"><filter id="liquid" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".004 .011" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="320" xChannelSelector="R" yChannelSelector="G"/></filter></svg><div class="vign"></div><div class="grain"></div><div class="grain grain2"></div><div class="grain grain3"></div><canvas id="fx"></canvas>
+  el.innerHTML=`<div class="story" id="story"><div class="mesh"><i></i><i></i><i></i><i></i><i></i></div><div class="vign"></div><div class="grain"></div><div class="grain grain2"></div><div class="grain grain3"></div><canvas id="fx"></canvas>
     <div class="rbrand">MOODRECAP ${R.year}</div>
     <div class="rtop"><button id="rpause" aria-label="Pausar">${RICON.pause}</button><button id="rmute" aria-label="${muted?"Activar música":"Silenciar música"}">${muted?RICON.off:RICON.on}</button><button id="rclose" aria-label="Cerrar recap">${RICON.close}</button></div>
     <div class="tapzone"></div><div class="slide" id="slide"></div><div class="flash" id="flash"></div><div class="flood" id="flood"></div><div class="waves" id="waves"><i></i><i></i><i></i></div><div class="nextwrap" id="nextwrap"><button class="nextbtn" id="nextBtn"><span id="nextTxt">Siguiente</span><span class="arr">→</span></button><div class="swipe">o desliza ←</div></div></div>`;
@@ -1658,7 +1661,6 @@ function go(i){
   st.style.setProperty("--b0",s.bg[0]); st.style.setProperty("--c1",s.bg[1]); st.style.setProperty("--c2",s.bg[2]); st.style.setProperty("--c3",s.bg[3]);
   old.style.setProperty("--ink",s.ink||"#fff");
   // la story anterior se va (se desenfoca y crece) mientras entra la nueva
-  if(old.innerHTML.trim()&&!s._noLeave){ const lv=old.cloneNode(true); lv.removeAttribute("id"); lv.classList.add("leaving"); lv.classList.remove("qdone"); lv.querySelectorAll("[id]").forEach(e=>e.removeAttribute("id")); old.parentElement.insertBefore(lv,old.nextSibling); setTimeout(()=>lv.remove(),600); }
   document.getElementById("story").classList.toggle("lmode",!!s.letter);
   const ms=document.querySelector("#story .mesh"); if(ms){ ms.classList.remove("beat"); void ms.offsetWidth; ms.classList.add("beat"); }
   old.classList.remove("qdone"); old.innerHTML=gx(s.html);
@@ -1668,7 +1670,7 @@ function go(i){
   if(s.after) s.after();
   old.querySelectorAll("[data-count]").forEach(countUp);
   cancelAnimationFrame(timer); ready=false; const seen=i<maxSeen; maxSeen=Math.max(maxSeen,i); quizDone=seen;
-  const nw=document.getElementById("nextwrap"); nw.classList.remove("show");
+  const nw=document.getElementById("nextwrap"); nw.style.transition="none"; nw.classList.remove("show"); void nw.offsetWidth; nw.style.transition="";
   document.getElementById("nextTxt").textContent=gx(s.tease||"Siguiente");
   if(s.last){ nw.hidden=true; return; } nw.hidden=false;
   // tiempo mínimo antes de poder pasar (se congela si está en pausa)
@@ -1763,7 +1765,7 @@ function buildSlides(){
           fb.innerHTML=right?`<div class="qbig">${slam("¡Bingo!",0,70)}</div><p class="a" style="--dl:.5s">Te conoces de memoria.</p>`
                             :`<div class="qbig soft">${slam("Casi…",0,90)}</div><p class="a" style="--dl:.5s">Fue ${MESES[ok]}. Ahora verás por qué.</p>`;
           fb.classList.add("on"); document.getElementById("slide").classList.add("qdone");
-          if(right) revealFX("#3ddc97",0); else { const st=document.getElementById("story"); st.classList.remove("shake"); void st.offsetWidth; st.classList.add("shake"); try{ navigator.vibrate&&navigator.vibrate(40); }catch(e){} }
+          if(right) revealFX("#3ddc97",0); else { const sl=document.getElementById("slide"); sl.classList.remove("shake"); void sl.offsetWidth; sl.classList.add("shake"); try{ navigator.vibrate&&navigator.vibrate(40); }catch(e){} }
           setTimeout(()=>{ if(si===myI) go(si+1); },2300); }); }});
     }
   }
@@ -1781,12 +1783,12 @@ function buildSlides(){
     const line=best?`<b>${good} de ${days.length}</b> días buenos. Sobre todo te sentiste <b>${D.n.toLowerCase()}</b> ${D.f}.`
                    :`<b>${bad}</b> ${bad===1?"día difícil":"días difíciles"} de ${days.length}. Lo que más sentiste: <b>${D.n.toLowerCase()}</b> ${D.f}.`;
     return {bg:best?["#0d0716",D.c,"#ffb13d",D.c]:["#06070f","#3a4a7a","#141a33","#5a5e90"], track:best?"euphoric":"dream", fx:"none",
-      reveal:best, revealAt:500, revealColor:D.c, dur:7200, tease:best?"¿Y el más difícil?":"Ahora, el año entero",
+      reveal:best, revealAt:500, revealColor:D.c, dur:7200, tease:"Mira tu año en curvas",
       html:`<div class="k a">${best?"Tu mejor mes":"Tu mes más difícil"}</div>
         <div class="mega${best?"":" quiet"}" style="font-size:clamp(3.4rem,17vw,5.6rem)">${best?slam(cap(MESES[m]),300,80):kin(cap(MESES[m]),300,90)}</div>
         <div class="mgrid">${["L","M","X","J","V","S","D"].map(x=>`<b>${x}</b>`).join("")}${cells}</div>
         <p class="a" style="--dl:${(1100+n*55)/1000+.3}s">${line}</p>`}; };
-  { const ms=R.months; if(ms.length>=2){ S.push(monthSlide(ms[0],true)); S.push(monthSlide(ms[ms.length-1],false)); } }
+  { const ms=R.months; if(ms.length>=2){ S.push(monthSlide(ms[0],true)); } }
 
   // 7 · Curva del año
   if(R.chrono.length>=3){
