@@ -1,7 +1,6 @@
 // Service worker de Mood: permite instalar la app y abrirla sin conexión.
-// Estrategia: abre al instante con la copia guardada y, por detrás, descarga la versión nueva
-// (se verá la siguiente vez que abras la app).
-const CACHE = "mood-v45";
+// Estrategia: siempre la versión más nueva si llega rápido; si la conexión va lenta, la copia guardada al momento.
+const CACHE = "mood-v46";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png", "./favicon.ico", "./favicon-32.png"];
 
 self.addEventListener("install", e => {
@@ -19,12 +18,16 @@ self.addEventListener("fetch", e => {
   if (e.request.method !== "GET" || url.origin !== location.origin) return; // Supabase, Google, fuentes: directo a la red
   // la app (/, /index.html, /?invite=…) siempre sale de la copia guardada; privacy.html y terms.html, de la suya
   const nav = e.request.mode === "navigate" && (url.pathname.endsWith("/") || url.pathname.endsWith("/index.html"));
+  // Red primero, pero sin hacer esperar: si en 1,5 s no ha llegado la versión nueva (mala cobertura),
+  // abre con la copia guardada y la nueva se guarda en cuanto llega.
   e.respondWith(caches.open(CACHE).then(async c => {
     const key = nav ? "./index.html" : e.request;
-    const hit = await c.match(key, { ignoreSearch: nav });
     const net = fetch(e.request).then(r => { if (r.ok) c.put(key, r.clone()); return r; });
-    if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
-    return net.catch(() => c.match("./index.html"));
+    const hit = await c.match(key, { ignoreSearch: nav });
+    if (!hit) return net.catch(() => c.match("./index.html"));
+    e.waitUntil(net.catch(() => {}));
+    const late = new Promise(ok => setTimeout(() => ok(hit), 1500));
+    return Promise.race([net.catch(() => hit), late]);
   }));
 });
 
