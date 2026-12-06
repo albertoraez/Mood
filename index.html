@@ -751,6 +751,18 @@ nav .ndot{top:6px!important;right:calc(50% - 20px)!important}
 .devrc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}.devrc label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:700;color:var(--muted)}.devrc input{font:inherit;color:var(--fg);background:var(--sunk);border:1px solid var(--line);border-radius:12px;padding:8px;min-width:0}
 .devrcb{display:flex;gap:8px;flex-wrap:wrap}
 .fhero.empty,.fhero.empty .label,.fhero.empty .orbtxt{color:var(--fg)!important}.fhero.empty .label{opacity:.6}.fhero.empty .orbtxt{opacity:.85}
+.amain .agroup{background:var(--surface);border-radius:22px;overflow:hidden;margin:14px 0}
+.arow{display:flex;align-items:center;gap:14px;width:100%;border:0;background:none;color:var(--fg);padding:15px 16px;text-align:left;font:inherit;cursor:pointer}
+.arow+.arow{border-top:1px solid var(--line)}
+.arow .ic{width:24px;height:24px;flex:none;opacity:.85;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.arow span{flex:1;min-width:0;display:flex;flex-direction:column}
+.arow b{font-weight:750}.arow small{color:var(--muted);font-size:.82rem;margin-top:1px}
+.arow>i{font-style:normal;font-size:1.5rem;color:var(--muted);line-height:1}
+.arow:active{background:var(--sunk)}
+#v-ajustes.sub .amain{display:none}
+.apane{animation:paneIn .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes paneIn{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+.aback{border:0;background:none;color:var(--muted);font:700 1rem var(--body);padding:6px 0;cursor:pointer;margin-bottom:2px}
 .tile{position:relative;border:0;border-radius:20px;padding:14px 14px 12px;min-height:128px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:3px;cursor:pointer;overflow:hidden;font:inherit;transition:transform .15s}
 .tile:active{transform:scale(.97)}
 .tile::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 0%,#fff6,transparent 55%);pointer-events:none}
@@ -963,25 +975,63 @@ nav .ndot{top:6px!important;right:calc(50% - 20px)!important}
 
   <!-- AJUSTES -->
   <section id="v-ajustes" hidden>
+  <div class="amain">
     <h1>Ajustes</h1>
-    <div class="card"><h2>Tu cuenta</h2><p class="note" id="accEmail"></p>
+    <div class="card" id="installCard" hidden><h2>Instalar la app</h2><p class="note">Añade Mood a tu pantalla de inicio y ábrela como una app.</p><button class="btn" id="installBtn">Instalar</button></div>
+    <div class="agroup">
+    <button class="arow" data-sub="cuenta"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span><b>Tu cuenta</b><small>Nombre y cómo te habla la app</small></span><i aria-hidden="true">›</i></button>
+    <button class="arow" data-sub="tema"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16"/></svg><span><b>Apariencia</b><small>Tema de colores</small></span><i aria-hidden="true">›</i></button>
+    <button class="arow" data-sub="gente"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="3.2"/><circle cx="16.5" cy="10" r="2.6"/><path d="M3.5 19c1-3 3-4.6 5.5-4.6S13.5 16 14.5 19M14 15.2c2.6-.6 5 .6 6.2 3.8"/></svg><span><b>Tu gente</b><small>Las personas que apuntas</small></span><i aria-hidden="true">›</i></button>
+    <button class="arow" data-sub="avisos"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span><b>Recordatorio</b><small>Notificación diaria</small></span><i aria-hidden="true">›</i></button>
+    <button class="arow" data-sub="recap" id="recapRow"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="9" width="16" height="11" rx="2"/><path d="M3 9h18M12 9v11M12 9c-2-4-6-4-6-1.5S10 9 12 9c2 0 6 1 6-1.5S14 5 12 9"/></svg><span><b>MoodRecap</b><small>Tu resumen del año</small></span><i aria-hidden="true">›</i></button>
+    <button class="arow" data-sub="datos"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></svg><span><b>Tus datos</b><small>Descargar o borrar tu cuenta</small></span><i aria-hidden="true">›</i></button>
+    <button class="arow" data-sub="dev" id="devRow" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 8 4.5 12l4 4M15.5 8l4 4-4 4"/></svg><span><b>Modo desarrollador</b><small>Solo para tu cuenta</small></span><i aria-hidden="true">›</i></button>
+    </div>
+    <button class="btn ghost" id="tourAgain">Ver el tutorial otra vez</button>
+    <button class="logout" id="logout">Cerrar sesión</button>
+    <p class="note legal"><a href="privacy.html">Política de privacidad</a> · <a href="terms.html">Condiciones del servicio</a> · <a href="mailto:soportemoodapp@gmail.com">Contacto</a></p>
+  </div>
+  <div class="apane" data-pane="cuenta" hidden>
+    <button class="aback" aria-label="Volver a Ajustes">‹ Ajustes</button><h1>Tu cuenta</h1>
+    <div class="card"><p class="note" id="accEmail"></p>
       <div class="label">Nombre</div><input type="text" id="setName" maxlength="30">
       <div class="label">Cómo te habla la app</div>
       <div class="seg" id="setGen"><button data-g="f">Femenino</button><button data-g="m">Masculino</button><button data-g="n">Neutro</button></div>
 </div>
-    <div class="card"><h2>Tema</h2><div class="themes" id="themes"><button data-t="auto"><i style="background:linear-gradient(135deg,#f7f6f3 50%,#111110 50%)"></i>Automático</button><button data-t="light"><i style="background:linear-gradient(135deg,#f7f6f3 50%,#141414 50%)"></i>Claro</button><button data-t="dark"><i style="background:linear-gradient(135deg,#111110 50%,#ededea 50%)"></i>Oscuro</button><button data-t="peach"><i style="background:linear-gradient(135deg,#fff3ea 50%,#ff8a5c 50%)"></i>Melocotón</button><button data-t="mint"><i style="background:linear-gradient(135deg,#ecf7f1 50%,#2fae7d 50%)"></i>Menta</button><button data-t="lavender"><i style="background:linear-gradient(135deg,#f2effb 50%,#8b6cf0 50%)"></i>Lavanda</button><button data-t="midnight"><i style="background:linear-gradient(135deg,#0e1424 50%,#7f9cff 50%)"></i>Noche</button></div></div>
-    <div class="card"><h2>Al rellenar el día</h2><label class="tgl"><span><b>Apuntar la regla</b><small>Añade la opción «Con la regla» en «¿Y el cuerpo?». Es privado: tus amigos nunca la verán en Social.</small></span><input type="checkbox" id="setPeriod"><i></i></label></div>
-    <div class="card"><h2>Tu gente</h2>
+  </div>
+  <div class="apane" data-pane="tema" hidden>
+    <button class="aback" aria-label="Volver a Ajustes">‹ Ajustes</button><h1>Apariencia</h1>
+    <div class="card"><div class="themes" id="themes"><button data-t="auto"><i style="background:linear-gradient(135deg,#f7f6f3 50%,#111110 50%)"></i>Automático</button><button data-t="light"><i style="background:linear-gradient(135deg,#f7f6f3 50%,#141414 50%)"></i>Claro</button><button data-t="dark"><i style="background:linear-gradient(135deg,#111110 50%,#ededea 50%)"></i>Oscuro</button><button data-t="peach"><i style="background:linear-gradient(135deg,#fff3ea 50%,#ff8a5c 50%)"></i>Melocotón</button><button data-t="mint"><i style="background:linear-gradient(135deg,#ecf7f1 50%,#2fae7d 50%)"></i>Menta</button><button data-t="lavender"><i style="background:linear-gradient(135deg,#f2effb 50%,#8b6cf0 50%)"></i>Lavanda</button><button data-t="midnight"><i style="background:linear-gradient(135deg,#0e1424 50%,#7f9cff 50%)"></i>Noche</button></div></div>
+  </div>
+  <div class="apane" data-pane="gente" hidden>
+    <button class="aback" aria-label="Volver a Ajustes">‹ Ajustes</button><h1>Tu gente</h1>
+    <div class="card">
       <div class="addp"><input type="text" id="addPerson" placeholder="Añade a alguien" maxlength="30" autocomplete="off"><button class="btn" id="addPersonBtn">Añadir</button></div>
       <div id="peopleList"></div></div>
-    <div class="card"><h2>Recordatorio diario</h2>
+  </div>
+  <div class="apane" data-pane="avisos" hidden>
+    <button class="aback" aria-label="Volver a Ajustes">‹ Ajustes</button><h1>Recordatorio</h1>
+    <div class="card">
       <p class="note" id="remindNote">Te mando una notificación a esta hora si aún no has rellenado el día.</p>
       <input type="time" id="remindAt">
       <button class="btn" id="remindToggle">Activar recordatorio</button>
       <button class="btn ghost" id="remindTest" hidden>Enviar una notificación de prueba</button></div>
-    <div class="card" id="installCard" hidden><h2>Instalar la app</h2><p class="note">Añade Mood a tu pantalla de inicio y ábrela como una app.</p><button class="btn" id="installBtn">Instalar</button></div>
-    <div class="card" id="recapCard"><h2>MoodRecap</h2><p class="note" id="recapNote">Tu resumen del año se abre el 7 de diciembre a las 11:00 y puedes verlo hasta el 21.</p></div>
-    <div class="card dev" id="devCard" hidden><h2>Modo desarrollador</h2><p class="note">Solo visible para tu cuenta.</p>
+  </div>
+  <div class="apane" data-pane="recap" hidden>
+    <button class="aback" aria-label="Volver a Ajustes">‹ Ajustes</button><h1>MoodRecap</h1>
+    <div class="card" id="recapCard"><p class="note" id="recapNote">Tu resumen del año se abre el 7 de diciembre a las 11:00 y puedes verlo hasta el 21.</p></div>
+  </div>
+  <div class="apane" data-pane="datos" hidden>
+    <button class="aback" aria-label="Volver a Ajustes">‹ Ajustes</button><h1>Tus datos</h1>
+    <div class="card">
+      <p class="note">Descarga una copia de todo lo que has guardado en Mood, o borra tu cuenta.</p>
+      <button class="btn ghost" id="expJson">Descargar mis datos</button>
+      <button class="btn ghost" id="expCsv">Descargar mis días en Excel (CSV)</button>
+      <button class="danger" id="delAcc">Borrar mi cuenta</button></div>
+  </div>
+  <div class="apane" data-pane="dev" hidden>
+    <button class="aback" aria-label="Volver a Ajustes">‹ Ajustes</button><h1>Modo desarrollador</h1>
+    <div class="card dev" id="devCard"><p class="note">Solo visible para tu cuenta.</p>
       <button class="btn" id="demoRecap">Ver MoodRecap ahora</button>
       <div class="label">Cuándo se abre el MoodRecap para todos</div>
       <div class="devrc"><label>Desde<input type="datetime-local" id="rcStart"></label><label>Hasta<input type="datetime-local" id="rcEnd"></label></div>
@@ -992,14 +1042,7 @@ nav .ndot{top:6px!important;right:calc(50% - 20px)!important}
       <p class="note" id="devUserInfo"></p>
       <button class="btn ghost" id="importDemo">Asignar datos de Paula</button>
       <button class="btn ghost" id="clearDemo">Quitar datos de Paula</button></div>
-    <div class="card"><h2>Tus datos</h2>
-      <p class="note">Descarga una copia de todo lo que has guardado en Mood, o borra tu cuenta.</p>
-      <button class="btn ghost" id="expJson">Descargar mis datos</button>
-      <button class="btn ghost" id="expCsv">Descargar mis días en Excel (CSV)</button>
-      <button class="danger" id="delAcc">Borrar mi cuenta</button></div>
-    <button class="btn ghost" id="tourAgain">Ver el tutorial otra vez</button>
-    <button class="logout" id="logout">Cerrar sesión</button>
-    <p class="note legal"><a href="privacy.html">Política de privacidad</a> · <a href="terms.html">Condiciones del servicio</a> · <a href="mailto:soportemoodapp@gmail.com">Contacto</a></p>
+  </div>
   </section>
 </div>
 
@@ -1141,7 +1184,7 @@ function show(v){
   if(v==="cal") renderCal(); if(v==="hoy") renderHoy(); if(v==="ajustes") renderAjustes(); if(v==="social") renderSocial();
   const ap=document.getElementById("app"); if(ap) ap.scrollTop=0; scrollTo(0,0);
 }
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{ if(b.dataset.v==="hoy" && view!=="hoy"){ const k=editDate&&iso(editDate); setEditDate(k&&draftDirty(k)?editDate:defaultDate()); } show(b.dataset.v); });
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{ if(b.dataset.v==="hoy" && view!=="hoy"){ const k=editDate&&iso(editDate); setEditDate(k&&draftDirty(k)?editDate:defaultDate()); } if(b.dataset.v==="ajustes"&&typeof closeSub==="function") closeSub(); show(b.dataset.v); });
 
 
 // ================= DESLIZAR CON EL DEDO (calendario y recap) =================
@@ -1415,7 +1458,7 @@ function renderActs(){
 document.getElementById("actFold").addEventListener("toggle",e=>e.currentTarget.dataset.touched=1);
 function renderPhys(){
   const c=document.getElementById("physChips");
-  c.innerHTML = PHYS.filter(p=>!p.opt||SHOW_PERIOD||draft.phys.includes(p.id)).map(p=>`<button class="chip" data-id="${p.id}" aria-pressed="${draft.phys.includes(p.id)}"><span aria-hidden="true">${p.i}</span>${p.n}</button>`).join("");
+  c.innerHTML = PHYS.map(p=>`<button class="chip" data-id="${p.id}" aria-pressed="${draft.phys.includes(p.id)}"><span aria-hidden="true">${p.i}</span>${p.n}</button>`).join("");
   c.querySelectorAll("button").forEach(b=>b.onclick=()=>{ const id=b.dataset.id; draft.phys = draft.phys.includes(id)?draft.phys.filter(x=>x!==id):[...draft.phys,id]; renderPhys(); });
 }
 function topPeople(all){
@@ -1477,7 +1520,6 @@ document.getElementById("saveDay").onclick=()=>{
 // ================= AJUSTES =================
 function renderAjustes(){
   document.getElementById("remindAt").value=db.remindAt;
-  document.getElementById("setPeriod").checked=SHOW_PERIOD;
   document.getElementById("remindToggle").textContent=REMIND_ON?"Desactivar recordatorio":"Activar recordatorio";
   document.getElementById("remindToggle").className=REMIND_ON?"btn ghost":"btn";
   document.getElementById("remindTest").hidden=!REMIND_ON;
@@ -1487,8 +1529,8 @@ function renderAjustes(){
   document.querySelectorAll("#setGen button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.g===GEN));
   const curT=(()=>{ try{ return localStorage.getItem("mood-theme")||"auto"; }catch(e){ return "auto"; } })();
   document.querySelectorAll("#themes button").forEach(b=>{ b.setAttribute("aria-pressed",b.dataset.t===curT); b.onclick=()=>{ setTheme(b.dataset.t); renderAjustes(); }; });
-  document.getElementById("devCard").hidden=!IS_DEV; if(IS_DEV&&sb) loadDevUsers();
-  const w=recapWindow(); document.getElementById("recapCard").hidden=!w.enough&&!IS_DEV;
+  document.getElementById("devRow").hidden=!IS_DEV; if(IS_DEV&&sb) loadDevUsers();
+  const w=recapWindow(); document.getElementById("recapRow").hidden=!w.enough&&!IS_DEV;
   document.getElementById("recapNote").textContent = w.open ? `Tu MoodRecap ya está disponible en el calendario hasta el ${dayMes(w.end)}.` : w.before ? `Tu resumen del año se abre el ${dayMes(w.start)} a las ${hhmm(w.start)} y puedes verlo hasta el ${dayMes(w.end)}.` : "Tu MoodRecap de este año ya ha cerrado. ¡Nos vemos el año que viene!";
   if(IS_DEV) paintRecapDev();
   const l=document.getElementById("peopleList");
@@ -1502,6 +1544,13 @@ function renderAjustes(){
 }
 document.getElementById("remindAt").onchange=e=>{ db.remindAt=e.target.value; saveProfile(); renderAjustes(); toast("Recordatorio a las "+e.target.value); };
 document.getElementById("demoRecap").onclick=openRecap;
+// --- Ajustes por submenús: cada fila abre su pantalla; atrás (botón o gesto del móvil) vuelve a la lista ---
+const AJ=document.getElementById("v-ajustes");
+function openSub(k,push=true){ AJ.querySelectorAll(".apane").forEach(p=>p.hidden=p.dataset.pane!==k); AJ.classList.add("sub"); window.scrollTo(0,0); if(push) history.pushState({sub:k},""); }
+function closeSub(){ if(!AJ.classList.contains("sub")) return; AJ.classList.remove("sub"); AJ.querySelectorAll(".apane").forEach(p=>p.hidden=true); window.scrollTo(0,0); }
+AJ.querySelectorAll(".arow").forEach(b=>b.onclick=()=>openSub(b.dataset.sub));
+AJ.querySelectorAll(".aback").forEach(b=>b.onclick=()=>{ if(history.state&&history.state.sub) history.back(); else closeSub(); });
+window.addEventListener("popstate",()=>closeSub());
 // --- Desarrollador: fechas del MoodRecap para todo el mundo ---
 const toLocalInput=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,16);
 function paintRecapDev(){ const a=document.getElementById("rcStart"), b=document.getElementById("rcEnd"); if(document.activeElement!==a) a.value=toLocalInput(RECAP_CFG.start); if(document.activeElement!==b) b.value=toLocalInput(RECAP_CFG.end); }
@@ -1561,7 +1610,7 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; co
 document.getElementById("installBtn").onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; document.getElementById("installCard").hidden=true; };
 
 // ================= MOODRECAP (en recap.js, se carga aparte) =================
-const APPV="48";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
+const APPV="49";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
 let _recapP=null;
 function loadRecap(){ if(window.openRecapReal) return Promise.resolve();
   return _recapP||(_recapP=new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src="recap.js?v="+APPV; s.onload=ok; s.onerror=()=>{ _recapP=null; s.remove(); ko(); }; document.head.appendChild(s); })); }
@@ -1919,7 +1968,6 @@ document.getElementById("expCsv").onclick=()=>{ const q=v=>`"${String(v??"").rep
     rows.push([k,q(e.map(([id])=>emo(id)?emo(id).n:id).join(", ")),q(e.map(([,v])=>v).join(", ")),q((r.phys||[]).map(p=>(PHYS.find(x=>x.id===p)||{n:p}).n).join(", ")),q((r.acts||[]).map(a=>(ACTS.find(x=>x.id===a)||{n:a}).n).join(", ")),q((r.people||[]).join(", ")),q(r.note)].join(";")); });
   download(`mood-mis-dias-${iso(today)}.csv`,"﻿"+rows.join("\r\n"),"text/csv;charset=utf-8"); toast("Días descargados"); };
 document.getElementById("tourAgain").onclick=()=>startTour(true);
-document.getElementById("setPeriod").onchange=e=>{ SHOW_PERIOD=e.target.checked; saveProfile(); toast(SHOW_PERIOD?"Añadido a «¿Y el cuerpo?»":"Quitado de «¿Y el cuerpo?»"); };
 document.getElementById("delAcc").onclick=()=>{
   const {host,close}=sheet(`<div class="head"><div><div class="label">Cuenta</div><h1>Borrar tu cuenta</h1></div><button class="iconbtn" data-close aria-label="Cerrar">✕</button></div>
     <div class="card"><p>Se borrarán para siempre tus días, tus notas, tu gente, tus amigos, tus reacciones y tus avisos. No se puede deshacer.</p>
