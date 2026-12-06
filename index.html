@@ -311,7 +311,7 @@ nav button[aria-current="true"]::before{background:var(--grad);height:3px}
 @keyframes holo{to{--a:360deg}}
 .holo .em{font-size:5rem;line-height:1}.holo b{font-family:var(--display);font-size:1.6rem}.holo small{font-size:.75rem;letter-spacing:.15em}
 .cmp{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;text-align:center}
-.cmp .mega{font-size:clamp(3.2rem,16vw,5rem)}
+.cmp .mega{font-size:var(--ms,clamp(3.2rem,16vw,5rem))}
 .cmp .lb{font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;font-weight:900;opacity:.8}
 .cmp .ar{font-size:2.4rem;font-weight:900;animation:nudge 1s ease-in-out infinite}
 .cards{display:flex;gap:14px;overflow-x:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;padding:6px 19% 4px;margin:0 calc(-1*max(26px,env(safe-area-inset-left,0px)));scrollbar-width:none;pointer-events:auto;padding-left:0;padding-right:0}
@@ -399,6 +399,20 @@ cite{font-style:normal;font-weight:900;font-size:.9rem;opacity:.85;letter-spacin
 .week b{display:block;width:100%;border-radius:12px 12px 6px 6px;background:#ffffff40;transform-origin:bottom;transform:scaleY(0);animation:growy .9s cubic-bezier(.2,.9,.3,1.2) forwards}
 .week .best b{background:#fff;box-shadow:0 0 30px #fffa}
 @keyframes growy{to{transform:scaleY(1)}}
+.fuse{position:relative;height:230px;width:100%;align-self:center}
+.fuse .goo{position:absolute;inset:0;filter:url(#goo);animation:gooOut .6s ease 2.5s forwards}
+.fuse .goo i{position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px;border-radius:50%}
+.fuse .fa{background:var(--fa);animation:fuseL 2.6s cubic-bezier(.55,0,.25,1) .3s both}
+.fuse .fb{background:var(--fb);animation:fuseR 2.6s cubic-bezier(.55,0,.25,1) .3s both}
+@keyframes fuseL{0%{transform:translateX(-150px) scale(.8)}60%{transform:translateX(-38px) scale(1)}100%{transform:translateX(0) scale(1.3)}}
+@keyframes fuseR{0%{transform:translateX(150px) scale(.8)}60%{transform:translateX(38px) scale(1)}100%{transform:translateX(0) scale(1.3)}}
+@keyframes gooOut{to{opacity:0}}
+.fuse .mix{position:absolute;left:50%;top:50%;width:190px;height:190px;margin:-95px;border-radius:50%;overflow:hidden;opacity:0;transform:scale(.8);box-shadow:0 0 70px -6px var(--fa),0 0 90px -10px var(--fb);animation:mixIn 1s cubic-bezier(.2,1.5,.4,1) 2.4s forwards}
+.fuse .mix i{position:absolute;inset:-40%;filter:blur(11px)}
+.fuse .mix i:first-child{background:conic-gradient(from 0deg,var(--fa),var(--fb),var(--fa),var(--fb),var(--fa));animation:spin 7s linear infinite}
+.fuse .mix i:last-child{background:radial-gradient(circle at 30% 35%,var(--fa) 0 18%,transparent 34%),radial-gradient(circle at 70% 65%,var(--fb) 0 18%,transparent 36%),radial-gradient(circle at 60% 25%,#fff6 0 6%,transparent 18%);animation:spin 11s linear infinite reverse,blobby 6s ease-in-out infinite alternate}
+@keyframes mixIn{to{opacity:1;transform:none}}
+.slide.peek .fuse .goo{display:none}.slide.peek .fuse .mix{opacity:1}
 .merge{position:relative;height:220px}
 .merge .o{position:absolute;top:50%;width:150px;aspect-ratio:1;border-radius:50%;mix-blend-mode:screen;filter:blur(2px);display:grid;place-items:center;font-size:3.5rem}
 .merge .o1{left:50%;animation:mL 2.4s cubic-bezier(.6,0,.2,1) forwards}
@@ -454,7 +468,8 @@ cite{font-style:normal;font-weight:900;font-size:.9rem;opacity:.85;letter-spacin
 @media (max-height:760px){
   #recap .slide{gap:12px;padding-top:calc(env(safe-area-inset-top,0px) + 62px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 100px)}
   #recap .big{font-size:clamp(2rem,9vw,2.8rem)!important}
-  #recap .mega{font-size:clamp(3.6rem,20vw,6rem)!important}
+  #recap .mega:not(.cmp .mega){font-size:clamp(3.6rem,20vw,6rem)!important}
+  #recap .cmp .mega{font-size:clamp(2.2rem,11vw,3.4rem)!important}
   #recap .slide p{font-size:1rem}
   #recap .ring{width:min(54vw,210px)} #recap .bigorb{width:min(50vw,200px)} #recap .polaroid{width:min(48vw,190px)}
   #recap .rbar{height:40px} #recap .week{height:150px} #recap .merge{height:170px}
@@ -510,6 +525,52 @@ cite{font-style:normal;font-weight:900;font-size:.9rem;opacity:.85;letter-spacin
 /* salida de la story anterior */
 .slide.leaving{z-index:6;animation:leave .55s cubic-bezier(.5,0,.75,0) forwards!important;pointer-events:none}
 @keyframes leave{to{opacity:0;transform:scale(1.08);filter:blur(14px)}}
+.slide.leaving *{animation-delay:0s!important;animation-duration:0s!important;animation-iteration-count:1!important;transition:none!important}
+.slide.leaving .gift,.slide.leaving .qfb{display:none}
+.week .worst b{background:#ff6b6b;box-shadow:0 0 30px #ff6b6b99}
+/* ===== revelaciones ===== */
+.flood{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 42%,var(--fc) 0,color-mix(in srgb,var(--fc) 60%,transparent) 45%,transparent 75%)}
+.flood.go{animation:flood 1.4s cubic-bezier(.2,.8,.2,1)}
+@keyframes flood{0%{opacity:1;clip-path:circle(0 at 50% 42%)}30%{opacity:.9;clip-path:circle(75% at 50% 42%)}100%{opacity:0;clip-path:circle(130% at 50% 42%)}}
+.waves{position:absolute;left:50%;top:42%;z-index:4;pointer-events:none}
+.waves i{position:absolute;left:-12px;top:-12px;width:24px;height:24px;border-radius:50%;border:4px solid var(--fc);opacity:0}
+.waves.go i{animation:ring 1.3s cubic-bezier(.1,.7,.2,1) forwards}
+.waves.go i:nth-child(2){animation-delay:.12s}.waves.go i:nth-child(3){animation-delay:.26s}
+@keyframes ring{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(26);border-width:.4px}}
+#story.shake{animation:shake .5s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shake{10%,90%{translate:-2px 0}20%,80%{translate:5px 1px}30%,50%,70%{translate:-8px -2px}40%,60%{translate:8px 2px}}
+.sl{display:inline-block;opacity:0;animation:slamIn .5s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes slamIn{0%{opacity:0;transform:scale(2.8) translateY(-14px);filter:blur(8px)}100%{opacity:1;transform:none;filter:none}}
+/* caja sorpresa */
+.gstage{position:relative;height:300px;width:100%;align-self:center;display:grid;place-items:center}
+.gstage .bigorb{width:min(52vw,210px)}
+.gift{position:absolute;width:170px;height:170px;animation:gDrop .7s cubic-bezier(.2,1.4,.4,1) .25s both,gShake 1.15s ease-in .95s both,gGone .45s ease-in 2.05s forwards}
+.gbody{position:absolute;bottom:0;left:10px;width:150px;height:112px;border-radius:14px;background:linear-gradient(90deg,transparent 42%,#fff 42% 58%,transparent 58%),var(--c);box-shadow:inset 0 -14px 0 #0002,0 24px 34px -12px #000a}
+.glid{position:absolute;top:22px;left:0;width:170px;height:44px;border-radius:12px;z-index:2;background:linear-gradient(90deg,transparent 42%,#fff 42% 58%,transparent 58%),var(--c2);box-shadow:inset 0 -8px 0 #0002,0 8px 14px -6px #0006;animation:lidOff .8s cubic-bezier(.3,0,.2,1) 2s forwards}
+.bow{position:absolute;top:-28px;width:46px;height:36px;border:9px solid #fff;border-radius:50% 50% 12% 50%}
+.bow.l{left:38px;transform:rotate(-24deg)}.bow.r{right:38px;transform:scaleX(-1) rotate(-24deg)}
+@keyframes gDrop{from{transform:translateY(-140%) scale(.8);opacity:0}to{transform:none;opacity:1}}
+@keyframes gShake{0%{rotate:0deg}10%{rotate:-3deg}20%{rotate:3deg}30%{rotate:-5deg}40%{rotate:5deg}50%{rotate:-7deg;scale:1.03}60%{rotate:7deg}70%{rotate:-9deg;scale:1.06}80%{rotate:10deg}90%{rotate:-12deg;scale:1.1}100%{rotate:0deg;scale:1.18 .86}}
+@keyframes lidOff{to{transform:translate(70px,-340px) rotate(55deg);opacity:0}}
+@keyframes gGone{to{opacity:0;scale:.55 .3;translate:0 70px}}
+.gout{position:relative;z-index:3;opacity:0;animation:giftPop 1.05s cubic-bezier(.2,1.6,.4,1) 2.05s forwards}
+@keyframes giftPop{0%{opacity:0;transform:translateY(90px) scale(.1)}55%{opacity:1;transform:translateY(-24px) scale(1.2)}100%{opacity:1;transform:none}}
+.rays{position:absolute;width:560px;height:560px;border-radius:50%;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--c) 65%,#fff) 0 7deg,transparent 7deg 20deg);-webkit-mask:radial-gradient(circle,#000 0 16%,transparent 62%);mask:radial-gradient(circle,#000 0 16%,transparent 62%);opacity:0;animation:raysIn 1s ease-out 2.05s forwards,spin 26s linear 2.05s infinite}
+@keyframes raysIn{0%{opacity:0;scale:.2}100%{opacity:.8;scale:1}}
+.slide.peek .gift{display:none}.slide.peek .gout,.slide.peek .sl,.slide.peek .rays{opacity:1!important}
+/* ===== pregunta y meses ===== */
+.qfb{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;text-align:center;pointer-events:none;opacity:0;z-index:2;padding:0 26px}
+.qfb.on{opacity:1}
+.qfb .qbig{font-family:var(--display);font-size:clamp(4rem,22vw,7rem);line-height:.9;transform:skewX(-7deg);text-shadow:0 10px 50px #3ddc97aa}
+.qfb .qbig.soft{text-shadow:0 10px 50px #0009}
+.slide.qdone > :not(.qfb){animation:qhide .35s ease forwards!important}
+@keyframes qhide{to{opacity:0;filter:blur(8px)}}
+.mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;width:100%;max-width:330px;align-self:center}
+.mgrid b{font:800 .7rem var(--body);text-align:center;opacity:.7}
+.mgrid i{aspect-ratio:1;border-radius:9px;background:#ffffff18;opacity:0;transform:scale(.3);animation:mpop .45s cubic-bezier(.3,1.8,.5,1) forwards}
+.mgrid i.e{visibility:hidden}
+@keyframes mpop{to{opacity:1;transform:none}}
+#recap .mega.quiet .ch{animation-duration:1.2s}
 /* ===== la carta ===== */
 #recap .slide:has(.letter){justify-content:flex-start;padding-top:calc(env(safe-area-inset-top,0px) + 96px)}
 #story.lmode .mesh{opacity:.28;transition:opacity 2s}
@@ -1520,6 +1581,15 @@ function computeRecap(){
 }
 
 // letras que entran una a una
+// Golpe de revelación: el color inunda la pantalla desde el centro, ondas expansivas, temblor, vibración y sonido
+function revealFX(col,at){ const id=si; setTimeout(()=>{ if(si!==id) return;
+  const st=document.getElementById("story"), fl=document.getElementById("flood"), w=document.getElementById("waves"); if(!st) return;
+  [fl,w].forEach(e=>{ e.style.setProperty("--fc",col); e.classList.remove("go"); void e.offsetWidth; e.classList.add("go"); });
+  st.classList.remove("shake"); void st.offsetWidth; st.classList.add("shake");
+  try{ if(navigator.vibrate) navigator.vibrate([18,40,70]); }catch(e){}
+  sfxImpact(); },at); }
+// Letras que se estampan una a una
+const slam=(t,d0=0,step=85)=>[...t].map((c,i)=>c===" "?" ":`<span class="sl" style="animation-delay:${d0+i*step}ms">${c}</span>`).join("");
 const kin=(t,d0=0,step=70)=>[...t].map((c,i)=>c===" "?" ":`<span class="ch" style="animation-delay:${d0+i*step}ms">${c}</span>`).join("");
 
 const fmt=d=>d.getDate()+" de "+MESES[d.getMonth()];
@@ -1544,7 +1614,7 @@ function openRecap(){
   el.innerHTML=`<div class="story" id="story"><div class="mesh"><i></i><i></i><i></i><i></i><i></i></div><svg width="0" height="0" style="position:absolute"><filter id="liquid" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".004 .011" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="320" xChannelSelector="R" yChannelSelector="G"/></filter></svg><div class="vign"></div><div class="grain"></div><div class="grain grain2"></div><div class="grain grain3"></div><canvas id="fx"></canvas>
     <div class="rbrand">MOODRECAP ${R.year}</div>
     <div class="rtop"><button id="rpause" aria-label="Pausar">${RICON.pause}</button><button id="rmute" aria-label="${muted?"Activar música":"Silenciar música"}">${muted?RICON.off:RICON.on}</button><button id="rclose" aria-label="Cerrar recap">${RICON.close}</button></div>
-    <div class="tapzone"></div><div class="slide" id="slide"></div><div class="flash" id="flash"></div><div class="nextwrap" id="nextwrap"><button class="nextbtn" id="nextBtn"><span id="nextTxt">Siguiente</span><span class="arr">→</span></button><div class="swipe">o desliza ←</div></div></div>`;
+    <div class="tapzone"></div><div class="slide" id="slide"></div><div class="flash" id="flash"></div><div class="flood" id="flood"></div><div class="waves" id="waves"><i></i><i></i><i></i></div><div class="nextwrap" id="nextwrap"><button class="nextbtn" id="nextBtn"><span id="nextTxt">Siguiente</span><span class="arr">→</span></button><div class="swipe">o desliza ←</div></div></div>`;
   document.getElementById("rclose").onclick=closeRecap;
   document.getElementById("rmute").onclick=e=>{ const m=toggleMute(), b=e.currentTarget; b.innerHTML=m?RICON.off:RICON.on; b.setAttribute("aria-label",m?"Activar música":"Silenciar música"); b.classList.toggle("off",m); };
   document.getElementById("rpause").onclick=()=>setPause(!paused);
@@ -1588,13 +1658,13 @@ function go(i){
   st.style.setProperty("--b0",s.bg[0]); st.style.setProperty("--c1",s.bg[1]); st.style.setProperty("--c2",s.bg[2]); st.style.setProperty("--c3",s.bg[3]);
   old.style.setProperty("--ink",s.ink||"#fff");
   // la story anterior se va (se desenfoca y crece) mientras entra la nueva
-  if(old.innerHTML.trim()&&!s._noLeave){ const lv=old.cloneNode(true); lv.removeAttribute("id"); lv.classList.add("leaving"); lv.querySelectorAll("[id]").forEach(e=>e.removeAttribute("id")); old.parentElement.insertBefore(lv,old.nextSibling); setTimeout(()=>lv.remove(),600); }
+  if(old.innerHTML.trim()&&!s._noLeave){ const lv=old.cloneNode(true); lv.removeAttribute("id"); lv.classList.add("leaving"); lv.classList.remove("qdone"); lv.querySelectorAll("[id]").forEach(e=>e.removeAttribute("id")); old.parentElement.insertBefore(lv,old.nextSibling); setTimeout(()=>lv.remove(),600); }
   document.getElementById("story").classList.toggle("lmode",!!s.letter);
   const ms=document.querySelector("#story .mesh"); if(ms){ ms.classList.remove("beat"); void ms.offsetWidth; ms.classList.add("beat"); }
-  old.innerHTML=gx(s.html);
+  old.classList.remove("qdone"); old.innerHTML=gx(s.html);
   fxMode(s.fx||"stars", s.fxColors||[s.bg[1],s.bg[2],s.bg[3],"#ffffff"]);
   playTrack(s.track||"dream");
-  if(s.reveal){ const f=document.getElementById("flash"); f.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); sfxImpact(); fxBurst(s.fxColors||[s.bg[1],s.bg[2],"#fff"]); }
+  if(s.reveal) revealFX(s.revealColor||s.bg[1], s.revealAt||0);
   if(s.after) s.after();
   old.querySelectorAll("[data-count]").forEach(countUp);
   cancelAnimationFrame(timer); ready=false; const seen=i<maxSeen; maxSeen=Math.max(maxSeen,i); quizDone=seen;
@@ -1620,6 +1690,8 @@ function countUp(el){
 function buildSlides(){
   const S=[]; const top=R.ranked[0][0], T=emo(top), sec=R.ranked[1]?emo(R.ranked[1][0]):T, third=R.ranked[2]?emo(R.ranked[2][0]):sec;
   const pal=R.ranked.slice(0,5).map(([id])=>emo(id).c);
+  const scR=r=>{ let p=0,w=0; Object.entries(r.emos).forEach(([id,v])=>{ if(emo(id)){ w+=v; p+=emo(id).pos*v; } }); return w?p/w:0; };
+  const goodPct=f=>{ const a=R.entries.filter(([k,r])=>f(r,parse(k))); return a.length?Math.round(a.filter(([,r])=>scR(r)>0).length/a.length*100):0; };
 
   // 1 · Intro
   S.push({bg:["#12062a","#ff4d8d","#6b3cff","#19c3ff"], track:"dream", fx:"stars", dur:6000, tease:"Empezamos",
@@ -1644,11 +1716,15 @@ function buildSlides(){
     after:()=>{ let i=0, sp=60; const el=document.getElementById("roul"); const spin=()=>{ if(!el.isConnected) return; el.textContent=EMOS[i++%EMOS.length].f; sp*=1.07; rouletteT=setTimeout(spin,sp); }; spin(); }});
 
   // 4 · Revelación emoción
-  S.push({bg:["#0d0716",T.c,sec.c,T.c], track:"euphoric", fx:"float", fxColors:[T.c,sec.c,"#fff"], reveal:true, dur:7000, tease:"Hay una frase para ti",
+  S.push({bg:["#0d0716",T.c,sec.c,T.c], track:"euphoric", fx:"none", reveal:true, revealAt:2050, revealColor:T.c, dur:7000, tease:"Hay una frase para ti",
     html:`<div class="k a" style="text-align:center">Tu emoción al mando</div>
-      <div class="zoom" style="align-self:center;position:relative;--glow:${T.c}"><div class="halo"></div><div class="bigorb" style="--glow:${T.c}">${orbHTML({[top]:5,[sec.id]:2})}<div class="em">${T.f}</div></div></div>
-      <div class="big" style="text-align:center;color:#fff;text-shadow:0 4px 40px ${T.c}">${kin(T.n,600,60)}</div>
-      <p class="a d5" style="text-align:center">${TAGLINE[top]}</p>`});
+      <div class="gstage" style="--c:${T.c};--c2:${sec.c}">
+        <div class="rays"></div>
+        <div class="gift"><div class="glid"><i class="bow l"></i><i class="bow r"></i></div><div class="gbody"></div></div>
+        <div class="gout"><div class="bigorb" style="--glow:${T.c}">${orbHTML({[top]:5,[sec.id]:2})}<div class="em">${T.f}</div></div></div>
+      </div>
+      <div class="big" style="text-align:center;color:#fff;text-shadow:0 4px 40px ${T.c}">${slam(T.n,2500,90)}</div>
+      <p class="a" style="--dl:${2.9+T.n.length*.09}s;text-align:center">${TAGLINE[top]}</p>`});
 
   // 5 · Cita (máquina de escribir)
   const q=QUOTES[top];
@@ -1678,15 +1754,39 @@ function buildSlides(){
   // 6d · Pregunta: mejor mes
   { const uniq=[...new Map(R.months.map(m=>[m.m,m])).values()];
     if(uniq.length>=3){ const ok=uniq[0].m, opts=shuffle([ok,...shuffle(uniq.slice(1).map(m=>m.m)).slice(0,2)]);
-      S.push({bg:["#100626","#7b2ff7","#f107a3","#2b0a5c"], track:"tension", fx:"dust", dur:2500, quiz:true, tease:"Mira tu año en curvas",
+      S.push({bg:["#100626","#7b2ff7","#f107a3","#2b0a5c"], track:"tension", fx:"none", dur:2500, quiz:true, tease:"Mira tu mejor mes",
         html:`<div class="k a">Pregunta rápida</div><div class="big a d1" style="font-size:clamp(2rem,9vw,3rem)">¿Cuál crees que fue tu mejor mes?</div>
-          <div class="quiz a d2" id="quiz">${opts.map(m=>`<button data-m="${m}">${cap(MESES[m])}</button>`).join("")}</div><p id="qres" style="min-height:2.8em;opacity:0;transition:opacity .4s"></p>`,
-        after:()=>{ const q=document.getElementById("quiz"); q.querySelectorAll("button").forEach(b=>b.onclick=()=>{ if(quizDone) return; quizDone=true; q.classList.add("done");
+          <div class="quiz a d2" id="quiz">${opts.map(m=>`<button data-m="${m}">${cap(MESES[m])}</button>`).join("")}</div><div class="qfb" id="qfb"></div>`,
+        after:()=>{ const q=document.getElementById("quiz"), myI=si; q.querySelectorAll("button").forEach(b=>b.onclick=()=>{ if(quizDone) return; quizDone=true; q.classList.add("done");
           const right=+b.dataset.m===ok; q.querySelector(`[data-m="${ok}"]`).classList.add("ok"); if(!right) b.classList.add("no");
-          const r=document.getElementById("qres"); r.innerHTML=right?"<b>¡Bingo!</b> Te conoces de memoria.":`<b>Casi.</b> Fue ${MESES[ok]}, y ahora verás por qué.`; r.style.opacity=1;
-          if(right){ fxBurst(["#3ddc97","#fff","#f107a3"]); sfxImpact(); } }); }});
+          const fb=document.getElementById("qfb");
+          fb.innerHTML=right?`<div class="qbig">${slam("¡Bingo!",0,70)}</div><p class="a" style="--dl:.5s">Te conoces de memoria.</p>`
+                            :`<div class="qbig soft">${slam("Casi…",0,90)}</div><p class="a" style="--dl:.5s">Fue ${MESES[ok]}. Ahora verás por qué.</p>`;
+          fb.classList.add("on"); document.getElementById("slide").classList.add("qdone");
+          if(right) revealFX("#3ddc97",0); else { const st=document.getElementById("story"); st.classList.remove("shake"); void st.offsetWidth; st.classList.add("shake"); try{ navigator.vibrate&&navigator.vibrate(40); }catch(e){} }
+          setTimeout(()=>{ if(si===myI) go(si+1); },2300); }); }});
     }
   }
+
+  // 6e · Tu mejor mes y tu mes más difícil (con su calendario llenándose día a día)
+  const monthSlide=(mm,best)=>{ const y=Math.floor(mm.k/12), m=mm.m;
+    const days=R.entries.filter(([k])=>{ const d=parse(k); return d.getFullYear()===y&&d.getMonth()===m; });
+    const sc=r=>{ let p=0,w=0; Object.entries(r.emos).forEach(([id,v])=>{ w+=v; p+=(emo(id)?emo(id).pos:0)*v; }); return w?p/w:0; };
+    const good=days.filter(([,r])=>sc(r)>0).length, bad=days.filter(([,r])=>sc(r)<0).length, tot={};
+    days.forEach(([,r])=>Object.entries(r.emos).forEach(([id,v])=>{ if(emo(id)) tot[id]=(tot[id]||0)+v; }));
+    const dom=Object.entries(tot).sort((a,b)=>b[1]-a[1])[0], D=dom?emo(dom[0]):T, map=Object.fromEntries(days);
+    const off=(new Date(y,m,1).getDay()+6)%7, n=new Date(y,m+1,0).getDate(); let cells="";
+    for(let i=0;i<off;i++) cells+=`<i class="e"></i>`;
+    for(let d=1;d<=n;d++){ const r=map[iso(new Date(y,m,d))]; cells+=`<i style="${r?`background:${gradient(r.emos,135)};`:""}animation-delay:${1100+d*55}ms"></i>`; }
+    const line=best?`<b>${good} de ${days.length}</b> días buenos. Sobre todo te sentiste <b>${D.n.toLowerCase()}</b> ${D.f}.`
+                   :`<b>${bad}</b> ${bad===1?"día difícil":"días difíciles"} de ${days.length}. Lo que más sentiste: <b>${D.n.toLowerCase()}</b> ${D.f}.`;
+    return {bg:best?["#0d0716",D.c,"#ffb13d",D.c]:["#06070f","#3a4a7a","#141a33","#5a5e90"], track:best?"euphoric":"dream", fx:"none",
+      reveal:best, revealAt:500, revealColor:D.c, dur:7200, tease:best?"¿Y el más difícil?":"Ahora, el año entero",
+      html:`<div class="k a">${best?"Tu mejor mes":"Tu mes más difícil"}</div>
+        <div class="mega${best?"":" quiet"}" style="font-size:clamp(3.4rem,17vw,5.6rem)">${best?slam(cap(MESES[m]),300,80):kin(cap(MESES[m]),300,90)}</div>
+        <div class="mgrid">${["L","M","X","J","V","S","D"].map(x=>`<b>${x}</b>`).join("")}${cells}</div>
+        <p class="a" style="--dl:${(1100+n*55)/1000+.3}s">${line}</p>`}; };
+  { const ms=R.months; if(ms.length>=2){ S.push(monthSlide(ms[0],true)); S.push(monthSlide(ms[ms.length-1],false)); } }
 
   // 7 · Curva del año
   if(R.chrono.length>=3){
@@ -1725,9 +1825,9 @@ function buildSlides(){
     const [pn,po]=R.pr[0]; const pe=emo(Object.entries(po.emos).sort((a,b)=>b[1]-a[1])[0][0]);
     S.push({bg:["#050208","#40124a","#120320","#2a0b3f"], track:"tension", fx:"dust", dur:4200, tease:"¿Quién es?",
       html:`<div class="silh a"><span>🧍</span><span>🧍‍♀️</span><span>🧍</span></div><div class="big a d1" style="text-align:center;font-size:clamp(2rem,9vw,3rem)">Hay alguien que ha estado ahí más que nadie…</div><p class="a d3" style="text-align:center;opacity:.8">¿Sabes quién es?</p>`});
-    S.push({bg:["#1a0520","#ff4d8d","#b14dff","#ff9a3c"], track:"euphoric", fx:"hearts", fxColors:["#ff4d8d","#ff9ac0","#fff"], reveal:true, dur:7500, tease:"Aún queda un dato que no esperas",
+    S.push({bg:["#1a0520","#ff4d8d","#b14dff","#ff9a3c"], track:"euphoric", fx:"none", reveal:true, revealAt:500, revealColor:"#ff4d8d", dur:7500, tease:"Aún queda un dato que no esperas",
       html:`
-        <div class="k a">Tu persona del año</div><div class="mega zoom" style="font-size:clamp(3.6rem,18vw,6.5rem)">${pn}</div>
+        <div class="k a">Tu persona del año</div><div class="mega" style="font-size:clamp(3.6rem,18vw,6.5rem)">${slam(pn,350,110)}</div>
         <div class="glass a d3"><p><b data-count="${po.n}" data-delay="900">0</b> días juntos. Con ${pn} te sentías sobre todo <b>${pe.n.toLowerCase()}</b> ${pe.f}</p></div>
         <p class="a d5">En total: <b>${R.quedadas} quedadas</b> con <b>${R.pr.length} ${R.pr.length===1?"persona":"personas"}</b>.</p>`});
   }
@@ -1748,25 +1848,40 @@ function buildSlides(){
         <p class="a d5">${Math.abs(diff)<5?"Te va igual de bien con gente que contigo mism{a}. Equilibrio total.":diff>0?`Con gente tienes <b>${diff} puntos</b> más de días buenos. Lo tuyo es compartir.`:`{Sola} tienes <b>${-diff} puntos</b> más de días buenos. Tu propia compañía mola.`}</p>`});
   }
 
-  // 9 · Persona-sol
+  // 9 · Persona-sol: primero la intriga, luego quién es
   if(R.sunny && (!R.pr.length || R.sunny[0]!==R.pr[0][0])){
-    S.push({bg:["#ffb300","#ffe066","#ff8a00","#fff3b0"], ink:"#2a1500", track:"pop", fx:"float", fxColors:["#fff","#fff3b0","#ffd23f"], dur:6500, tease:"¿Qué día te sienta mejor?",
-      html:`<div class="sun"></div><div class="k a">Dato que no esperabas</div><div class="mega zoom" style="font-size:clamp(3.4rem,17vw,6rem)">${R.sunny[0]}</div><div class="big a d2" style="font-size:clamp(1.8rem,8vw,2.6rem)">es tu persona-sol 🌞</div><p class="a d4">No es con quien más quedas, pero los días con ${R.sunny[0]} son los que mejor te sientan.</p>`});
+    const sn=R.sunny[0], withP=goodPct(r=>r.people.includes(sn)), allP=goodPct(()=>true);
+    S.push({bg:["#1a0f02","#7a4a00","#2a1600","#ffb300"], track:"tension", fx:"dust", dur:5200, tease:"¿Quién es?",
+      html:`<div class="k a">Dato que no esperabas</div><div class="big a d1" style="font-size:clamp(2.1rem,9.5vw,3.2rem)">Hay una persona que, sin hacer ruido, te arregla los días</div>
+        <p class="a d3">No es con quien más quedas. Pero los días que aparece, algo cambia:</p>
+        <div class="cmp a d4" style="--ms:clamp(2.2rem,11vw,3.4rem)"><div><div class="lb">Tu media</div><div class="mega" style="font-size:clamp(2.2rem,11vw,3.4rem)" data-count="${allP}" data-suf="%" data-delay="1900">0%</div></div><div class="ar">→</div><div><div class="lb">Con esa persona</div><div class="mega" style="color:#ffd23f;font-size:clamp(2.2rem,11vw,3.4rem)" data-count="${withP}" data-suf="%" data-delay="2500">0%</div></div></div>
+        <p class="a d6" style="opacity:.8">de días buenos. ¿Se te ocurre quién es?</p>`});
+    S.push({bg:["#ffb300","#ffe066","#ff8a00","#fff3b0"], ink:"#2a1500", track:"pop", fx:"none", reveal:true, revealAt:450, revealColor:"#fff3b0", dur:6500, tease:"¿Qué día te sienta mejor?",
+      html:`<div class="sun"></div><div class="k a">Tu persona-sol</div><div class="mega" style="font-size:clamp(3.4rem,17vw,6rem)">${slam(sn,300,110)}</div><div class="big a d3" style="font-size:clamp(1.8rem,8vw,2.6rem)">es tu persona-sol 🌞</div><p class="a d5">${R.sunny[1].n} días juntos este año, y casi todos de los buenos. Díselo algún día.</p>`});
   }
 
-  // 10 · Semana
-  const bw=R.wds.slice().sort((a,b)=>b.avg-a.avg)[0], mn=Math.min(...R.wds.map(w=>w.avg)), mxw=Math.max(...R.wds.map(w=>w.avg));
-  S.push({bg:["#031a12","#11998e","#38ef7d","#0b6e4f"], track:"groove", fx:"bubbles", dur:7000, tease:"Sigue mirando",
-    html:`<div class="k a">Tu semana ideal</div><div class="big a d1" style="font-size:clamp(2.1rem,9vw,3.2rem)">Los ${DIAS[bw.d].replace(/s$/,"")}s son tu día</div>
-      <div class="week a d1">${R.wds.map((w,i)=>`<div class="${w.d===bw.d?"best":""}"><b style="height:${20+(w.avg-mn)/((mxw-mn)||1)*80}%;animation-delay:${.6+i*.1}s"></b>${"LMXJVSD"[i]}</div>`).join("")}</div>
-      ${R.tired&&R.sick<3?`<p class="a d5">Y estuviste cansad{a} <b>${R.tired} días</b>. Tu cama lo sabe. 😴</p>`:""}`});
+  // 10 · Semana: primero el día que más cuesta, luego el que mejor te sienta
+  const wk=R.wds.map(w=>({...w,g:goodPct((r,d)=>d.getDay()===w.d),n:R.entries.filter(([k])=>parse(k).getDay()===w.d).length})).filter(w=>w.n);
+  if(wk.length>=5){
+    const byG=wk.slice().sort((a,b)=>b.g-a.g||b.avg-a.avg), bw=byG[0], ww=byG.at(-1), mn=Math.min(...wk.map(w=>w.g)), mxw=Math.max(...wk.map(w=>w.g));
+    const dn=d=>DIAS[d].replace(/s$/,"")+"s", bars=hl=>`<div class="week a d2">${R.wds.map((w,i)=>{ const x=wk.find(z=>z.d===w.d); return `<div class="${hl(w.d)}"><b style="height:${x?20+(x.g-mn)/((mxw-mn)||1)*80:6}%;animation-delay:${.9+i*.1}s"></b>${"LMXJVSD"[i]}</div>`; }).join("")}</div>`;
+    S.push({bg:["#0d0a1f","#3b3f8f","#16163a","#6a4c93"], track:"lofi", fx:"none", dur:6500, tease:"¿Y tu día favorito?",
+      html:`<div class="k a">Tu semana</div><div class="big a d1" style="font-size:clamp(2rem,9vw,3rem)">Los ${dn(ww.d)} se te hacen cuesta arriba</div>
+        ${bars(d=>d===ww.d?"worst":"")}
+        <p class="a d5">Solo <b><span data-count="${ww.g}" data-suf="%" data-delay="2000">0%</span></b> de tus ${dn(ww.d)} fueron buenos, frente al <b>${bw.g}%</b> de tu mejor día.</p>
+        ${R.tired&&R.sick<3?`<p class="a d6">Y estuviste cansad{a} <b>${R.tired} días</b>. Tu cama lo sabe. 😴</p>`:""}`});
+    S.push({bg:["#031a12","#11998e","#38ef7d","#0b6e4f"], track:"groove", fx:"none", reveal:true, revealAt:500, revealColor:"#38ef7d", dur:6500, tease:"Sigue mirando",
+      html:`<div class="k a">Tu día favorito</div><div class="mega" style="font-size:clamp(3.6rem,19vw,6.8rem)">${slam(cap(DIAS[bw.d]),350,95)}</div>
+        ${bars(d=>d===bw.d?"best":"")}
+        <p class="a d5"><b><span data-count="${bw.g}" data-suf="%" data-delay="2000">0%</span></b> de tus ${dn(bw.d)} fueron días buenos. Es el día que mejor te sienta.</p>`});
+  }
 
   // 11 · Mezcla
   if(R.combo){
     const [a,b]=R.combo[0].split("+").map(emo);
     S.push({bg:["#0b0718",a.c,b.c,"#2b1650"], track:"groove", fx:"float", fxColors:[a.c,b.c,"#fff"], dur:6500, tease:"Mira tu año entero",
-      html:`<div class="k a">Emociones mixtas</div><div class="merge"><div class="o o1" style="background:radial-gradient(circle at 35% 30%,#fff8,${a.c} 55%)">${a.f}</div><div class="o o2" style="background:radial-gradient(circle at 35% 30%,#fff8,${b.c} 55%)">${b.f}</div></div>
-        <div class="big a d3" style="font-size:clamp(2rem,9vw,3rem)">${a.n} + ${b.n}</div><p class="a d4">Tu mezcla más repetida: <b>${R.combo[1]} días</b>. Puro <i>Del revés 2</i>.</p>`});
+      html:`<div class="k a">Emociones mixtas</div><div class="fuse" style="--fa:${a.c};--fb:${b.c}"><svg width="0" height="0" style="position:absolute"><filter id="goo"><feGaussianBlur stdDeviation="12"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"/></filter></svg><div class="goo"><i class="fa"></i><i class="fb"></i></div><div class="mix"><i></i><i></i></div></div>
+        <div class="big a d3" style="font-size:clamp(2rem,9vw,3rem)">${a.n} + ${b.n}</div><p class="a d4">Tu mezcla más repetida: <b>${R.combo[1]} días</b>.</p>`});
   }
 
   // 12 · Píxeles
@@ -1792,7 +1907,7 @@ function buildSlides(){
 
   // 14 · Personalidad
   const ar=ARCH[top];
-  S.push({bg:["#0d0716",T.c,third.c,sec.c], track:"euphoric", fx:"float", fxColors:pal, reveal:true, dur:7500, tease:"Antes de irte…",
+  S.push({bg:["#0d0716",T.c,third.c,sec.c], track:"euphoric", fx:"none", reveal:true, revealAt:900, revealColor:T.c, dur:7500, tease:"Antes de irte…",
     html:`<div class="k a">Tu personalidad emocional</div><div class="zoom"><div class="arch" style="--c1:${T.c};--c2:${sec.c}">${ar[0]}</div></div><p class="a d3" style="font-size:1.3rem">${ar[1]}</p>
       <div class="a d4" style="display:flex;gap:8px;flex-wrap:wrap">${R.ranked.slice(0,3).map(([id])=>`<span class="glass" style="padding:8px 14px;border-radius:999px;font-weight:900">${emo(id).f} ${emo(id).n}</span>`).join("")}</div>`});
 
