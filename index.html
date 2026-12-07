@@ -797,6 +797,11 @@ nav .ndot{top:6px!important;right:calc(50% - 20px)!important}
 .ayerbanner{display:flex;flex-direction:column;gap:1px;background:repeating-linear-gradient(135deg,#ffb34722 0 10px,#ffb34711 10px 20px);border:1.5px dashed #e0952e;border-radius:16px;padding:10px 14px;margin:10px 0 2px}
 .ayerbanner b{color:#d97f17;font-weight:850;letter-spacing:.02em}.ayerbanner span{font-weight:650;font-size:.9rem;opacity:.8}
 .note.autosave{text-align:center;margin:6px 0 10px}
+nav button.nudge .ic{animation:nudge 2.4s ease-in-out infinite}
+nav button.nudge::after{content:"";position:absolute;top:6px;left:50%;margin-left:9px;width:7px;height:7px;border-radius:50%;background:#ff4d8d;animation:nudgeDot 2.4s ease-in-out infinite}
+@keyframes nudge{0%,100%{opacity:.55;transform:none}50%{opacity:1;transform:translateY(-1.5px) scale(1.06)}}
+@keyframes nudgeDot{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){nav button.nudge .ic,nav button.nudge::after{animation:none}}
 .tile{position:relative;border:0;border-radius:20px;padding:14px 14px 12px;min-height:128px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:3px;cursor:pointer;overflow:hidden;font:inherit;transition:transform .15s}
 .tile:active{transform:scale(.97)}
 .tile::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 0%,#fff6,transparent 55%);pointer-events:none}
@@ -1125,7 +1130,7 @@ const EMOS = [
 ];
 const PHYS = [{id:"enferma",n:"Enferm{a}",i:"🤒"},{id:"cansada",n:"Cansad{a}",i:"😴"},{id:"energia",n:"Con energía",i:"⚡"},{id:"dolor",n:"Con dolor",i:"🤕"},{id:"regla",n:"Con la regla",i:"🩸",opt:true}];
 // Actividades opcionales del día
-const ACTS=[{id:"deporte",n:"Deporte",i:"🏃"},{id:"trabajo",n:"Trabajo",i:"💼"},{id:"estudio",n:"Estudio",i:"📚"},{id:"naturaleza",n:"Naturaleza",i:"🌿"},{id:"fiesta",n:"Fiesta",i:"🍻"},{id:"descanso",n:"Descanso",i:"🛋️"},{id:"viaje",n:"Viaje",i:"✈️"},{id:"creativo",n:"Creativo",i:"🎨"}];
+const ACTS=[{id:"deporte",n:"Deporte",i:"🏃"},{id:"trabajo",n:"Trabajo",i:"💼"},{id:"estudio",n:"Estudio",i:"📚"},{id:"naturaleza",n:"Naturaleza",i:"🌿"},{id:"fiesta",n:"Fiesta",i:"🍻"},{id:"descanso",n:"Descanso",i:"🛋️"},{id:"viaje",n:"Viaje",i:"✈️"},{id:"creativo",n:"Creativo",i:"🎨"},{id:"series",n:"Series o pelis",i:"🎬"},{id:"lectura",n:"Lectura",i:"📖"},{id:"musica",n:"Música",i:"🎧"},{id:"concierto",n:"Concierto",i:"🎤"},{id:"cocinar",n:"Cocinar",i:"🍳"},{id:"comerfuera",n:"Comer fuera",i:"🍽️"},{id:"juegos",n:"Videojuegos",i:"🎮"},{id:"compras",n:"Compras",i:"🛍️"},{id:"cita",n:"Cita",i:"💘"},{id:"familia",n:"Familia",i:"🏡"},{id:"playa",n:"Playa o piscina",i:"🏖️"},{id:"medico",n:"Médico",i:"🩺"},{id:"casa",n:"Tareas de casa",i:"🧹"},{id:"pantallas",n:"Mucho móvil",i:"📱"}];
 let SHOW_PERIOD=false;
 const QUOTES = {
   genial:["Siempre parece imposible hasta que se hace.","Nelson Mandela"],
@@ -1580,8 +1585,14 @@ function autoSave(k){ clearTimeout(saveT); const d=DRAFTS[k]; if(!d||!draftDirty
   if(RESCUE_PENDING===k){ try{ localStorage.setItem("mood-rescue",iso(today)); }catch(e){} RESCUE_PENDING=null; setTimeout(()=>toast(`🔥 ¡Racha recuperada! ${streakInfo().n} días`),700); }
   undoSnap={k,prev}; clearTimeout(undoT); undoT=setTimeout(()=>{ undoSnap=null; if(view==="hoy"&&iso(editDate)===k) paintSaveSt(k); },6000);
   try{ localStorage.removeItem("mood-draft"); }catch(e){}
+  paintHoyNudge();
   if(view==="hoy"&&iso(editDate)===k){ paintSaveSt(k,"saved"); paintSegDots(); }
 }
+// A partir de las 20:00, si hoy o ayer están sin rellenar, el botón Hoy late suave
+function paintHoyNudge(){ const b=document.querySelector('nav button[data-v="hoy"]'); if(!b) return;
+  const has=d=>{ const r=db.days[iso(d)]; return r&&Object.keys(r.emos||{}).length; };
+  b.classList.toggle("nudge", new Date().getHours()>=20 && (!has(today)||!has(addDays(today,-1)))); }
+setInterval(paintHoyNudge,60000); setTimeout(paintHoyNudge,1500);
 function flushSave(){ if(editDate) autoSave(iso(editDate)); }
 async function undoSave(){ if(!undoSnap) return; const {k,prev}=undoSnap; undoSnap=null; clearTimeout(undoT);
   if(prev){ db.days[k]=prev; saveDayRemote(k); } else { delete db.days[k]; persist(); if(sb&&USER) sb.from("days").delete().eq("user_id",USER.id).eq("day",k).then(()=>{}); }
@@ -1592,7 +1603,7 @@ function paintSaveSt(k,st){ const el=document.getElementById("saveSt"); if(!el) 
   else if(st==="saved") el.innerHTML='<span class="sv ok">✓ Guardado</span><button class="undo" id="undoBtn">Deshacer</button>';
   else el.innerHTML = r&&Object.keys(r.emos||{}).length ? '<span class="sv ok">✓ Día guardado</span>' : '<span class="sv empty">Sin rellenar</span>';
   const u=document.getElementById("undoBtn"); if(u) u.onclick=undoSave; }
-function paintSegDots(){ [["segAyer",addDays(today,-1)],["segHoy",today]].forEach(([id,d])=>{ const b=document.getElementById(id), r=db.days[iso(d)];
+function paintSegDots(){ paintHoyNudge(); [["segAyer",addDays(today,-1)],["segHoy",today]].forEach(([id,d])=>{ const b=document.getElementById(id), r=db.days[iso(d)];
   const has=r&&Object.keys(r.emos||{}).length; b.classList.toggle("done",!!has); b.style.setProperty("--dc",has?(gradient(r.emos,135)||"var(--fg)"):"transparent"); }); }
 { const vh=document.getElementById("v-hoy"); vh.addEventListener("click",e=>{ if(!e.target.isConnected||e.target.closest("#hoySeg,.savest")) return; if(e.target.closest("button,.chip,.emo")) hoyChanged(); }); vh.addEventListener("input",hoyChanged); }
 document.addEventListener("visibilitychange",()=>{ if(document.hidden) flushSave(); });
@@ -1726,7 +1737,7 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; co
 document.getElementById("installBtn").onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; document.getElementById("installCard").hidden=true; };
 
 // ================= MOODRECAP (en recap.js, se carga aparte) =================
-const APPV="59";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
+const APPV="61";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
 let _recapP=null;
 function loadRecap(){ if(window.openRecapReal) return Promise.resolve();
   return _recapP||(_recapP=new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src="recap.js?v="+APPV; s.onload=ok; s.onerror=()=>{ _recapP=null; s.remove(); ko(); }; document.head.appendChild(s); })); }
