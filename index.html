@@ -825,6 +825,30 @@ nav button.nudge::after{content:"";position:absolute;top:6px;left:50%;margin-lef
 #daAmu .amucell[data-k][aria-pressed="true"]{box-shadow:0 0 0 3px #2fa36b;background:color-mix(in srgb,#2fa36b 10%,var(--surface))}
 #daAmu .amucell[data-y][aria-pressed="true"]{box-shadow:0 0 0 3px #d64545;background:color-mix(in srgb,#d64545 10%,var(--surface))}
 .btn.danger{background:#d64545;color:#fff}.btn.danger:disabled{opacity:.4}
+.swrow{display:flex;align-items:center;gap:14px;cursor:pointer}.swrow span{flex:1;display:flex;flex-direction:column;gap:3px}.swrow small{color:var(--muted);font-size:.85rem;line-height:1.35}
+.sw{appearance:none;-webkit-appearance:none;width:50px;height:30px;border-radius:999px;background:var(--line);position:relative;flex:none;cursor:pointer;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px #0003;transition:transform .2s}
+.sw:checked{background:#2fa36b}.sw:checked::after{transform:translateX(20px)}
+.emo.bdayemo{position:relative;overflow:hidden;box-shadow:0 0 0 2px #ffd23f88,0 0 22px -4px #ffb703}
+.emo.bdayemo::after{content:"";position:absolute;inset:-40%;background:linear-gradient(115deg,transparent 40%,#fff8 50%,transparent 60%);animation:bdShine 2.8s ease-in-out infinite;pointer-events:none}
+@keyframes bdShine{0%,30%{transform:translateX(-70%)}100%{transform:translateX(70%)}}
+.bdayfx{position:fixed;inset:0;z-index:10050;background:radial-gradient(circle at 50% 38%,#ff8db055,#0b0b0ae6 70%);display:flex;align-items:center;justify-content:center;padding:24px;animation:bdIn .35s ease;overflow:hidden}
+.bdayfx.out{opacity:0;transition:opacity .35s}
+@keyframes bdIn{from{opacity:0}}
+.bconf i{position:absolute;top:-14px;height:11px;border-radius:2px;animation:bdFall linear infinite}
+@keyframes bdFall{to{transform:translateY(110vh) rotate(var(--r))}}
+.bcard{position:relative;display:flex;flex-direction:column;align-items:center;gap:16px;max-width:360px;animation:bdPop .7s cubic-bezier(.2,1.5,.4,1) .15s both}
+@keyframes bdPop{from{transform:scale(.6) translateY(40px);opacity:0}}
+.bchar{position:relative;width:150px;height:150px;animation:bdBob 2.4s ease-in-out .9s infinite;transform-origin:50% 100%}
+.bchar img{width:100%;height:100%;filter:drop-shadow(0 14px 30px #0008)}
+.bhat{position:absolute;width:62px;left:50%;top:-50px;margin-left:-26px;transform:rotate(12deg);filter:drop-shadow(0 4px 8px #0006)}
+@keyframes bdBob{50%{transform:translateY(-8px) rotate(-3deg)}}
+.bbub{background:#fffbe8;color:#2a1d00;border-radius:22px;padding:16px 18px;font-size:1rem;line-height:1.45;font-weight:600;text-align:center;position:relative}
+.bbub::before{content:"";position:absolute;top:-9px;left:50%;margin-left:-10px;border:10px solid transparent;border-top:0;border-bottom-color:#fffbe8}
+.bbub b{display:block;font-family:var(--display);font-weight:900;font-size:1.6rem;margin-bottom:4px;line-height:1.1}
+.bthanks{background:#fffbe8;color:#1a1200}
+.bdaynote{display:flex;align-items:center;gap:12px;width:100%;border:0;text-align:left;font:inherit;color:#2a1d00;background:linear-gradient(120deg,#ffd23f,#ffb0c8);border-radius:20px;padding:12px 16px;margin:4px 0 12px;cursor:pointer;animation:paneIn .3s ease}
+.bdaynote b{display:block;font-weight:850}.bdaynote small{font-weight:650;opacity:.75}.bn-i{font-size:1.8rem}
 .tile{position:relative;border:0;border-radius:20px;padding:14px 14px 12px;min-height:128px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:3px;cursor:pointer;overflow:hidden;font:inherit;transition:transform .15s}
 .tile:active{transform:scale(.97)}
 .tile::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 0%,#fff6,transparent 55%);pointer-events:none}
@@ -1020,6 +1044,7 @@ nav button.nudge::after{content:"";position:absolute;top:6px;left:50%;margin-lef
   <section id="v-social" hidden>
     <div class="head"><div><div class="label">Tu gente en Mood</div><h1>Social</h1></div>
       <button class="addbtn" id="addBtn" aria-label="Añadir amigos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.4"/><path d="M3.5 19.5c.7-3.4 3.3-5.3 6.5-5.3 1.4 0 2.6.3 3.6.9"/><path d="M18 14v6M15 17h6"/></svg>Añadir<i class="adot" id="addDot" hidden></i></button></div>
+    <button class="bdaynote" id="bdayNote" hidden></button>
     <div class="linksug" id="linkSug" hidden></div>
     <button class="rxnote" id="rxNote" hidden></button>
     <div class="pulse2" id="pulse2" hidden><div class="pbar" id="pulseBar"></div><p class="ptxt" id="pulseTxt"></p></div>
@@ -1049,6 +1074,7 @@ nav button.nudge::after{content:"";position:absolute;top:6px;left:50%;margin-lef
     <button class="arow" data-sub="avisos"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span><b>Recordatorio</b><small>Notificación diaria</small></span><i aria-hidden="true">›</i></button>
     <button class="arow" data-sub="amuletos"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4"/><circle cx="12" cy="7.5" r="1.5"/><path d="M12 9.5 18.5 14 12 22 5.5 14z"/></svg><span><b>Tus amuletos</b><small>Uno por cada MoodRecap</small></span><i aria-hidden="true">›</i></button>
     <button class="arow" data-sub="recap" id="recapRow"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="9" width="16" height="11" rx="2"/><path d="M3 9h18M12 9v11M12 9c-2-4-6-4-6-1.5S10 9 12 9c2 0 6 1 6-1.5S14 5 12 9"/></svg><span><b>MoodRecap</b><small>Tu resumen del año</small></span><i aria-hidden="true">›</i></button>
+    <button class="arow" data-sub="privacidad"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg><span><b>Privacidad</b><small>Qué ven tus amigos</small></span><i aria-hidden="true">›</i></button>
     <button class="arow" data-sub="datos"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></svg><span><b>Tus datos</b><small>Descargar o borrar tu cuenta</small></span><i aria-hidden="true">›</i></button>
     <button class="arow" data-sub="dev" id="devRow" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 8 4.5 12l4 4M15.5 8l4 4-4 4"/></svg><span><b>Modo desarrollador</b><small>Solo para tu cuenta</small></span><i aria-hidden="true">›</i></button>
     </div>
@@ -1089,6 +1115,11 @@ nav button.nudge::after{content:"";position:absolute;top:6px;left:50%;margin-lef
   <div class="apane" data-pane="amuletos" hidden>
     <button class="aback" aria-label="Volver a Ajustes">‹ Ajustes</button><h1>Tus amuletos</h1>
     <div class="amugrid" id="amuGrid"></div>
+  </div>
+  <div class="apane" data-pane="privacidad" hidden>
+    <button class="aback" aria-label="Volver a Ajustes">‹ Ajustes</button><h1>Privacidad</h1>
+    <div class="card"><label class="swrow"><span><b>Avisar a mis amigos de mi cumpleaños</b><small>El día de tu cumple, tus amigos verán un aviso en Social para poder felicitarte. Solo verán el día y el mes, nunca tu edad.</small></span><input type="checkbox" id="setShareBday" class="sw"></label></div>
+    <p class="note">Tus notas, con quién has estado y tu cuerpo nunca se comparten. Tus amigos solo ven tu última emoción, el resumen de colores de tu semana y tu amuleto.</p>
   </div>
   <div class="apane" data-pane="datos" hidden>
     <button class="aback" aria-label="Volver a Ajustes">‹ Ajustes</button><h1>Tus datos</h1>
@@ -1151,7 +1182,8 @@ const EMOS = [
   {id:"frustrada",n:"Frustrad{a}",c:"#d65a8b",f:"😤",pos:-1},
   {id:"enfadada",n:"Enfadad{a}",c:"#e03b3b",f:"😠",pos:-1},
   {id:"triste",n:"Triste",c:"#6aa2f0",f:"😢",pos:-1},
-  {id:"mierda",n:"En la mierda",c:"#5a5e90",f:"💩",pos:-1}
+  {id:"mierda",n:"En la mierda",c:"#5a5e90",f:"💩",pos:-1},
+  {id:"cumple",n:"De cumple",c:"#ffb703",f:"🎂",pos:1,only:"bday"}   // solo aparece el día de tu cumpleaños
 ];
 const PHYS = [{id:"enferma",n:"Enferm{a}",i:"🤒"},{id:"cansada",n:"Cansad{a}",i:"😴"},{id:"energia",n:"Con energía",i:"⚡"},{id:"dolor",n:"Con dolor",i:"🤕"},{id:"regla",n:"Con la regla",i:"🩸",opt:true}];
 // Actividades opcionales del día
@@ -1524,7 +1556,7 @@ function renderMix(){
 }
 function renderEmos(){
   const g = document.getElementById("emoGrid");
-  g.innerHTML = EMOS.map(e=>`<button class="emo" data-id="${e.id}" style="--c:${e.c}" aria-pressed="${e.id in draft.emos}"><span class="face">${e.f}</span><span class="n">${e.n}</span></button>`).join("");
+  g.innerHTML = EMOS.filter(e=>!e.only||isBday(editDate)||e.id in draft.emos).map(e=>`<button class="emo${e.only?" bdayemo":""}" data-id="${e.id}" style="--c:${e.c}" aria-pressed="${e.id in draft.emos}"><span class="face">${e.f}</span><span class="n">${e.n}</span></button>`).join("");
   g.querySelectorAll(".emo").forEach(b=>b.onclick=()=>{
     const id=b.dataset.id;
     if(id in draft.emos) delete draft.emos[id]; else draft.emos[id]=3;
@@ -1567,7 +1599,7 @@ function topPeople(all){
 let showAllPeople=false;
 function togglePerson(n){ draft.people = draft.people.includes(n)?draft.people.filter(x=>x!==n):[...draft.people,n]; renderPeople(); }
 const MARKED={};
-async function loadMarked(k){ MARKED[k]=[]; if(!sb||!USER) return; const {data}=await sb.rpc("friends_marked_me",{p_day:k});
+async function loadMarked(k){ MARKED[k]=[]; if(!sb||!USER) return; const r=await sb.rpc("friends_marked_me",{p_day:k}), data=r&&r.data;
   MARKED[k]=(data||[]).map(r=>r.id); if(MARKED[k].length&&view==="hoy"&&iso(editDate)===k) renderPeople(); }
 function renderPeople(){
   // Cuadrícula de 3 en 3; si la persona está vinculada a un amigo, lleva el color de su última emoción
@@ -1655,6 +1687,7 @@ function renderAjustes(){
   document.getElementById("remindTest").hidden=!REMIND_ON;
   document.getElementById("remindNote").textContent = REMIND_ON ? `Activado: te aviso a las ${db.remindAt} si aún no has rellenado el día.` : (isIOS&&!standalone ? "En iPhone, instala primero la app (Compartir → Añadir a pantalla de inicio) para poder recibir avisos." : "Te mando una notificación a esta hora si aún no has rellenado el día.");
   document.getElementById("accEmail").textContent=USER?USER.email:"";
+  document.getElementById("setShareBday").checked=!PROFILE||PROFILE.share_bday!==false;
   document.getElementById("setName").value=NAME; document.getElementById("setBday").value=(PROFILE&&PROFILE.birthday)||"";
   document.querySelectorAll("#setGen button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.g===GEN));
   const curT=(()=>{ try{ return localStorage.getItem("mood-theme")||"auto"; }catch(e){ return "auto"; } })();
@@ -1730,7 +1763,7 @@ document.getElementById("clearDemo").onclick=async()=>{ const id=document.getEle
 document.getElementById("devRandom").onclick=async()=>{
   if(!confirm("¿Rellenar con días aleatorios todos los días vacíos del último año?")) return;
   const pick=a=>a[Math.floor(Math.random()*a.length)], mood=Math.random();
-  const P=EMOS.filter(e=>e.pos>0), N=EMOS.filter(e=>e.pos<=0), ppl=db.people.length?db.people:["Ana","Leo","Mar"];
+  const P=EMOS.filter(e=>e.pos>0&&!e.only), N=EMOS.filter(e=>e.pos<=0), ppl=db.people.length?db.people:["Ana","Leo","Mar"];
   const rows=[];
   for(let d=1; d<=365; d++){ const k=iso(addDays(today,-d)); if(db.days[k]||Math.random()<.08) continue;
     const emos={}, n=1+Math.floor(Math.random()*Math.random()*3);
@@ -1778,6 +1811,7 @@ document.getElementById("devAmuClear").onclick=async()=>{
       const [a,b]=col(pickK); const {error}=await sb.rpc("dev_add_amulet",{target:u.id,p_year:y,p_key:pickK,p_c1:a,p_c2:b});
       if(error) return toast("Error: "+error.message); toast(`Amuleto ${y} añadido`); pick(u); }; }
   q.oninput=paintList; paintList(); setTimeout(()=>q.focus(),200); };
+document.getElementById("setShareBday").onchange=e=>{ patchProfile({share_bday:e.target.checked}); toast(e.target.checked?"Tus amigos verán tu cumple":"Tu cumple queda solo para ti"); };
 document.getElementById("setBday").onchange=e=>{ const v=e.target.value; if(!v||new Date(v)>=new Date()) return toast("Esa fecha no cuadra"); patchProfile({birthday:v}); toast("Cumpleaños guardado 🎂"); };
 document.getElementById("setName").onchange=e=>{ const v=e.target.value.trim(); if(!v){ e.target.value=NAME; return; } NAME=v; saveProfile(); toast("Nombre guardado"); };
 document.querySelectorAll("#setGen button").forEach(b=>b.onclick=()=>{ GEN=b.dataset.g; applyGender(); saveProfile(); renderAjustes(); toast("Guardado"); });
@@ -1819,7 +1853,7 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; co
 document.getElementById("installBtn").onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; document.getElementById("installCard").hidden=true; };
 
 // ================= MOODRECAP (en recap.js, se carga aparte) =================
-const APPV="71";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
+const APPV="72";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
 let _recapP=null;
 function loadRecap(){ if(window.openRecapReal) return Promise.resolve();
   return _recapP||(_recapP=new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src="recap.js?v="+APPV; s.onload=ok; s.onerror=()=>{ _recapP=null; s.remove(); ko(); }; document.head.appendChild(s); })); }
@@ -1849,7 +1883,7 @@ async function loadSocial(){ if(!sb||!USER) return;
   data.forEach(r=>{ if(r.last_emos) r.last_emos=Object.fromEntries(Object.entries(r.last_emos).filter(([id])=>emo(id))); });
   SOC={friends:data.filter(r=>r.kind==="friend"),received:data.filter(r=>r.kind==="received"),sent:data.filter(r=>r.kind==="sent")};
   document.getElementById("navDot").hidden=!SOC.received.length;
-  backfillLinkAliases();
+  backfillLinkAliases(); paintBdayNote();
   if(view==="hoy") renderPeople(); }
 async function myHandle(){ if(PROFILE&&PROFILE.handle) return PROFILE.handle;
   const {data}=await sb.from("profiles").select("handle").eq("id",USER.id).maybeSingle(); if(data&&data.handle){ PROFILE={...(PROFILE||{}),handle:data.handle}; persist(); } return data&&data.handle; }
@@ -2226,7 +2260,28 @@ function alertGone(){ document.body.innerHTML=`<div class="landing" style="text-
 const splashMin=new Promise(r=>setTimeout(r,1500));
 function hideSplash(){ const sp=document.getElementById("splash"); sp.classList.add("out"); setTimeout(()=>sp.remove(),600); }
 function showScreen(id){ document.body.classList.toggle("inapp",id==="app"); ["landing","onboard","app","nav"].forEach(x=>document.getElementById(x).hidden = x!==id && !(id==="app"&&x==="nav")); }
-function enterApp(){ applyGender(); showScreen("app");
+// ================= CUMPLEAÑOS =================
+const mdOf=d=>String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+function isBday(d){ const b=PROFILE&&PROFILE.birthday; return !!(b&&d&&b.slice(5)===mdOf(d)); }
+function bdayCelebrate(){ if(!isBday(today)) return; const key="mood-bday-"+today.getFullYear(); try{ if(localStorage.getItem(key)) return; localStorage.setItem(key,"1"); }catch(e){}
+  const host=document.createElement("div"); host.className="bdayfx";
+  const cols=["#ffd23f","#ff8db0","#6aa2f0","#86e0b0","#b07cff","#ff955a"];
+  host.innerHTML=`<div class="bconf">${[...Array(60)].map((_,k)=>`<i style="left:${Math.random()*100}%;background:${cols[k%cols.length]};animation-duration:${2.6+Math.random()*2.4}s;animation-delay:${-Math.random()*4}s;--r:${Math.random()*720-360}deg;width:${5+Math.random()*5}px"></i>`).join("")}</div>
+    <div class="bcard"><div class="bchar"><svg class="bhat" viewBox="0 0 60 64" aria-hidden="true"><defs><linearGradient id="bh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b07cff"/><stop offset="1" stop-color="#ff5c93"/></linearGradient></defs><path d="M30 6 8 60h44z" fill="url(#bh)"/><path d="M19 34l8 3M25 22l8 3M14 48l10 3M34 42l9 3" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/><circle cx="30" cy="6" r="6" fill="#ffd23f"/></svg><img src="icon-512.png" alt=""></div>
+      <div class="bbub"><b>¡Feliz cumple${NAME?", "+esc(NAME):""}! 🎂</b>Hoy es tu día. Que esté lleno de gente bonita y de esos momentos que dan ganas de apuntar «Genial». ¡Disfrútalo mucho!</div>
+      <button class="btn bthanks">¡Gracias! 🎉</button></div>`;
+  document.body.appendChild(host); try{ navigator.vibrate&&navigator.vibrate([30,60,30]); }catch(e){}
+  host.querySelector(".bthanks").onclick=()=>{ host.classList.add("out"); setTimeout(()=>host.remove(),400); }; }
+// cumpleaños de tus amigos (solo de quien lo comparte): aviso en Social el mismo día
+let FBDAY={};
+async function loadFriendBdays(){ if(!sb||!USER) return; const r=await sb.rpc("friend_birthdays"), data=r&&r.data; FBDAY=Object.fromEntries((data||[]).map(r=>[r.id,r.md])); paintBdayNote(); }
+function paintBdayNote(){ const el=document.getElementById("bdayNote"); if(!el) return; const md=mdOf(today);
+  const who=(SOC.friends||[]).filter(f=>FBDAY[f.id]===md);
+  el.hidden=!who.length; if(!who.length) return;
+  const names=who.map(f=>esc(f.alias||f.name||"@"+f.handle)); const txt=names.length===1?names[0]:names.slice(0,-1).join(", ")+" y "+names.at(-1);
+  el.innerHTML=`<span class="bn-i">🎂</span><span><b>Hoy es el cumple de ${txt}</b><small>Toca para felicitar${who.length>1?"les":"le"}</small></span>`;
+  el.onclick=()=>openFriend(who[0]); }
+function enterApp(){ applyGender(); showScreen("app"); setTimeout(bdayCelebrate,700); loadFriendBdays();
   if(new URLSearchParams(location.search).get("v")==="hoy"){ setEditDate(today); show("hoy"); history.replaceState(null,"",location.pathname); }
   else { setEditDate(defaultDate()); show("cal"); }
   handleInvite(); loadSocial(); setTimeout(maybeAskInstall,900); setTimeout(()=>{ if(!document.querySelector("#installHost .sheet")) startTour(); else { const iv=setInterval(()=>{ if(!document.querySelector("#installHost .sheet")){ clearInterval(iv); startTour(); } },500); } },1400); }
