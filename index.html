@@ -861,8 +861,13 @@ nav button.nudge::after{content:"";position:absolute;top:6px;left:50%;margin-lef
 #toast.withm{display:flex;align-items:center;gap:10px;padding-left:8px}#toast.withm img{width:44px;height:44px;flex:none;margin:-8px 0}
 .madsheet{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding-top:6px}.madsheet .mascot{width:130px;height:130px;animation:mShake 1.2s ease-in-out 2}
 @keyframes mShake{0%,100%{transform:none}20%{transform:rotate(-6deg)}40%{transform:rotate(5deg)}60%{transform:rotate(-4deg)}80%{transform:rotate(2deg)}}
-#recap .rmascot{width:96px;height:96px;position:absolute;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 110px);pointer-events:none;filter:drop-shadow(0 8px 20px #0007);opacity:0;animation:rmIn .7s cubic-bezier(.2,1.4,.4,1) 1.1s forwards,mBreath 3.6s ease-in-out 1.8s infinite}
-@keyframes rmIn{from{opacity:0;transform:translateY(30px) scale(.7)}to{opacity:1;transform:none}}
+#recap .rmascot{pointer-events:none;filter:drop-shadow(0 18px 40px #000a)}
+#recap .rmascot.hug{display:block;width:min(56vw,250px);margin:18px auto 0;opacity:0;animation:hugIn 1s cubic-bezier(.2,1.5,.4,1) 1.2s forwards,hugBeat 1.6s ease-in-out 2.4s infinite}
+@keyframes hugIn{from{opacity:0;transform:translateY(60px) scale(.5) rotate(-10deg)}to{opacity:1;transform:none}}
+@keyframes hugBeat{0%,100%{transform:scale(1)}12%{transform:scale(1.06)}24%{transform:scale(.98)}36%{transform:scale(1.04)}}
+#recap .rmascot.rain{position:absolute;left:-24px;bottom:calc(env(safe-area-inset-bottom,0px) + 130px);width:min(54vw,230px);opacity:0;transform-origin:20% 100%;animation:rainIn 1.4s cubic-bezier(.3,1.2,.4,1) 1.4s forwards,rainSway 5s ease-in-out 2.8s infinite}
+@keyframes rainIn{from{opacity:0;transform:translate(-60%,20%) rotate(-25deg)}to{opacity:.96;transform:rotate(6deg)}}
+@keyframes rainSway{0%,100%{transform:rotate(6deg)}50%{transform:rotate(2deg) translateY(4px)}}
 .editrow{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;color:var(--fg);font:inherit;padding:6px 0 10px;text-align:left;cursor:pointer}
 .editrow b{font-weight:800;font-size:1.15rem}.editrow b.empty{color:var(--muted);font-weight:700}
 .editrow .pen{width:34px;height:34px;border-radius:50%;background:var(--sunk);display:grid;place-items:center;flex:none}
@@ -1897,7 +1902,7 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; co
 document.getElementById("installBtn").onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; document.getElementById("installCard").hidden=true; };
 
 // ================= MOODRECAP (en recap.js, se carga aparte) =================
-const APPV="75";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
+const APPV="76";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
 let _recapP=null;
 function loadRecap(){ if(window.openRecapReal) return Promise.resolve();
   return _recapP||(_recapP=new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src="recap.js?v="+APPV; s.onload=ok; s.onerror=()=>{ _recapP=null; s.remove(); ko(); }; document.head.appendChild(s); })); }
