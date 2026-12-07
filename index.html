@@ -1095,7 +1095,7 @@ nav button.nudge::after{content:"";position:absolute;top:6px;left:50%;margin-lef
       <div class="label">Cuándo se abre el MoodRecap para todos</div>
       <div class="devrc"><label>Desde<input type="datetime-local" id="rcStart"></label><label>Hasta<input type="datetime-local" id="rcEnd"></label></div>
       <div class="devrcb"><button class="btn" id="rcSave">Guardar fechas</button><button class="btn ghost" id="rcNow">Abrir ya para todos</button></div>
-      <p class="note" id="rcInfo">Solo lo verá quien tenga al menos 30 días apuntados en el último año.</p>
+      <p class="note" id="rcInfo">Solo lo verá quien tenga al menos 60 días apuntados (2 meses) en el último año.</p>
       <div class="label">Datos de Paula (Excel 2025–2026)</div>
       <select id="devUser" class="sel"><option>Cargando cuentas…</option></select>
       <p class="note" id="devUserInfo"></p>
@@ -1324,7 +1324,7 @@ let RECAP_CFG=(()=>{ try{ const c=JSON.parse(localStorage.getItem("mood-recap-cf
   const y=new Date().getFullYear(); return {start:new Date(y,11,7,11,0),end:new Date(y,11,21,23,59,59)}; })();
 async function loadRecapCfg(){ if(!sb) return; const {data}=await sb.from("app_config").select("value").eq("key","recap").maybeSingle();
   if(data&&data.value&&data.value.start){ RECAP_CFG={start:new Date(data.value.start),end:new Date(data.value.end)}; try{ localStorage.setItem("mood-recap-cfg",JSON.stringify(data.value)); }catch(e){} } }
-const RECAP_MIN_DAYS=30;
+const RECAP_MIN_DAYS=60;   // más de 2 meses con emociones en el último año
 function recapDays(){ const from=addDays(today,-365); return Object.entries(db.days).filter(([k,r])=>{ const d=parse(k); return d>=from&&d<=today&&r.emos&&Object.keys(r.emos).length; }).length; }
 const hhmm=d=>String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
 const dayMes=d=>d.getDate()+" de "+MESES[d.getMonth()];
@@ -1772,7 +1772,7 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; co
 document.getElementById("installBtn").onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; document.getElementById("installCard").hidden=true; };
 
 // ================= MOODRECAP (en recap.js, se carga aparte) =================
-const APPV="67";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
+const APPV="68";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
 let _recapP=null;
 function loadRecap(){ if(window.openRecapReal) return Promise.resolve();
   return _recapP||(_recapP=new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src="recap.js?v="+APPV; s.onload=ok; s.onerror=()=>{ _recapP=null; s.remove(); ko(); }; document.head.appendChild(s); })); }

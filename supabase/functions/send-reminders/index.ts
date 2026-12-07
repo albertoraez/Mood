@@ -1,7 +1,7 @@
 // Envía el recordatorio diario de Mood por notificación push.
 // - Llamada desde pg_cron cada 5 minutos con la cabecera x-cron-secret: avisa a quien le toque.
 // - Llamada desde la app con la sesión del usuario: le envía una notificación de prueba.
-// - Cuando abre el MoodRecap (fechas en app_config), avisa una vez a quien tenga al menos 30 días apuntados.
+// - Cuando abre el MoodRecap (fechas en app_config), avisa una vez a quien tenga al menos 60 días apuntados.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
@@ -93,7 +93,7 @@ Deno.serve(async (req) => {
   }
 
   // Aviso anual: «¡Ya está aquí tu MoodRecap!» — en cuanto abre (fechas en app_config, las pone la cuenta de desarrollador),
-  // una sola vez, y solo a quien tiene al menos 30 días apuntados en el último año.
+  // una sola vez, y solo a quien tiene al menos 60 días apuntados (2 meses) en el último año.
   const { data: cfg } = await sb.from("app_config").select("value").eq("key", "recap").maybeSingle();
   const rs = cfg?.value?.start ? new Date(cfg.value.start) : null, re = cfg?.value?.end ? new Date(cfg.value.end) : null;
   const nowD = new Date();
@@ -108,7 +108,7 @@ Deno.serve(async (req) => {
       for (const p of all ?? []) {
         if (p.recap_notified_year === y) continue;
         const { count: nd } = await sb.from("days").select("day", { count: "exact", head: true }).eq("user_id", p.id).gte("day", since).neq("emos", "{}");
-        if ((nd ?? 0) < 30) continue;
+        if ((nd ?? 0) < 60) continue;
         await sb.from("profiles").update({ recap_notified_year: y }).eq("id", p.id);
         recap += await sendTo(p.id, {
           title: `¡Ya está aquí tu MoodRecap ${y}! 🎁`,
