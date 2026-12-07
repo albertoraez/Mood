@@ -1197,7 +1197,7 @@ async function loadAll(){
   while(true){ const {data,error}=await sb.from("days").select("day,emos,phys,people,note,demo,acts").order("day").range(from,from+999); if(error) throw error; all=all.concat(data); if(data.length<1000) break; from+=1000; }
   db.days={}; all.forEach(r=>db.days[r.day]={emos:r.emos||{},phys:r.phys||[],people:r.people||[],note:r.note||"",demo:r.demo,acts:r.acts||[]});
   applyProfile(); persist();
-  await flushPending(); restoreDraft();
+  await flushPending(); restoreDraft(); ensurePush();
 }
 // Cola de días pendientes de subir: si la app se cierra o no hay conexión, se suben la próxima vez que se abra
 const PEND=()=>{ try{ return JSON.parse(localStorage.getItem("mood-pending")||"{}"); }catch(e){ return {}; } };
@@ -1652,7 +1652,7 @@ function renderAjustes(){
   l.querySelectorAll("[data-link]").forEach(b=>b.onclick=()=>pickFriendFor(db.people[+b.dataset.link]));
   if(!fr.length&&sb&&USER&&!renderAjustes._loaded){ renderAjustes._loaded=true; loadSocial().then(()=>{ if(view==="ajustes") renderAjustes(); }); }
 }
-document.getElementById("remindAt").onchange=e=>{ db.remindAt=e.target.value; patchProfile({remind_at:db.remindAt,tz:Intl.DateTimeFormat().resolvedOptions().timeZone||"Europe/Madrid"}); renderAjustes(); toast("Recordatorio a las "+e.target.value); };
+document.getElementById("remindAt").onchange=e=>{ db.remindAt=e.target.value; patchProfile({remind_at:db.remindAt,last_reminded:null,tz:Intl.DateTimeFormat().resolvedOptions().timeZone||"Europe/Madrid"}); ensurePush(); renderAjustes(); toast("Recordatorio a las "+e.target.value); };
 document.getElementById("demoRecap").onclick=openRecap;
 // --- Ajustes por submenús: cada fila abre su pantalla; atrás (botón o gesto del móvil) vuelve a la lista ---
 const AJ=document.getElementById("v-ajustes");
@@ -1743,6 +1743,13 @@ async function enablePush(){
     if(error) throw error;
     REMIND_ON=true; await patchProfile({remind_on:true,remind_at:db.remindAt,tz:Intl.DateTimeFormat().resolvedOptions().timeZone||"Europe/Madrid"}); toast("Recordatorio activado a las "+db.remindAt); renderAjustes();
   }catch(e){ toast("No se ha podido activar: "+(e.message||e)); } }
+// Si el recordatorio está activado pero este dispositivo no tiene suscripción (caducó o es un dispositivo nuevo con permiso), la renueva sola
+async function ensurePush(){ try{
+  if(!REMIND_ON||!USER||!sb||!("serviceWorker" in navigator)||!("PushManager" in window)||Notification.permission!=="granted") return;
+  const reg=await navigator.serviceWorker.ready; let sub=await reg.pushManager.getSubscription();
+  if(!sub) sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUBLIC)});
+  const j=sub.toJSON(); await sb.from("push_subs").upsert({user_id:USER.id,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth},{onConflict:"endpoint"});
+}catch(e){} }
 async function disablePush(){ REMIND_ON=false; await patchProfile({remind_on:false});
   try{ const reg=await navigator.serviceWorker.ready, sub=await reg.pushManager.getSubscription(); if(sub){ await sb.from("push_subs").delete().eq("endpoint",sub.endpoint); await sub.unsubscribe(); } }catch(e){}
   toast("Recordatorio desactivado"); renderAjustes(); }
@@ -1755,7 +1762,7 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; co
 document.getElementById("installBtn").onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; document.getElementById("installCard").hidden=true; };
 
 // ================= MOODRECAP (en recap.js, se carga aparte) =================
-const APPV="64";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
+const APPV="65";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
 let _recapP=null;
 function loadRecap(){ if(window.openRecapReal) return Promise.resolve();
   return _recapP||(_recapP=new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src="recap.js?v="+APPV; s.onload=ok; s.onerror=()=>{ _recapP=null; s.remove(); ko(); }; document.head.appendChild(s); })); }
