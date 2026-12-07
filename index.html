@@ -778,6 +778,16 @@ nav .ndot{top:6px!important;right:calc(50% - 20px)!important}
 .amugrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
 .amucell{border:0;background:var(--surface);border-radius:20px;padding:12px 8px;color:var(--fg);font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
 .amucell svg{width:100px;height:124px}.amucell b{font-weight:800;line-height:1.15;text-align:center}.amucell small{color:var(--muted);font-weight:700}
+#recap .amwrap.big{height:min(52vh,400px);margin:4px 0 0}
+#recap .amwrap.big .amulet{height:100%;animation:amDrop 1.2s cubic-bezier(.2,1.35,.4,1) .15s both,amSway 4s ease-in-out 1.4s infinite}
+#recap .archbig{text-align:center;width:100%;font-size:clamp(2.4rem,11vw,4rem)!important;background:none!important;-webkit-text-fill-color:#fff;color:#fff;text-shadow:0 0 28px var(--c1),0 0 60px var(--c2)}
+#recap .amside{position:absolute;right:18px;top:calc(env(safe-area-inset-top,0px) + 70px);width:86px;height:106px;opacity:.95}
+#recap .amside .amulet{width:100%;height:100%;transform-origin:50% 4%;animation:amSway 4s ease-in-out infinite}
+.holdtip{position:fixed;z-index:10000;background:var(--fg);color:var(--bg);border-radius:18px;padding:12px 14px;box-shadow:0 14px 40px -8px #0008;display:flex;flex-direction:column;gap:3px;pointer-events:none;opacity:0;transform:translateY(6px) scale(.96);transition:opacity .18s,transform .18s}
+.holdtip.on{opacity:1;transform:none}
+.holdtip small{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800;opacity:.6}
+.holdtip b{font-weight:850;font-size:1.05rem;line-height:1.15}.holdtip span{font-weight:650;font-size:.9rem;opacity:.85}.holdtip p{margin:4px 0 0;font-size:.85rem;line-height:1.35;opacity:.75}
+.famu,.amucell{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .tile{position:relative;border:0;border-radius:20px;padding:14px 14px 12px;min-height:128px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:3px;cursor:pointer;overflow:hidden;font:inherit;transition:transform .15s}
 .tile:active{transform:scale(.97)}
 .tile::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 0%,#fff6,transparent 55%);pointer-events:none}
@@ -1003,7 +1013,6 @@ nav .ndot{top:6px!important;right:calc(50% - 20px)!important}
     <button class="arow" data-sub="datos"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></svg><span><b>Tus datos</b><small>Descargar o borrar tu cuenta</small></span><i aria-hidden="true">›</i></button>
     <button class="arow" data-sub="dev" id="devRow" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 8 4.5 12l4 4M15.5 8l4 4-4 4"/></svg><span><b>Modo desarrollador</b><small>Solo para tu cuenta</small></span><i aria-hidden="true">›</i></button>
     </div>
-    <button class="btn ghost" id="tourAgain">Ver el tutorial otra vez</button>
     <button class="logout" id="logout">Cerrar sesión</button>
     <p class="note legal"><a href="privacy.html">Política de privacidad</a> · <a href="terms.html">Condiciones del servicio</a> · <a href="mailto:soportemoodapp@gmail.com">Contacto</a></p>
   </div>
@@ -1040,7 +1049,7 @@ nav .ndot{top:6px!important;right:calc(50% - 20px)!important}
   <div class="apane" data-pane="amuletos" hidden>
     <button class="aback" aria-label="Volver a Ajustes">‹ Ajustes</button><h1>Tus amuletos</h1>
     <p class="note">Cada año, tu MoodRecap te da el amuleto de tu tipo de persona. Aquí se van guardando para que veas cómo cambias. Tus amigos ven el más reciente en tu ficha.</p>
-    <div class="amugrid" id="amuGrid"></div><div class="card" id="amuInfo" hidden></div>
+    <div class="amugrid" id="amuGrid"></div><p class="note">Mantén pulsado un amuleto para ver qué significa.</p>
   </div>
   <div class="apane" data-pane="datos" hidden>
     <button class="aback" aria-label="Volver a Ajustes">‹ Ajustes</button><h1>Tus datos</h1>
@@ -1572,13 +1581,25 @@ const AJ=document.getElementById("v-ajustes");
 function openSub(k,push=true){ AJ.querySelectorAll(".apane").forEach(p=>p.hidden=p.dataset.pane!==k); AJ.classList.add("sub"); window.scrollTo(0,0); if(push) history.pushState({sub:k},""); }
 function closeSub(){ if(!AJ.classList.contains("sub")) return; AJ.classList.remove("sub"); AJ.querySelectorAll(".apane").forEach(p=>p.hidden=true); window.scrollTo(0,0); }
 AJ.querySelectorAll(".arow").forEach(b=>b.onclick=()=>{ openSub(b.dataset.sub); if(b.dataset.sub==="amuletos") paintAmulets(); });
-async function paintAmulets(){ const g=document.getElementById("amuGrid"), info=document.getElementById("amuInfo"); info.hidden=true;
+// Ventanita de información: aparece mientras mantienes pulsado y se va un segundo después de soltar
+let holdTip=null, holdT=null;
+function holdInfo(el,html){
+  el.style.webkitTouchCallout="none"; el.addEventListener("contextmenu",e=>e.preventDefault());
+  const showTip=()=>{ clearTimeout(holdT); if(!holdTip){ holdTip=document.createElement("div"); holdTip.className="holdtip"; document.body.appendChild(holdTip); }
+    holdTip.innerHTML=html(); holdTip.classList.remove("out"); const r=el.getBoundingClientRect(), w=Math.min(280,innerWidth-24);
+    holdTip.style.width=w+"px"; holdTip.style.left=Math.max(12,Math.min(innerWidth-w-12,r.left+r.width/2-w/2))+"px";
+    const h=holdTip.offsetHeight, above=r.top-h-10; holdTip.style.top=(above>12?above:r.bottom+10)+"px"; holdTip.classList.add("on"); try{ navigator.vibrate&&navigator.vibrate(8); }catch(e){} };
+  const hide=()=>{ clearTimeout(holdT); holdT=setTimeout(()=>{ if(holdTip){ holdTip.classList.remove("on"); } },1000); };
+  el.addEventListener("pointerdown",e=>{ e.preventDefault(); showTip(); });
+  ["pointerup","pointercancel","pointerleave"].forEach(ev=>el.addEventListener(ev,hide));
+}
+async function paintAmulets(){ const g=document.getElementById("amuGrid");
   if(!sb||!USER){ g.innerHTML=""; return; } g.innerHTML='<p class="note">Cargando…</p>';
   const {data}=await sb.from("amulets").select("year,key,c1,c2").order("year",{ascending:false});
   if(!data||!data.length){ g.innerHTML='<p class="note amuempty">Aún no tienes ninguno. Tu primer amuleto llega con tu MoodRecap.</p>'; return; }
   try{ await loadRecap(); }catch(e){ g.innerHTML='<p class="note">No se han podido cargar. Revisa tu conexión.</p>'; return; }
   g.innerHTML=data.map((a,k)=>{ const n=archInfo(a.key); return `<button class="amucell" data-k="${k}">${AMU.svg(a.key,a.c1,a.c2,false)}<b>${esc(n[0])}</b><small>${a.year}</small></button>`; }).join("");
-  g.querySelectorAll(".amucell").forEach(b=>b.onclick=()=>{ const a=data[+b.dataset.k], n=archInfo(a.key); info.hidden=false; info.innerHTML=`<h2>${esc(n[0])} · ${a.year}</h2><p style="font-weight:700;margin:0 0 6px">${esc(n[1])}</p><p class="note" style="margin:0">${esc(n[2])}</p>`; info.scrollIntoView({behavior:"smooth",block:"nearest"}); }); }
+  g.querySelectorAll(".amucell").forEach(b=>{ const a=data[+b.dataset.k], n=archInfo(a.key); holdInfo(b,()=>`<small>${a.year}</small><b>${esc(n[0])}</b><span>${esc(n[1])}</span><p>${esc(n[2])}</p>`); }); }
 AJ.querySelectorAll(".aback").forEach(b=>b.onclick=()=>{ if(history.state&&history.state.sub) history.back(); else closeSub(); });
 window.addEventListener("popstate",()=>closeSub());
 // --- Desarrollador: fechas del MoodRecap para todo el mundo ---
@@ -1640,7 +1661,7 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; co
 document.getElementById("installBtn").onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; document.getElementById("installCard").hidden=true; };
 
 // ================= MOODRECAP (en recap.js, se carga aparte) =================
-const APPV="53";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
+const APPV="55";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
 let _recapP=null;
 function loadRecap(){ if(window.openRecapReal) return Promise.resolve();
   return _recapP||(_recapP=new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src="recap.js?v="+APPV; s.onload=ok; s.onerror=()=>{ _recapP=null; s.remove(); ko(); }; document.head.appendChild(s); })); }
@@ -1885,16 +1906,15 @@ function openFriend(f){ if(!f) return;
       <button class="aliasbtn" id="aliasToggle">${f.alias?"Cambiar alias":"Añadir alias"}</button>
       <div class="aliasbox" id="aliasBox" hidden><input type="text" id="aliasIn" maxlength="30" value="${esc(f.alias||"")}" placeholder="Alias para ${esc(f.name)}"><button class="btn" id="aliasSave">Guardar</button>${f.alias?`<button class="aliasclr" id="aliasClr">Quitar alias</button>`:""}<p class="note">Solo lo ves tú.</p></div></div>
       ${f.amu?`<button class="famu" id="fAmu" aria-label="Ver su amuleto"></button>`:""}<button class="iconbtn" id="closeSheet" aria-label="Cerrar">✕</button></div>
-    ${f.amu?`<div class="famutxt" id="fAmuTxt" hidden></div>`:""}
     <div class="fhero${hasMood(f)?"":" empty"}" style="background:${hasMood(f)?gradient(f.last_emos,135):"var(--sunk)"}"><div class="label">Su última emoción · ${f.last_day?whenTxt(f.last_day):"sin registros"}</div><div class="orbtxt">${esc(hasMood(f)?Object.entries(f.last_emos).sort((a,b)=>b[1]-a[1]).map(([id])=>emoNameG(id,f.gender)).join(" + "):"Aún no ha registrado nada")}</div></div>
     <div class="wkline">${weekOrb(f,"big")}<div><div class="label">Sus últimos 7 días</div><p>${esc(weekLine(f))}</p></div></div>
     ${hasMood(f)&&RXS.ok?`<div class="card"><h2>Reacciona</h2><div class="rx" id="fRx">${rxPills(f.id+"|"+f.last_day,RXS.sent[f.id+"|"+f.last_day])}</div><div class="rxtot" id="fRxTot" ${rxTotal(f.id+"|"+f.last_day)?"":"hidden"}>${pplTxt(rxTotal(f.id+"|"+f.last_day))}</div></div>`:""}
     <div id="linkCard">${linkCardHTML(f)}</div>
     <button class="btn ghost wide" id="unfriend">Quitar de amigos</button></div></div>`;
   const close=()=>{ host.innerHTML=""; paintSocialLive(); };
-  if(f.amu){ const ab=document.getElementById("fAmu"), at=document.getElementById("fAmuTxt");
+  if(f.amu){ const ab=document.getElementById("fAmu");
     loadRecap().then(()=>{ ab.innerHTML=AMU.svg(f.amu.key,f.amu.c1,f.amu.c2,false); const n=archInfo(f.amu.key,f.gender);
-      ab.onclick=()=>{ at.hidden=!at.hidden; at.innerHTML=`<b>Su amuleto ${f.amu.year}: ${esc(n[0])}</b><span>${esc(n[1])}</span>`; }; }).catch(()=>ab.remove()); }
+      holdInfo(ab,()=>`<small>Su amuleto ${f.amu.year}</small><b>${esc(n[0])}</b><span>${esc(n[1])}</span>`); }).catch(()=>ab.remove()); }
   document.getElementById("closeSheet").onclick=close; document.getElementById("sheetBg").onclick=e=>{ if(e.target.id==="sheetBg") close(); };
   const refreshLink=()=>{ document.getElementById("linkCard").innerHTML=linkCardHTML(f); bindLinkCard(f,refreshLink); };
   bindLinkCard(f,refreshLink);
@@ -2002,7 +2022,7 @@ document.getElementById("expCsv").onclick=()=>{ const q=v=>`"${String(v??"").rep
   Object.keys(db.days).sort().forEach(k=>{ const r=db.days[k], e=Object.entries(r.emos||{}).sort((a,b)=>b[1]-a[1]);
     rows.push([k,q(e.map(([id])=>emo(id)?emo(id).n:id).join(", ")),q(e.map(([,v])=>v).join(", ")),q((r.phys||[]).map(p=>(PHYS.find(x=>x.id===p)||{n:p}).n).join(", ")),q((r.acts||[]).map(a=>(ACTS.find(x=>x.id===a)||{n:a}).n).join(", ")),q((r.people||[]).join(", ")),q(r.note)].join(";")); });
   download(`mood-mis-dias-${iso(today)}.csv`,"﻿"+rows.join("\r\n"),"text/csv;charset=utf-8"); toast("Días descargados"); };
-document.getElementById("tourAgain").onclick=()=>startTour(true);
+
 document.getElementById("delAcc").onclick=()=>{
   const {host,close}=sheet(`<div class="head"><div><div class="label">Cuenta</div><h1>Borrar tu cuenta</h1></div><button class="iconbtn" data-close aria-label="Cerrar">✕</button></div>
     <div class="card"><p>Se borrarán para siempre tus días, tus notas, tu gente, tus amigos, tus reacciones y tus avisos. No se puede deshacer.</p>

@@ -510,8 +510,14 @@ function buildSlides(){
 
   // 14 · Personalidad
   const ar=archOf(R);
-  S.push({bg:["#0d0716",T.c,third.c,sec.c], track:"euphoric", fx:"none", reveal:true, revealAt:900, revealColor:T.c, dur:7500, tease:"Antes de irte…",
-    html:`<div class="k a">Tu personalidad emocional</div><div class="amwrap">${AMU.svg(ar[4],ar[2],ar[3])}</div><div class="zoom"><div class="arch" style="--c1:${ar[2]};--c2:${ar[3]}">${ar[0]}</div></div><p class="a d3" style="font-size:1.3rem">${ar[1]}</p><p class="a d4 archlong">${ar[5]}</p>
+  // 1/2: el amuleto, protagonista: cae, se balancea y al asentarse aparece tu tipo
+  S.push({bg:["#0d0716",T.c,third.c,sec.c], track:"euphoric", fx:"none", reveal:true, revealAt:1250, revealColor:ar[2], dur:5200, tease:"¿Qué dice de ti?",
+    html:`<div class="k a">Tu personalidad emocional</div><div class="amwrap big">${AMU.svg(ar[4],ar[2],ar[3])}</div>
+      <div class="arch archbig" style="--c1:${ar[2]};--c2:${ar[3]}">${slam(ar[0],1350,70)}</div>`});
+  // 2/2: qué significa
+  S.push({bg:["#0d0716",ar[2],third.c,ar[3]], track:"euphoric", fx:"none", dur:7000, tease:"Antes de irte…",
+    html:`<div class="amside a">${AMU.svg(ar[4],ar[2],ar[3])}</div><div class="k a d1">Eres</div><div class="arch a d1" style="--c1:${ar[2]};--c2:${ar[3]};font-size:clamp(2.2rem,10vw,3.4rem)">${ar[0]}</div>
+      <p class="a d2" style="font-size:1.3rem">${ar[1]}</p><p class="a d4 archlong">${ar[5]}</p>
       <div class="a d5" style="display:flex;gap:8px;flex-wrap:wrap">${R.ranked.slice(0,3).map(([id])=>`<span class="glass" style="padding:8px 14px;border-radius:999px;font-weight:900">${emo(id).f} ${emo(id).n}</span>`).join("")}</div>`});
 
   // 14b · Carta
