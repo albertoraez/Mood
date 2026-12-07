@@ -1180,10 +1180,21 @@ async function loadAll(){
   while(true){ const {data,error}=await sb.from("days").select("day,emos,phys,people,note,demo,acts").order("day").range(from,from+999); if(error) throw error; all=all.concat(data); if(data.length<1000) break; from+=1000; }
   db.days={}; all.forEach(r=>db.days[r.day]={emos:r.emos||{},phys:r.phys||[],people:r.people||[],note:r.note||"",demo:r.demo,acts:r.acts||[]});
   applyProfile(); persist();
+  await flushPending(); restoreDraft();
 }
-async function saveDayRemote(k){ persist(); const r=db.days[k]; if(!sb||!USER) return;
+// Cola de días pendientes de subir: si la app se cierra o no hay conexión, se suben la próxima vez que se abra
+const PEND=()=>{ try{ return JSON.parse(localStorage.getItem("mood-pending")||"{}"); }catch(e){ return {}; } };
+const setPend=o=>{ try{ localStorage.setItem("mood-pending",JSON.stringify(o)); }catch(e){} };
+async function saveDayRemote(k,quiet){ persist(); const r=db.days[k]; if(!sb||!USER||!r) return;
+  const p=PEND(); p[k]={...r,at:Date.now()}; setPend(p);
   const {error}=await sb.from("days").upsert({user_id:USER.id,day:k,emos:r.emos,phys:r.phys,people:r.people,note:r.note,acts:r.acts||[],demo:!!r.demo,updated_at:new Date().toISOString()});
-  if(error) toast("No se ha podido guardar. Revisa tu conexión"); }
+  if(error){ if(!quiet) toast("Sin conexión: se guardará en cuanto vuelva"); return; }
+  const q=PEND(); if(q[k]&&q[k].at<=p[k].at){ delete q[k]; setPend(q); } }
+async function flushPending(){ const p=PEND(); for(const k of Object.keys(p)){ const {at,...r}=p[k]; db.days[k]=r; await saveDayRemote(k,true); } }
+// Borrador sin guardar (por si la app se cierra de golpe antes del autoguardado)
+function stashDraft(k){ try{ localStorage.setItem("mood-draft",JSON.stringify({k,d:DRAFTS[k]})); }catch(e){} }
+function restoreDraft(){ try{ const s=JSON.parse(localStorage.getItem("mood-draft")||"null"); localStorage.removeItem("mood-draft"); if(!s||!s.d) return;
+  DRAFTS[s.k]=s.d; if(draftDirty(s.k)&&Object.keys(s.d.emos||{}).length){ db.days[s.k]=JSON.parse(JSON.stringify(s.d)); saveDayRemote(s.k,true); } else delete DRAFTS[s.k]; }catch(e){} }
 function setTheme(t,save=true){ const r=document.documentElement; if(t==="auto") delete r.dataset.theme; else r.dataset.theme=t;
   try{ localStorage.setItem("mood-theme",t); }catch(e){}
   const m=document.querySelector('meta[name="theme-color"]'); if(m) m.content=getComputedStyle(r).getPropertyValue("--bg").trim()||"#f7f6f3";
@@ -1561,13 +1572,14 @@ document.getElementById("segAyer").onclick=()=>{ setEditDate(addDays(today,-1));
 document.getElementById("segHoy").onclick=()=>{ setEditDate(today); renderHoy(); };
 // ---- Autoguardado: se guarda solo 2 s después del último cambio (y al salir de Hoy o de la app) ----
 let saveT=null, undoSnap=null, undoT=null;
-function hoyChanged(){ clearTimeout(saveT); const k=iso(editDate); paintSaveSt(k, draftDirty(k)?"pending":null); saveT=setTimeout(()=>autoSave(k),2000); }
+function hoyChanged(){ clearTimeout(saveT); const k=iso(editDate); stashDraft(k); paintSaveSt(k, draftDirty(k)?"pending":null); saveT=setTimeout(()=>autoSave(k),2000); }
 function autoSave(k){ clearTimeout(saveT); const d=DRAFTS[k]; if(!d||!draftDirty(k)) return;
   if(!Object.keys(d.emos).length){ paintSaveSt(k,"need"); return; }   // sin emociones no se guarda el día
   const prev=db.days[k]?JSON.parse(JSON.stringify(db.days[k])):null;
   db.days[k]=JSON.parse(JSON.stringify(d)); saveDayRemote(k);
   if(RESCUE_PENDING===k){ try{ localStorage.setItem("mood-rescue",iso(today)); }catch(e){} RESCUE_PENDING=null; setTimeout(()=>toast(`🔥 ¡Racha recuperada! ${streakInfo().n} días`),700); }
   undoSnap={k,prev}; clearTimeout(undoT); undoT=setTimeout(()=>{ undoSnap=null; if(view==="hoy"&&iso(editDate)===k) paintSaveSt(k); },6000);
+  try{ localStorage.removeItem("mood-draft"); }catch(e){}
   if(view==="hoy"&&iso(editDate)===k){ paintSaveSt(k,"saved"); paintSegDots(); }
 }
 function flushSave(){ if(editDate) autoSave(iso(editDate)); }
@@ -1714,7 +1726,7 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; co
 document.getElementById("installBtn").onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; document.getElementById("installCard").hidden=true; };
 
 // ================= MOODRECAP (en recap.js, se carga aparte) =================
-const APPV="58";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
+const APPV="59";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
 let _recapP=null;
 function loadRecap(){ if(window.openRecapReal) return Promise.resolve();
   return _recapP||(_recapP=new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src="recap.js?v="+APPV; s.onload=ok; s.onerror=()=>{ _recapP=null; s.remove(); ko(); }; document.head.appendChild(s); })); }
