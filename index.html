@@ -818,6 +818,12 @@ nav button.nudge::after{content:"";position:absolute;top:6px;left:50%;margin-lef
 .ptile.hint{animation:pHint 3.6s ease-in-out infinite}
 @keyframes pHint{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--fg) 14%,transparent),0 0 14px -2px color-mix(in srgb,var(--fg) 12%,transparent)}}
 @media (prefers-reduced-motion:reduce){.ptile.hint{animation:none;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--fg) 12%,transparent)}}
+.dalist{display:flex;flex-direction:column;gap:6px;margin:10px 0;max-height:40vh;overflow:auto}
+.darow{display:flex;flex-direction:column;align-items:flex-start;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:14px;padding:10px 12px;font:700 .95rem var(--body);cursor:pointer;position:relative}
+.darow small{font-weight:600;color:var(--muted);font-size:.8rem}
+.darow.sel{border-color:var(--fg)}.darow i{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;font-size:.8rem;color:var(--muted)}
+#daAmu .amucell[aria-pressed="true"]{box-shadow:0 0 0 3px #d64545;background:color-mix(in srgb,#d64545 10%,var(--surface))}
+.btn.danger{background:#d64545;color:#fff}.btn.danger:disabled{opacity:.4}
 .tile{position:relative;border:0;border-radius:20px;padding:14px 14px 12px;min-height:128px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:3px;cursor:pointer;overflow:hidden;font:inherit;transition:transform .15s}
 .tile:active{transform:scale(.97)}
 .tile::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 0%,#fff6,transparent 55%);pointer-events:none}
@@ -1103,7 +1109,7 @@ nav button.nudge::after{content:"";position:absolute;top:6px;left:50%;margin-lef
       <button class="btn ghost" id="clearDemo">Quitar datos de Paula</button>
       <div class="label">Pruebas en tu cuenta</div>
       <button class="btn ghost" id="devRandom">Rellenar el último año con días aleatorios</button>
-      <button class="btn ghost" id="devAmuClear">Borrar mis amuletos</button>
+      <button class="btn ghost" id="devAmuClear">Gestionar amuletos</button>
       <p class="note">Los días aleatorios no tocan los que ya tienes y se quitan con «Quitar datos de Paula» eligiendo tu cuenta.</p></div>
   </div>
   </section>
@@ -1730,8 +1736,30 @@ document.getElementById("devRandom").onclick=async()=>{
   persist(); toast(`Creando ${rows.length} días…`);
   for(let j=0;j<rows.length;j+=200){ const {error}=await sb.from("days").upsert(rows.slice(j,j+200)); if(error){ toast("Error: "+error.message); return; } }
   toast(`${rows.length} días aleatorios creados`); if(typeof renderCal==="function") renderCal(); };
-document.getElementById("devAmuClear").onclick=async()=>{ if(!confirm("¿Borrar todos tus amuletos?")) return;
-  const {error}=await sb.from("amulets").delete().eq("user_id",USER.id); toast(error?"Error: "+error.message:"Amuletos borrados"); };
+// Desarrollador: buscar a cualquier persona, ver sus amuletos y borrar los que elijas
+document.getElementById("devAmuClear").onclick=async()=>{
+  if(!devUsers.length){ const {data}=await sb.rpc("dev_list_users"); devUsers=data||[]; }
+  const {host,close}=sheet(`<div class="fhead"><div><h1>Amuletos</h1><div class="fsub">Busca a alguien para ver los suyos</div></div><button class="iconbtn" data-close aria-label="Cerrar">✕</button></div>
+    <input type="text" id="daQ" style="width:100%;margin-top:10px" placeholder="Nombre, @usuario o email" autocomplete="off">
+    <div class="dalist" id="daList"></div><div id="daAmu"></div>`);
+  const q=host.querySelector("#daQ"), list=host.querySelector("#daList"), box=host.querySelector("#daAmu");
+  const label=u=>`${esc(u.name||"Sin nombre")}${u.id===USER.id?" (tú)":""}<small>${esc(u.handle?"@"+u.handle+" · ":"")}${esc(u.email||"")}</small>`;
+  const paintList=()=>{ const t=norm(q.value.trim()); const r=devUsers.filter(u=>!t||norm([u.name,u.handle,u.email].join(" ")).includes(t)).slice(0,30);
+    list.innerHTML=r.map(u=>`<button class="darow" data-id="${u.id}">${label(u)}</button>`).join("")||'<p class="note">Nadie coincide.</p>';
+    list.querySelectorAll(".darow").forEach(b=>b.onclick=()=>pick(devUsers.find(u=>u.id===b.dataset.id))); };
+  async function pick(u){ list.innerHTML=`<button class="darow sel" id="daBack">${label(u)}<i>cambiar</i></button>`; list.querySelector("#daBack").onclick=()=>{ box.innerHTML=""; paintList(); };
+    box.innerHTML='<p class="note">Cargando…</p>';
+    const [{data,error}]=await Promise.all([sb.rpc("dev_list_amulets",{target:u.id}),loadRecap()]);
+    if(error){ box.innerHTML=`<p class="note">Error: ${esc(error.message)}</p>`; return; }
+    if(!data.length){ box.innerHTML='<p class="note">No tiene amuletos.</p>'; return; }
+    box.innerHTML=`<div class="amugrid">${data.map(a=>`<button class="amucell" data-y="${a.year}" aria-pressed="false">${AMU.svg(a.key,a.c1,a.c2,false)}<b>${esc(archInfo(a.key,u.gender)[0])}</b><small>${a.year}</small></button>`).join("")}</div>
+      <button class="btn wide danger" id="daDel" disabled>Borrar seleccionados</button>`;
+    const del=box.querySelector("#daDel"), sel=()=>[...box.querySelectorAll('.amucell[aria-pressed="true"]')].map(b=>+b.dataset.y);
+    box.querySelectorAll(".amucell").forEach(b=>b.onclick=()=>{ b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true"); const n=sel().length; del.disabled=!n; del.textContent=n?`Borrar ${n} amuleto${n>1?"s":""}`:"Borrar seleccionados"; });
+    del.onclick=async()=>{ const ys=sel(); if(!ys.length||!confirm(`¿Borrar ${ys.length} amuleto${ys.length>1?"s":""} de ${u.name||u.email}? No se puede deshacer.`)) return;
+      const {data:n,error:e}=await sb.rpc("dev_delete_amulets",{target:u.id,years:ys}); if(e){ toast("Error: "+e.message); return; }
+      toast(`${n} amuleto${n!==1?"s":""} borrado${n!==1?"s":""}`); pick(u); }; }
+  q.oninput=paintList; paintList(); setTimeout(()=>q.focus(),200); };
 document.getElementById("setName").onchange=e=>{ const v=e.target.value.trim(); if(!v){ e.target.value=NAME; return; } NAME=v; saveProfile(); toast("Nombre guardado"); };
 document.querySelectorAll("#setGen button").forEach(b=>b.onclick=()=>{ GEN=b.dataset.g; applyGender(); saveProfile(); renderAjustes(); toast("Guardado"); });
 const addP=()=>{ const i=document.getElementById("addPerson"), v=i.value.trim(); if(!v) return;
@@ -1772,7 +1800,7 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; co
 document.getElementById("installBtn").onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; document.getElementById("installCard").hidden=true; };
 
 // ================= MOODRECAP (en recap.js, se carga aparte) =================
-const APPV="68";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
+const APPV="69";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
 let _recapP=null;
 function loadRecap(){ if(window.openRecapReal) return Promise.resolve();
   return _recapP||(_recapP=new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src="recap.js?v="+APPV; s.onload=ok; s.onerror=()=>{ _recapP=null; s.remove(); ko(); }; document.head.appendChild(s); })); }
