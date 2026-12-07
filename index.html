@@ -815,6 +815,9 @@ nav button.nudge::after{content:"";position:absolute;top:6px;left:50%;margin-lef
 @keyframes nudge{0%,100%{opacity:.55;transform:none}50%{opacity:1;transform:translateY(-1.5px) scale(1.06)}}
 @keyframes nudgeDot{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){nav button.nudge .ic,nav button.nudge::after{animation:none}}
+.ptile.hint{animation:pHint 3.6s ease-in-out infinite}
+@keyframes pHint{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--fg) 14%,transparent),0 0 14px -2px color-mix(in srgb,var(--fg) 12%,transparent)}}
+@media (prefers-reduced-motion:reduce){.ptile.hint{animation:none;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--fg) 12%,transparent)}}
 .tile{position:relative;border:0;border-radius:20px;padding:14px 14px 12px;min-height:128px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:3px;cursor:pointer;overflow:hidden;font:inherit;transition:transform .15s}
 .tile:active{transform:scale(.97)}
 .tile::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 0%,#fff6,transparent 55%);pointer-events:none}
@@ -1553,13 +1556,20 @@ function topPeople(all){
 }
 let showAllPeople=false;
 function togglePerson(n){ draft.people = draft.people.includes(n)?draft.people.filter(x=>x!==n):[...draft.people,n]; renderPeople(); }
+const MARKED={};
+async function loadMarked(k){ MARKED[k]=[]; if(!sb||!USER) return; const {data}=await sb.rpc("friends_marked_me",{p_day:k});
+  MARKED[k]=(data||[]).map(r=>r.id); if(MARKED[k].length&&view==="hoy"&&iso(editDate)===k) renderPeople(); }
 function renderPeople(){
   // Cuadrícula de 3 en 3; si la persona está vinculada a un amigo, lleva el color de su última emoción
-  const t=document.getElementById("topPeople"), list=topPeople(showAllPeople), total=db.people.length;
+  const t=document.getElementById("topPeople"), total=db.people.length;
+  // amigos que hoy te han marcado: van primero y con un brillo muy suave (sin decir por qué)
+  const k=iso(editDate), hintN=(MARKED[k]||[]).map(id=>Object.keys(LINKS).find(n=>LINKS[n]===id)).filter(n=>n&&db.people.includes(n));
+  let list=topPeople(showAllPeople); if(hintN.length) list=[...hintN,...list.filter(n=>!hintN.includes(n))].slice(0,Math.max(list.length,hintN.length));
+  if(!(k in MARKED)) loadMarked(k);
   const fr=(typeof SOC!=="undefined"&&SOC.friends)||[];
   t.innerHTML = list.map(n=>{ const f=fr.find(x=>x.id===LINKS[n]), col=f&&f.last_emos&&Object.keys(f.last_emos).length, on=draft.people.includes(n);
     const d=col?Object.entries(f.last_emos).sort((a,b)=>b[1]-a[1])[0][0]:null;
-    return `<button class="ptile${col?" col ink-"+inkFor(emo(d).c):""}" aria-pressed="${on}" data-n="${esc(n)}" style="${col?`background:${gradient(f.last_emos,135)}`:""}">
+    return `<button class="ptile${col?" col ink-"+inkFor(emo(d).c):""}${hintN.includes(n)&&!on?" hint":""}" aria-pressed="${on}" data-n="${esc(n)}" style="${col?`background:${gradient(f.last_emos,135)}`:""}">
       <span class="pini">${esc([...n.trim()][0]||"?").toUpperCase()}</span><span class="pnm${n.length>10?" xlong":n.length>7?" long":""}">${esc(n)}</span>${on?'<span class="pchk" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg></span>':""}</button>`; }).join("")
     || `<p class="note">Aún no has añadido a nadie. Escribe un nombre abajo.</p>`;
   t.querySelectorAll(".ptile").forEach(b=>b.onclick=()=>togglePerson(b.dataset.n));
@@ -1762,7 +1772,7 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; co
 document.getElementById("installBtn").onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; document.getElementById("installCard").hidden=true; };
 
 // ================= MOODRECAP (en recap.js, se carga aparte) =================
-const APPV="66";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
+const APPV="67";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
 let _recapP=null;
 function loadRecap(){ if(window.openRecapReal) return Promise.resolve();
   return _recapP||(_recapP=new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src="recap.js?v="+APPV; s.onload=ok; s.onerror=()=>{ _recapP=null; s.remove(); ko(); }; document.head.appendChild(s); })); }
