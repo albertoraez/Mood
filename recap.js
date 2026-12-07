@@ -5,34 +5,34 @@
 const FAM={genial:"L",feliz:"L",orgullosa:"L",querida:"G",tranquila:"C",normal:"C",aburrida:"R",rara:"R",ansiosa:"T",estresada:"T",frustrada:"F",enfadada:"F",triste:"N",mierda:"N"};
 const FORD="LGCRTFN";
 const TYPES={
-  LL:["Sol con Patas","Tienes luz propia y parece que nunca se te acaba la batería."],
-  GL:["Alma Magnética","Tienes ese algo que hace que la gente quiera estar cerca de ti."],
-  CL:["Espíritu Bonito","Sabes disfrutar de la vida sin necesitar demasiado."],
-  LR:["Caos Encantador","Tienes una forma muy tuya de ver el mundo. Y eso te hace especial."],
-  LT:["Energía Inagotable","Mil ideas, mil planes y una cabeza que nunca descansa."],
-  FL:["Pasión Andante","Sientes todo intensamente. Cuando algo te importa, se nota."],
-  LN:["Corazón de Arcoíris","Has aprendido a encontrar luz incluso en tus días más complicados."],
-  GG:["Imán Humano","Tu mundo está hecho de personas. Y tú eres hogar para muchas."],
-  CG:["Refugio Emocional","Transmites paz. Contigo la gente puede ser ella misma."],
-  GR:["Bicho Querible","Tienes tus rarezas, tus cosas y una personalidad imposible de copiar."],
-  GT:["Corazón Multitarea","Siempre pendiente de todo el mundo, aunque a veces te olvides de ti."],
-  FG:["{Protectora|Protector|Protector} Salvaje","Quieres fuerte, defiendes fuerte y no te da miedo demostrarlo."],
-  GN:["Alma Sensible","Sientes profundamente y valoras muchísimo a quienes se quedan."],
-  CC:["Espíritu Zen","Has encontrado tu propio ritmo y no necesitas competir con nadie."],
-  CR:["Alma Extraterrestre","Vas a tu ritmo, piensas diferente y tienes tu propio universo."],
-  CT:["{Sobrepensadora|Sobrepensador|Sobrepensador} Silencios{a}","Por fuera transmites calma. Por dentro pasan 200 cosas."],
-  CF:["Carácter Tranquilo","Tienes paciencia, pero también límites muy claros."],
-  CN:["Alma Nostálgica","Reflexiv{a}, sensible y con una profundidad que no todo el mundo entiende."],
-  RR:["Ser Inclasificable","No encajas en ninguna etiqueta. Y tampoco lo necesitas."],
-  RT:["Mente Inquieta","Tu cabeza siempre está en algún sitio nuevo."],
-  FR:["Espíritu Indomable","Tienes carácter, personalidad y cero interés en fingir."],
-  NR:["Poeta Incomprendid{a}","Ves, piensas y sientes cosas que otros ni siquiera perciben."],
-  TT:["Cerebro en Ebullición","Siempre pensando, organizando, imaginando o anticipando."],
-  FT:["Personalidad Explosiva","Tienes intensidad para dar y regalar. No sabes vivir a medias."],
-  NT:["Alma Hiperpensante","Sientes mucho, piensas demasiado y a veces necesitas desconectar del mundo."],
-  FF:["Espíritu de Fuego","Tienes una personalidad arrolladora y no pasas desapercibid{a}."],
-  FN:["Corazón Indestructible","Has sentido mucho, has atravesado mucho y sigues teniendo mucho que dar."],
-  NN:["Alma de Invierno","Una sensibilidad enorme, un mundo interior profundo y una fortaleza que quizá no siempre ves."]
+  LL:["Sol con Patas","Tienes luz propia y parece que nunca se te acaba la batería.","Eres de esa gente que entra en una habitación y la cambia. Tu alegría no es pose: es tu forma de estar en el mundo, y se contagia sin que te des cuenta. Este año has ido sumando días buenos como quien colecciona momentos."],
+  GL:["Alma Magnética","Tienes ese algo que hace que la gente quiera estar cerca de ti.","Tienes un don raro: haces que los demás se sientan bien solo por estar cerca. Tu felicidad se multiplica cuando la compartes, y la gente lo nota. Este año tu luz y tu gente han ido de la mano."],
+  CL:["Espíritu Bonito","Sabes disfrutar de la vida sin necesitar demasiado.","No necesitas grandes planes para estar bien. Un café tranquilo, una tarde sin prisa, una buena charla… y listo. Has aprendido algo que a mucha gente le cuesta una vida: que la felicidad también es calma."],
+  LR:["Caos Encantador","Tienes una forma muy tuya de ver el mundo. Y eso te hace especial.","Tu manera de ver el mundo no se parece a ninguna otra, y eso es justo lo que te hace especial. Tienes días luminosos, días extraños y días que nadie entendería, pero todos llevan tu sello."],
+  LT:["Energía Inagotable","Mil ideas, mil planes y una cabeza que nunca descansa.","Tu cabeza va siempre un paso por delante y tu agenda, dos. Vives con las pilas cargadas y mil cosas a la vez, y aun así te lo pasas bien. Solo recuerda que hasta el sol se pone cada día."],
+  FL:["Pasión Andante","Sientes todo intensamente. Cuando algo te importa, se nota.","Contigo no hay términos medios: lo que te gusta, te encanta, y lo que te importa, lo defiendes. Este año has sentido a lo grande, para bien y para no tan bien, y eso te hace más viv{a} que nadie."],
+  LN:["Corazón de Arcoíris","Has aprendido a encontrar luz incluso en tus días más complicados.","Ha habido días grises, y no los has escondido. Pero cada vez que ha llovido, has vuelto a encontrar la luz. Eso no es suerte: es una forma valiente de mirar la vida."],
+  GG:["Imán Humano","Tu mundo está hecho de personas. Y tú eres hogar para muchas.","Tu mundo está hecho de nombres propios. Las personas que quieres son tu brújula, y tú eres el sitio al que muchas vuelven. Si este año tuviera banda sonora, sonaría a risas compartidas."],
+  CG:["Refugio Emocional","Transmites paz. Contigo la gente puede ser ella misma.","Eres de esas personas con las que el silencio no incomoda. A tu lado la gente baja la guardia, respira y se siente en casa. Este año has sido refugio, y también has sabido rodearte de buenos refugios."],
+  GR:["Bicho Querible","Tienes tus rarezas, tus cosas y una personalidad imposible de copiar.","Tienes tus manías, tus rarezas y tu forma muy particular de hacer las cosas. Y aun así, o precisamente por eso, la gente te quiere cerca. Ser imposible de copiar también es una forma de brillar."],
+  GT:["Corazón Multitarea","Siempre pendiente de todo el mundo, aunque a veces te olvides de ti.","Siempre estás para todo el mundo: el mensaje a tiempo, el favor de última hora, el «¿qué tal estás?». Este año has cuidado mucho a los demás. Ahora toca que alguien, empezando por ti, te cuide a ti."],
+  FG:["{Protectora|Protector|Protector} Salvaje","Quieres fuerte, defiendes fuerte y no te da miedo demostrarlo.","Quieres con intensidad y defiendes a los tuyos como nadie. Cuando algo te duele, se nota; cuando alguien te importa, también. Tu carácter es fuerte, pero tu corazón lo es todavía más."],
+  GN:["Alma Sensible","Sientes profundamente y valoras muchísimo a quienes se quedan.","Lo sientes todo un poco más hondo que los demás. Ha habido días duros, pero también personas que se quedaron a tu lado. Y eso, que sabes valorar a quien se queda, es un tesoro."],
+  CC:["Espíritu Zen","Has encontrado tu propio ritmo y no necesitas competir con nadie.","Has encontrado tu propio ritmo y no tienes prisa por cambiarlo. Mientras el mundo corre, tú observas, respiras y sigues a lo tuyo. Esa paz no es aburrimiento: es equilibrio del bueno."],
+  CR:["Alma Extraterrestre","Vas a tu ritmo, piensas diferente y tienes tu propio universo.","Vives a tu ritmo, en tu propio planeta, y desde ahí ves cosas que a otros se les escapan. No te hace falta encajar: tu universo tiene sus propias reglas, y funcionan."],
+  CT:["{Sobrepensadora|Sobrepensador|Sobrepensador} Silencios{a}","Por fuera transmites calma. Por dentro pasan 200 cosas.","Por fuera transmites calma total, pero por dentro tu cabeza no deja de darle vueltas a todo. Planeas, imaginas, anticipas… Este año te mereces darte permiso para no pensar tanto."],
+  CF:["Carácter Tranquilo","Tienes paciencia, pero también límites muy claros.","Tienes una paciencia enorme, de las que no se ven mucho. Pero también sabes dónde están tus límites y no dejas que nadie los cruce. Calma y carácter: una mezcla que impone respeto."],
+  CN:["Alma Nostálgica","Reflexiv{a}, sensible y con una profundidad que no todo el mundo entiende.","Te gusta mirar hacia dentro, recordar y entender. Hay en ti una melancolía tranquila, de tardes de lluvia y canciones que dicen mucho. Esa profundidad es tu forma de querer al mundo."],
+  RR:["Ser Inclasificable","No encajas en ninguna etiqueta. Y tampoco lo necesitas.","No hay etiqueta que te encaje, y la verdad es que ninguna te hace falta. Tus días han sido tan variados como tú: imprevisibles, distintos y, sobre todo, tuyos."],
+  RT:["Mente Inquieta","Tu cabeza siempre está en algún sitio nuevo.","Tu cabeza es una fábrica de ideas que no cierra nunca. Saltas de un tema a otro, te ilusionas, te aburres, vuelves a empezar. Ese caos es, en el fondo, pura curiosidad."],
+  FR:["Espíritu Indomable","Tienes carácter, personalidad y cero interés en fingir.","Vas a tu bola y no hay quien te dome. Dices lo que piensas, haces lo que sientes y no te interesa fingir. Este año has sido fiel a ti y a nadie más."],
+  NR:["Poeta Incomprendid{a}","Ves, piensas y sientes cosas que otros ni siquiera perciben.","Ves belleza donde otros no miran y sientes cosas que no siempre sabes explicar. Puede que no todo el mundo te entienda, pero quien lo hace, descubre a alguien único."],
+  TT:["Cerebro en Ebullición","Siempre pensando, organizando, imaginando o anticipando.","Tu mente no conoce el modo avión: siempre pensando, organizando y anticipando lo que viene. Has sostenido muchísimo este año. Te has ganado un descanso de verdad."],
+  FT:["Personalidad Explosiva","Tienes intensidad para dar y regalar. No sabes vivir a medias.","Vives a mil y lo sientes todo a máxima potencia. Cuando algo te remueve, explota; cuando algo te ilusiona, también. No sabes vivir a medias, y eso hace que nunca pases sin dejar huella."],
+  NT:["Alma Hiperpensante","Sientes mucho, piensas demasiado y a veces necesitas desconectar del mundo.","Sientes mucho y piensas todavía más. Hay noches en las que tu cabeza no se calla y días en los que el mundo pesa. Has sido muy valiente sosteniéndolo todo: ahora toca soltar un poco."],
+  FF:["Espíritu de Fuego","Tienes una personalidad arrolladora y no pasas desapercibid{a}.","Tienes una personalidad que arrasa: intensa, directa y llena de energía. Este año no has pasado desapercibid{a}. Bien canalizado, ese fuego te lleva a donde quieras."],
+  FN:["Corazón Indestructible","Has sentido mucho, has atravesado mucho y sigues teniendo mucho que dar.","Has sentido mucho y has atravesado más de lo que se ve desde fuera. Hubo rabia, hubo tristeza… y aun así aquí sigues, con un montón de cariño por dar. Eso es ser indestructible."],
+  NN:["Alma de Invierno","Una sensibilidad enorme, un mundo interior profundo y una fortaleza que quizá no siempre ves.","Este año ha pesado, y no hace falta fingir lo contrario. Pero dentro de ti hay una sensibilidad enorme y una fuerza que quizá todavía no ves. Los inviernos también terminan, y tú sigues aquí."]
 };
 // → [nombre, frase, color 1, color 2]
 function archOf(R){
@@ -41,8 +41,91 @@ function archOf(R){
   const key=[f1,f2].sort((a,b)=>FORD.indexOf(a)-FORD.indexOf(b)).join(""), alt=key.split("").sort().join("");
   const t=TYPES[key]||TYPES[alt]||TYPES[f1+f1];
   const c1=emo(lead[f1]).c, c2=f2===f1?(R.ranked[1]?emo(R.ranked[1][0]).c:c1):emo(lead[f2]).c;
-  return [gx(t[0]),gx(t[1]),c1,c2];
+  const tk=TYPES[key]?key:TYPES[alt]?alt:f1+f1;
+  return [gx(t[0]),gx(t[1]),c1,c2,tk,gx(t[2]||"")];
 }
+// ================= AMULETOS: uno por tipo de persona (forma + símbolo propios) =================
+const AMU=(()=>{
+  const f=n=>n.toFixed(1);
+  const poly=(n,r1,r2,rot=0)=>{ let d=""; for(let k=0;k<n*2;k++){ const r=k%2?r2:r1, a=rot+k*Math.PI/n-Math.PI/2; d+=(k?"L":"M")+f(Math.cos(a)*r)+" "+f(Math.sin(a)*r); } return d+"Z"; };
+  const ngon=(n,r,rot=0)=>{ let d=""; for(let k=0;k<n;k++){ const a=rot+k*2*Math.PI/n-Math.PI/2; d+=(k?"L":"M")+f(Math.cos(a)*r)+" "+f(Math.sin(a)*r); } return d+"Z"; };
+  const wav=(n,r,b)=>{ let d=""; for(let k=0;k<n;k++){ const a0=k*2*Math.PI/n-Math.PI/2, a1=(k+1)*2*Math.PI/n-Math.PI/2; d+=(k?"":"M"+f(Math.cos(a0)*r)+" "+f(Math.sin(a0)*r))+`A${b} ${b} 0 0 1 ${f(Math.cos(a1)*r)} ${f(Math.sin(a1)*r)}`; } return d+"Z"; };
+  const rads=(R)=>{ let d=""; R.forEach((r,k)=>{ const a=k*2*Math.PI/R.length-Math.PI/2; d+=(k?"L":"M")+f(Math.cos(a)*r)+" "+f(Math.sin(a)*r); }); return d+"Z"; };
+  const K="#fffbe8", S=`fill="none" stroke="${K}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"`, F=`fill="${K}"`;
+  const heart=(x,y,s,extra="")=>`<path ${extra} transform="translate(${x} ${y}) scale(${s})" d="M0 9C-10 2-12-3-9-7c2-3 6-3 9 1 3-4 7-4 9-1 3 4 1 9-9 16z" ${F}/>`;
+  const magnet=`<path d="M-11 12V-1a11 11 0 0 1 22 0v13" ${S} stroke-width="6.5"/><rect x="-14.3" y="9" width="6.6" height="6" fill="#d9d2c0"/><rect x="7.7" y="9" width="6.6" height="6" fill="#d9d2c0"/>`;
+  const SH={
+    heart:"M0 50C-46 22-62-6-54-28-46-50-14-54 0-30 14-54 46-50 54-28 62-6 46 22 0 50Z",
+    sunDeep:poly(10,62,44), sunSoft:poly(14,60,48), flower:wav(6,40,22), cloud:wav(9,44,16), boil:wav(12,47,30),
+    blobA:"M6-56C34-58 58-34 54-4 50 26 30 54 0 52-30 50-58 30-54 0-50-28-22-54 6-56Z",
+    blobB:"M-8-58C22-62 34-36 56-26 72-14 50 24 34 40 14 60-26 56-44 34-62 12-56-18-40-34-30-46-20-56-8-58Z",
+    battery:"M-34-46H-10V-56H10V-46H34Q42-46 42-38V46Q42 54 34 54H-34Q-42 54-42 46V-38Q-42-46-34-46Z",
+    octoStar:poly(8,60,48,Math.PI/8), rainbow:"M-56 40V8A56 56 0 0 1 56 8V40Q56 46 50 46H-50Q-56 46-56 40Z",
+    house:"M0-60L54-12V46Q54 54 46 54H-46Q-54 54-54 46V-12Z", ladybug:"M0-50A44 52 0 1 1 0 54 44 52 0 1 1 0-50Z",
+    squircle:"M-30-50H30Q52-50 52-28V28Q52 50 30 50H-30Q-52 50-52 28V-28Q-52-50-30-50Z",
+    shield:"M0-58L50-42Q52 6 30 32 16 48 0 56-16 48-30 32-52 6-50-42Z", circle:"M0-54A54 54 0 1 1 0 54 54 54 0 1 1 0-54Z",
+    pebble:"M-10-44C24-50 58-26 56 4 54 34 24 48-4 46-36 44-60 26-56-4-52-30-34-40-10-44Z",
+    diamond:"M0-62L50 0 0 62-50 0Z", window:"M-44 52V-10A44 44 0 0 1 44-10V52Z",
+    bulb:"M0-58A40 40 0 0 1 26 12C20 20 18 26 18 34V46Q18 54 10 54H-10Q-18 54-18 46V34C-18 26-20 20-26 12A40 40 0 0 1 0-58Z",
+    peak:"M0-58Q6-58 10-50L56 34Q60 44 50 44H-50Q-60 44-56 34L-10-50Q-6-58 0-58Z",
+    drop:"M0-64C14-40 50-12 50 16A50 50 0 0 1-50 16C-50-12-14-40 0-64Z",
+    burst:rads([58,36,52,38,60,34,50,37,57,35,54,38,59,36,51,34]), octagon:ngon(8,58,Math.PI/8), hex:ngon(6,58),
+    plate:"M-36-52H36L52-36V36L36 52H-36L-52 36V-36Z",
+    tear:"M0-60C12-38 44-14 44 12A44 44 0 0 1-44 12C-44-14-12-38 0-60Z"
+  };
+  // tipo → [forma, símbolo]
+  const T={
+    LL:["sunDeep",`<circle r="15" ${F}/><path d="M-6-2v.1M6-2v.1" stroke="#b97f00" stroke-width="4" stroke-linecap="round"/><path d="M-6 5q6 5 12 0" stroke="#b97f00" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M-6 15l-3 9h-5M6 15l3 9h5" ${S} stroke-width="3"/>`],
+    GL:["sunSoft",magnet+`<circle class="tw" cx="0" cy="-22" r="3" ${F}/>`],
+    CL:["flower",`<path d="M0 22V-2" ${S}/><path d="M0 4C-2-8-12-12-18-10-16-2-8 4 0 4zM0-2C2-14 12-18 18-16 16-8 8-2 0-2z" ${F}/>`],
+    LR:["blobA",`<path d="M2 2c0-4-6-4-6 1 0 6 9 8 13 1 5-8-3-18-13-16C-14-10-18 2-14 10" ${S} stroke-width="3"/><path class="tw" d="M18-20l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" ${F}/><path class="tw" style="animation-delay:-1s" d="M-18 14l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z" ${F}/>`],
+    LT:["battery",`<path d="M4-24-10 4h9l-5 20L12-6H3z" ${F}/>`],
+    FL:["octoStar",heart(0,-2,1.9)+`<path class="tw" d="M0-30c3 4 6 6 5 10-1 3-3 4-5 4s-5-1-5-4c0-2 2-3 3-5 0 2 1 2 2 2 0-3-1-5 0-7z" ${F}/>`],
+    LN:["rainbow",`<g transform="translate(0,12)"><path d="M-30 14A30 30 0 0 1 30 14" ${S} stroke-width="3"/><path d="M-22 14A22 22 0 0 1 22 14" ${S} stroke-width="3" opacity=".7"/>${heart(0,4,1.1)}</g>`],
+    GG:["heart",magnet+heart(-22,-12,.75,'class="tw"')+heart(22,-12,.75,'class="tw" style="animation-delay:-1.2s"')],
+    CG:["house",`<g transform="translate(0,8)"><rect x="-12" y="-4" width="24" height="26" rx="12" fill="none" stroke="${K}" stroke-width="3.4"/>${heart(0,6,.85)}</g>`],
+    GR:["ladybug",`<path d="M0-30v60M-8-30l-6-10M8-30l6-10" ${S} stroke-width="3"/><circle cx="-14" cy="-6" r="5" ${F}/><circle cx="14" cy="-6" r="5" ${F}/><circle cx="-12" cy="14" r="4" ${F}/><circle cx="12" cy="14" r="4" ${F}/>`],
+    GT:["squircle",heart(0,0,1.6)+`<g class="spin"><circle cx="0" cy="-30" r="3.5" ${F}/><circle cx="26" cy="15" r="3.5" ${F}/><circle cx="-26" cy="15" r="3.5" ${F}/></g>`],
+    FG:["shield",`<ellipse cx="0" cy="8" rx="11" ry="9" ${F}/><ellipse cx="-14" cy="-6" rx="4.5" ry="6" ${F}/><ellipse cx="-5" cy="-15" rx="4.5" ry="6" ${F}/><ellipse cx="5" cy="-15" rx="4.5" ry="6" ${F}/><ellipse cx="14" cy="-6" rx="4.5" ry="6" ${F}/>`],
+    GN:["circle",heart(-4,-2,1.6)+`<path d="M16 6c3 5 5 7 5 10a5 5 0 0 1-10 0c0-3 2-5 5-10z" ${F}/>`],
+    CC:["pebble",`<ellipse cx="0" cy="18" rx="20" ry="6" ${F}/><ellipse cx="0" cy="5" rx="15" ry="5.5" ${F} opacity=".92"/><ellipse cx="0" cy="-6" rx="10" ry="4.5" ${F} opacity=".85"/><ellipse cx="0" cy="-15" rx="6" ry="3.5" ${F} opacity=".8"/>`],
+    CR:["circle",`<circle r="14" ${F}/><ellipse rx="27" ry="8" fill="none" stroke="${K}" stroke-width="3" transform="rotate(-18)"/><circle class="tw" cx="-22" cy="-20" r="2" ${F}/><circle class="tw" style="animation-delay:-1.2s" cx="22" cy="20" r="1.6" ${F}/>`],
+    CT:["cloud",`<path d="M-16 12q16 11 32 0" ${S}/><path d="M-12 17l-3 4M0 21v5M12 17l3 4" ${S} stroke-width="2.6"/><path d="M0-2c4 0 6-3 6-6s-3-6-7-6-9 4-9 9 5 11 12 11 13-6 13-13-6-14-15-14" ${S} stroke-width="2.8"/>`],
+    CF:["diamond",`<path d="M-24 16-6-12 2 0 8-8 24 16z" ${F}/><path d="M-6-12l4 6 3-2" stroke="#0004" stroke-width="2" fill="none"/>`],
+    CN:["window",`<g transform="translate(0,8)"><path d="M-6-20a14 14 0 1 0 12 22 11 11 0 1 1-12-22z" ${F}/><circle class="tw" cx="14" cy="-14" r="2" ${F}/><circle class="tw" style="animation-delay:-1s" cx="18" cy="4" r="1.5" ${F}/></g>`],
+    RR:["blobB",`<path d="M-9-10a9 9 0 1 1 13 8c-3 2-4 4-4 8" ${S} stroke-width="4.5"/><circle cx="0" cy="17" r="3" ${F}/>`],
+    RT:["bulb",`<g transform="translate(0,-8)"><path d="M-8 14-4-4 0 8 4-4 8 14" ${S} stroke-width="3"/><path class="tw" d="M-20-16l-5-5M20-16l5-5M0-24v-7" ${S} stroke-width="2.6"/></g>`],
+    FR:["peak",`<g transform="translate(0,10)"><path d="M-26 6c6-8 12-8 18 0s12 8 18 0 12-8 16-2" ${S}/><path d="M-26-6c6-8 12-8 18 0s12 8 18 0 12-8 16-2" ${S} opacity=".6"/></g>`],
+    NR:["drop",`<g transform="translate(0,12)"><path d="M-4 20C-2 7 6-8 20-20 18-5 10 8-4 20z" ${F}/><path d="M-4 20 13-11" stroke="#0005" stroke-width="1.6"/><path d="M-6 22l-4 4" ${S} stroke-width="2.4"/><path d="M-13-20a10 10 0 1 0 8 15 8 8 0 1 1-8-15z" ${F}/></g>`],
+    TT:["boil",`<path d="M-18 4h36v8a12 12 0 0 1-12 12H-6A12 12 0 0 1-18 12z" ${F}/><path d="M-22 4h44" ${S}/><path class="tw" d="M-8-6c-3-4 3-6 0-10M0-6c-3-4 3-6 0-10M8-6c-3-4 3-6 0-10" ${S} stroke-width="2.6"/>`],
+    FT:["burst",`<circle cx="-3" cy="6" r="15" ${F}/><rect x="-1" y="-15" width="9" height="7" rx="2" transform="rotate(30 3 -11)" fill="#d9d2c0"/><path d="M7-14q6-5 3-11" ${S} stroke-width="2.4"/><g class="tw"><path d="M10-26l2-5M13-24l5-3M8-28l-3-4" ${S} stroke-width="2.4"/></g>`],
+    NT:["octagon",`<path d="M0 0a3 3 0 0 1 3 3 6 6 0 0 1-6 6 9 9 0 0 1-9-9 12 12 0 0 1 12-12 15 15 0 0 1 15 15 18 18 0 0 1-18 18" ${S} stroke-width="3"/>`],
+    FF:["tear",`<path d="M0-24C8-12 16-6 14 6 12 16 6 20 0 20s-14-4-14-14c0-6 5-10 7-14 1 6 4 7 6 7 0-8-4-12 1-23z" ${F}/>`],
+    FN:["plate",heart(0,0,1.8)+`<g transform="rotate(-35 4 -4)"><rect x="-3" y="-14" width="14" height="7" rx="2" fill="#d9d2c0"/></g><circle cx="-40" cy="-40" r="2.5" fill="#d9d2c0"/><circle cx="40" cy="-40" r="2.5" fill="#d9d2c0"/><circle cx="-40" cy="40" r="2.5" fill="#d9d2c0"/><circle cx="40" cy="40" r="2.5" fill="#d9d2c0"/>`],
+    NN:["hex",`<g ${S} stroke-width="3">${[0,1,2,3,4,5].map(k=>`<g transform="rotate(${k*60})"><path d="M0 0V-22M0-13l-5-5M0-13l5-5M0-6l-4-3M0-6l4-3"/></g>`).join("")}</g><circle r="3.5" ${F}/>`]
+  };
+  let uid=0;
+  // SVG del amuleto colgando de su cadena. anim=false para dibujarlo en la tarjeta (imagen fija).
+  function svg(key,c1,c2,anim=true){
+    const t=T[key]||T.GG, d=SH[t[0]], id="am"+(uid++), cy=100;
+    let top=-70; d.replace(/-?\d+(\.\d+)?\s+(-?\d+(\.\d+)?)/g,(m,a,y)=>{ top=Math.min(top,+y); return m; });
+    return `<svg class="amulet${anim?"":" still"}" viewBox="-75 -8 150 185" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <defs><radialGradient id="${id}" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="${c1}"/><stop offset=".55" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></radialGradient>
+ <linearGradient id="${id}r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3e7c4"/><stop offset=".5" stop-color="#b89552"/><stop offset="1" stop-color="#f3e7c4"/></linearGradient>
+ <path id="${id}s" d="${d}"/><clipPath id="${id}c"><use href="#${id}s" transform="translate(0,${cy}) scale(.8)"/></clipPath></defs>
+ <path d="M0 0V${cy+top-14}" stroke="#cfc7b4" stroke-width="2" stroke-dasharray="3 3"/>
+ <circle cy="${cy+top-8}" r="7" fill="none" stroke="url(#${id}r)" stroke-width="4"/>
+ <use href="#${id}s" transform="translate(0,${cy})" fill="url(#${id}r)" stroke="url(#${id}r)" stroke-width="6" stroke-linejoin="round"/>
+ <use href="#${id}s" transform="translate(0,${cy}) scale(.9)" fill="none" stroke="#fff6dc" stroke-width="1.5" stroke-dasharray="1 5" stroke-linecap="round" opacity=".8"/>
+ <use href="#${id}s" transform="translate(0,${cy}) scale(.8)" fill="url(#${id})"/>
+ <g clip-path="url(#${id}c)"><circle cx="-14" cy="${cy+14}" r="34" fill="${c2}" opacity=".45"/>${anim?`<rect class="shine" x="-20" y="30" width="14" height="140" fill="#fff" opacity=".22" transform="rotate(20)"/>`:""}</g>
+ <use href="#${id}s" transform="translate(0,${cy}) scale(.8)" fill="none" stroke="#0003" stroke-width="2"/>
+ <g transform="translate(0,${cy+2})">${t[1].replace(/stroke-width="3\.6"([^>]*?stroke-width=)/g,"$1")}</g>
+ <ellipse cx="-18" cy="${cy-24}" rx="11" ry="5" fill="#fff" opacity=".3" transform="rotate(-30 -18 ${cy-24})"/>
+</svg>`;
+  }
+  return {svg};
+})();
 function computeRecap(){
   const from=addDays(today,-365);
   const entries = Object.entries(db.days).filter(([k,r])=>{ const d=parse(k); return d>=from && d<=today && Object.keys(r.emos).length; }).sort((a,b)=>a[0]<b[0]?-1:1);
@@ -424,8 +507,8 @@ function buildSlides(){
   // 14 · Personalidad
   const ar=archOf(R);
   S.push({bg:["#0d0716",T.c,third.c,sec.c], track:"euphoric", fx:"none", reveal:true, revealAt:900, revealColor:T.c, dur:7500, tease:"Antes de irte…",
-    html:`<div class="k a">Tu personalidad emocional</div><div class="zoom"><div class="arch" style="--c1:${ar[2]};--c2:${ar[3]}">${ar[0]}</div></div><p class="a d3" style="font-size:1.3rem">${ar[1]}</p>
-      <div class="a d4" style="display:flex;gap:8px;flex-wrap:wrap">${R.ranked.slice(0,3).map(([id])=>`<span class="glass" style="padding:8px 14px;border-radius:999px;font-weight:900">${emo(id).f} ${emo(id).n}</span>`).join("")}</div>`});
+    html:`<div class="k a">Tu personalidad emocional</div><div class="amwrap">${AMU.svg(ar[4],ar[2],ar[3])}</div><div class="zoom"><div class="arch" style="--c1:${ar[2]};--c2:${ar[3]}">${ar[0]}</div></div><p class="a d3" style="font-size:1.3rem">${ar[1]}</p><p class="a d4 archlong">${ar[5]}</p>
+      <div class="a d5" style="display:flex;gap:8px;flex-wrap:wrap">${R.ranked.slice(0,3).map(([id])=>`<span class="glass" style="padding:8px 14px;border-radius:999px;font-weight:900">${emo(id).f} ${emo(id).n}</span>`).join("")}</div>`});
 
   // 14b · Carta
   { const L=[`Este año te has parado <b>${R.n} veces</b> a preguntarte cómo estabas. Eso ya dice mucho de ti.`];
@@ -554,12 +637,11 @@ async function drawCard(){
   x.font=`900 40px ${body}`; x.globalAlpha=.85; x.fillText("MOODRECAP "+R.year, 90, 150); x.globalAlpha=1;
   x.font=`400 116px ${disp}`; x.fillText("Mi año en", 90, 290); x.fillText("emociones", 90, 410);
   const ox=W/2, oy=700, or=210;
-  x.save(); x.shadowColor=T.c; x.shadowBlur=120; x.beginPath(); x.arc(ox,oy,or,0,7); x.fillStyle=T.c; x.fill(); x.restore();
-  x.save(); x.beginPath(); x.arc(ox,oy,or,0,7); x.clip();
-  R.ranked.slice(1,4).forEach(([id],i)=>{ const a=i*2.1+.6, px=ox+Math.cos(a)*120, py=oy+Math.sin(a)*120, g=x.createRadialGradient(px,py,0,px,py,190); g.addColorStop(0,emo(id).c); g.addColorStop(1,emo(id).c+"00"); x.fillStyle=g; x.fillRect(ox-or,oy-or,or*2,or*2); });
-  const hl=x.createRadialGradient(ox-70,oy-90,0,ox-70,oy-90,200); hl.addColorStop(0,"#ffffffaa"); hl.addColorStop(1,"#ffffff00"); x.fillStyle=hl; x.fillRect(ox-or,oy-or,or*2,or*2);
-  x.restore();
-  x.font=`150px ${body}`; x.textAlign="center"; x.fillText(T.f, ox, oy+52);
+  // el amuleto de tu tipo de persona
+  { const g=x.createRadialGradient(ox,oy+40,0,ox,oy+40,360); g.addColorStop(0,ar[2]+"66"); g.addColorStop(1,ar[2]+"00"); x.fillStyle=g; x.fillRect(0,oy-400,W,800);
+    const im=new Image(); im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(AMU.svg(ar[4],ar[2],ar[3],false));
+    try{ await im.decode(); x.drawImage(im, ox-230, oy-300, 460, 567); }catch(e){ console.warn('amuleto',e); } }
+  x.textAlign="center"; x.fillStyle="#fff";
   x.font=`900 40px ${body}`; x.globalAlpha=.8; x.fillText("SOY", ox, 1010); x.globalAlpha=1;
   x.font=`400 ${ar[0].length>20?72:90}px ${disp}`; x.fillStyle="#fff"; x.fillText(ar[0], ox, 1110);
   x.font=`800 44px ${body}`; x.fillStyle=T.c; x.fillText(T.f+"  "+T.n+" al mando", ox, 1185);

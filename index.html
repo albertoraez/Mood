@@ -763,6 +763,14 @@ nav .ndot{top:6px!important;right:calc(50% - 20px)!important}
 .apane{animation:paneIn .28s cubic-bezier(.2,.8,.2,1)}
 @keyframes paneIn{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
 .aback{border:0;background:none;color:var(--muted);font:700 1rem var(--body);padding:6px 0;cursor:pointer;margin-bottom:2px}
+#recap .amwrap{height:150px;margin:-6px 0 4px;display:flex;justify-content:center;pointer-events:none}
+#recap .amwrap .amulet{height:150px;width:auto;transform-origin:50% 4%;filter:drop-shadow(0 10px 24px #0008);animation:amDrop 1.1s cubic-bezier(.2,1.4,.4,1) .2s both,amSway 4s ease-in-out 1.3s infinite}
+@keyframes amDrop{0%{transform:translateY(-120%) rotate(-14deg);opacity:0}60%{opacity:1}100%{transform:none}}
+@keyframes amSway{0%,100%{transform:rotate(0)}50%{transform:rotate(-4deg)}}
+.amulet .shine{animation:amSh 3.5s ease-in-out infinite}@keyframes amSh{0%,60%{transform:translateX(-100px)}100%{transform:translateX(120px)}}
+.amulet .tw{animation:amTw 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes amTw{50%{opacity:.35;transform:scale(.7)}}
+.amulet .spin{animation:spin 6s linear infinite;transform-origin:0 0}
+#recap .archlong{font-size:.98rem;line-height:1.45;opacity:.88;max-width:34ch}
 .tile{position:relative;border:0;border-radius:20px;padding:14px 14px 12px;min-height:128px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:3px;cursor:pointer;overflow:hidden;font:inherit;transition:transform .15s}
 .tile:active{transform:scale(.97)}
 .tile::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 0%,#fff6,transparent 55%);pointer-events:none}
@@ -1610,7 +1618,7 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; co
 document.getElementById("installBtn").onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; document.getElementById("installCard").hidden=true; };
 
 // ================= MOODRECAP (en recap.js, se carga aparte) =================
-const APPV="50";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
+const APPV="51";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
 let _recapP=null;
 function loadRecap(){ if(window.openRecapReal) return Promise.resolve();
   return _recapP||(_recapP=new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src="recap.js?v="+APPV; s.onload=ok; s.onerror=()=>{ _recapP=null; s.remove(); ko(); }; document.head.appendChild(s); })); }
