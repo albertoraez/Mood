@@ -788,6 +788,16 @@ nav .ndot{top:6px!important;right:calc(50% - 20px)!important}
 .holdtip small{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800;opacity:.6}
 .holdtip b{font-weight:850;font-size:1.05rem;line-height:1.15}.holdtip span{font-weight:650;font-size:.9rem;opacity:.85}.holdtip p{margin:4px 0 0;font-size:.85rem;line-height:1.35;opacity:.75}
 .famu,.amucell{-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.hoybar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.savest{display:flex;align-items:center;gap:8px;font-size:.82rem;font-weight:750;min-height:30px}
+.sv.ok{color:#2fa36b}.sv.pend{color:var(--muted)}.sv.need{color:#d9822b}.sv.empty{color:var(--muted)}
+.undo{border:1px solid var(--line);background:none;color:var(--fg);border-radius:999px;padding:4px 10px;font:700 .78rem var(--body);cursor:pointer}
+#hoySeg button{position:relative}
+#hoySeg button.done::after{content:"";position:absolute;top:5px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--dc);box-shadow:0 0 0 1.5px var(--bg)}
+.ayerbanner{display:flex;flex-direction:column;gap:1px;background:repeating-linear-gradient(135deg,#ffb34722 0 10px,#ffb34711 10px 20px);border:1.5px dashed #e0952e;border-radius:16px;padding:10px 14px;margin:10px 0 2px}
+.ayerbanner b{color:#d97f17;font-weight:850;letter-spacing:.02em}.ayerbanner span{font-weight:650;font-size:.9rem;opacity:.8}
+#v-hoy.isayer .orbwrap{box-shadow:0 0 0 2px #e0952e55}
+.note.autosave{text-align:center;margin:6px 0 10px}
 .tile{position:relative;border:0;border-radius:20px;padding:14px 14px 12px;min-height:128px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:3px;cursor:pointer;overflow:hidden;font:inherit;transition:transform .15s}
 .tile:active{transform:scale(.97)}
 .tile::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 0%,#fff6,transparent 55%);pointer-events:none}
@@ -957,7 +967,8 @@ nav .ndot{top:6px!important;right:calc(50% - 20px)!important}
     <div class="head">
       <div><div class="label" id="hoyKicker">Resumen del día</div><h1 id="hoyTitle"></h1></div>
     </div>
-    <div class="seg" role="group" aria-label="Día" id="hoySeg"><button id="segAyer">Ayer</button><button id="segHoy">Hoy</button></div>
+    <div class="hoybar"><div class="seg" role="group" aria-label="Día" id="hoySeg"><button id="segAyer">Ayer</button><button id="segHoy">Hoy</button></div><div class="savest" id="saveSt" aria-live="polite"></div></div>
+    <div class="ayerbanner" id="ayerBanner" hidden></div>
     <div class="orbwrap"><div class="orb" id="mixOrb"></div><div><div class="label">Hoy te sientes</div><div class="orbtxt" id="mixTxt">Elige una o varias emociones</div></div></div>
     <div class="emogrid" id="emoGrid"></div>
     <div class="intensity" id="intensity" hidden><div class="label">¿Cuánto pesó cada una? (1 a 5)</div><div id="irows" style="display:flex;flex-direction:column;gap:10px"></div></div>
@@ -974,7 +985,7 @@ nav .ndot{top:6px!important;right:calc(50% - 20px)!important}
       <div class="chips" id="selPeople"></div>
     </div>
     <div class="card"><h2>Nota</h2><textarea id="note" placeholder="Algo que quieras recordar de este día"></textarea></div>
-    <button class="btn wide" id="saveDay">Guardar día</button>
+    <p class="note autosave">Todo se guarda solo mientras lo rellenas.</p>
   </section>
 
   <!-- SOCIAL -->
@@ -1071,7 +1082,11 @@ nav .ndot{top:6px!important;right:calc(50% - 20px)!important}
       <select id="devUser" class="sel"><option>Cargando cuentas…</option></select>
       <p class="note" id="devUserInfo"></p>
       <button class="btn ghost" id="importDemo">Asignar datos de Paula</button>
-      <button class="btn ghost" id="clearDemo">Quitar datos de Paula</button></div>
+      <button class="btn ghost" id="clearDemo">Quitar datos de Paula</button>
+      <div class="label">Pruebas en tu cuenta</div>
+      <button class="btn ghost" id="devRandom">Rellenar el último año con días aleatorios</button>
+      <button class="btn ghost" id="devAmuClear">Borrar mis amuletos</button>
+      <p class="note">Los días aleatorios no tocan los que ya tienes y se quitan con «Quitar datos de Paula» eligiendo tu cuenta.</p></div>
   </div>
   </section>
 </div>
@@ -1216,7 +1231,7 @@ function show(v){
   if(v==="cal") renderCal(); if(v==="hoy") renderHoy(); if(v==="ajustes") renderAjustes(); if(v==="social") renderSocial();
   const ap=document.getElementById("app"); if(ap) ap.scrollTop=0; scrollTo(0,0);
 }
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{ if(b.dataset.v==="hoy" && view!=="hoy"){ const k=editDate&&iso(editDate); setEditDate(k&&draftDirty(k)?editDate:defaultDate()); } if(b.dataset.v==="ajustes"&&typeof closeSub==="function") closeSub(); show(b.dataset.v); });
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{ if(view==="hoy"&&typeof flushSave==="function") flushSave(); if(b.dataset.v==="hoy" && view!=="hoy"){ const k=editDate&&iso(editDate); setEditDate(k&&draftDirty(k)?editDate:defaultDate()); } if(b.dataset.v==="ajustes"&&typeof closeSub==="function") closeSub(); show(b.dataset.v); });
 
 
 // ================= DESLIZAR CON EL DEDO (calendario y recap) =================
@@ -1437,8 +1452,11 @@ function defaultDate(){
 }
 // Borradores en memoria por día: si cambias de pestaña o de día sin guardar, siguen ahí hasta cerrar la app
 const DRAFTS={};
-function draftDirty(k){ const d=DRAFTS[k]; if(!d) return false; const r=db.days[k]; const a=JSON.stringify({...(r||{emos:{},phys:[],people:[],note:""}),demo:undefined}); return JSON.stringify({...d,demo:undefined})!==a; }
+function draftDirty(k){ const d=DRAFTS[k]; if(!d) return false; const r=db.days[k];
+  const norm=x=>JSON.stringify({emos:x.emos||{},phys:x.phys||[],people:x.people||[],note:x.note||"",acts:x.acts||[]});
+  return norm(d)!==norm(r||{}); }
 function setEditDate(d){
+  if(editDate&&typeof autoSave==="function") autoSave(iso(editDate));
   editDate = new Date(d);
   const k = iso(editDate);
   if(!DRAFTS[k]){ const r = db.days[k]; DRAFTS[k] = r ? JSON.parse(JSON.stringify(r)) : {emos:{},phys:[],people:[],note:""}; delete DRAFTS[k].demo; }
@@ -1452,6 +1470,10 @@ function renderHoy(){
   if(isT||isY){ const sp=document.createElement("span"); sp.className="hdate"; sp.textContent=dd; ht.appendChild(sp); }
   document.getElementById("segAyer").setAttribute("aria-pressed",isY);
   document.getElementById("segHoy").setAttribute("aria-pressed",isT);
+  const ab=document.getElementById("ayerBanner"), vh=document.getElementById("v-hoy"); vh.classList.toggle("isayer",!isT);
+  ab.hidden=isT; if(!isT) ab.innerHTML=`<b>Estás rellenando ${isY?"AYER":"un día pasado"}</b><span>${cap(editDate.toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"}))}</span>`;
+  paintSaveSt(k, draftDirty(k)?"pending":null); paintSegDots();
+  document.querySelector("#v-hoy .orbwrap .label").textContent = isT?"Hoy te sientes":isY?"Ayer te sentiste":"Ese día te sentiste";
   renderEmos(); renderPhys(); renderActs(); renderPeople();
   document.getElementById("note").value = draft.note||"";
 }
@@ -1541,13 +1563,32 @@ pSearch.onblur=()=>setTimeout(()=>sugg.hidden=true,100);
 document.getElementById("note").oninput=e=>draft.note=e.target.value;
 document.getElementById("segAyer").onclick=()=>{ setEditDate(addDays(today,-1)); renderHoy(); };
 document.getElementById("segHoy").onclick=()=>{ setEditDate(today); renderHoy(); };
-document.getElementById("saveDay").onclick=()=>{
-  if(!Object.keys(draft.emos).length){ toast("Elige al menos una emoción"); return; }
-  db.days[iso(editDate)] = JSON.parse(JSON.stringify(draft)); saveDayRemote(iso(editDate));
-  if(RESCUE_PENDING===iso(editDate)){ try{ localStorage.setItem("mood-rescue",iso(today)); }catch(e){} RESCUE_PENDING=null; setTimeout(()=>toast(`🔥 ¡Racha recuperada! ${streakInfo().n} días`),700); }
-  toast("Día guardado"); calMonth=new Date(editDate.getFullYear(),editDate.getMonth(),1); calMode="mes";
-  setTimeout(()=>show("cal"),500);
-};
+// ---- Autoguardado: se guarda solo 2 s después del último cambio (y al salir de Hoy o de la app) ----
+let saveT=null, undoSnap=null, undoT=null;
+function hoyChanged(){ clearTimeout(saveT); const k=iso(editDate); paintSaveSt(k, draftDirty(k)?"pending":null); saveT=setTimeout(()=>autoSave(k),2000); }
+function autoSave(k){ clearTimeout(saveT); const d=DRAFTS[k]; if(!d||!draftDirty(k)) return;
+  if(!Object.keys(d.emos).length){ paintSaveSt(k,"need"); return; }   // sin emociones no se guarda el día
+  const prev=db.days[k]?JSON.parse(JSON.stringify(db.days[k])):null;
+  db.days[k]=JSON.parse(JSON.stringify(d)); saveDayRemote(k);
+  if(RESCUE_PENDING===k){ try{ localStorage.setItem("mood-rescue",iso(today)); }catch(e){} RESCUE_PENDING=null; setTimeout(()=>toast(`🔥 ¡Racha recuperada! ${streakInfo().n} días`),700); }
+  undoSnap={k,prev}; clearTimeout(undoT); undoT=setTimeout(()=>{ undoSnap=null; if(view==="hoy"&&iso(editDate)===k) paintSaveSt(k); },6000);
+  if(view==="hoy"&&iso(editDate)===k){ paintSaveSt(k,"saved"); paintSegDots(); }
+}
+function flushSave(){ if(editDate) autoSave(iso(editDate)); }
+async function undoSave(){ if(!undoSnap) return; const {k,prev}=undoSnap; undoSnap=null; clearTimeout(undoT);
+  if(prev){ db.days[k]=prev; saveDayRemote(k); } else { delete db.days[k]; persist(); if(sb&&USER) sb.from("days").delete().eq("user_id",USER.id).eq("day",k).then(()=>{}); }
+  DRAFTS[k]=prev?JSON.parse(JSON.stringify(prev)):{emos:{},phys:[],people:[],note:""}; delete DRAFTS[k].demo; setEditDate(editDate); renderHoy(); toast("Cambios deshechos"); }
+function paintSaveSt(k,st){ const el=document.getElementById("saveSt"); if(!el) return; const r=db.days[k];
+  if(st==="pending") el.innerHTML='<span class="sv pend">Guardando…</span>';
+  else if(st==="need") el.innerHTML='<span class="sv need">Elige una emoción para guardar</span>';
+  else if(st==="saved") el.innerHTML='<span class="sv ok">✓ Guardado</span><button class="undo" id="undoBtn">Deshacer</button>';
+  else el.innerHTML = r&&Object.keys(r.emos||{}).length ? '<span class="sv ok">✓ Día guardado</span>' : '<span class="sv empty">Sin rellenar</span>';
+  const u=document.getElementById("undoBtn"); if(u) u.onclick=undoSave; }
+function paintSegDots(){ [["segAyer",addDays(today,-1)],["segHoy",today]].forEach(([id,d])=>{ const b=document.getElementById(id), r=db.days[iso(d)];
+  const has=r&&Object.keys(r.emos||{}).length; b.classList.toggle("done",!!has); b.style.setProperty("--dc",has?(gradient(r.emos,135)||"var(--fg)"):"transparent"); }); }
+{ const vh=document.getElementById("v-hoy"); vh.addEventListener("click",e=>{ if(!e.target.isConnected||e.target.closest("#hoySeg,.savest")) return; if(e.target.closest("button,.chip,.emo")) hoyChanged(); }); vh.addEventListener("input",hoyChanged); }
+document.addEventListener("visibilitychange",()=>{ if(document.hidden) flushSave(); });
+window.addEventListener("pagehide",flushSave);
 
 // ================= AJUSTES =================
 function renderAjustes(){
@@ -1628,6 +1669,22 @@ document.getElementById("importDemo").onclick=async()=>{ const id=document.getEl
 document.getElementById("clearDemo").onclick=async()=>{ const id=document.getElementById("devUser").value, u=devUsers.find(x=>x.id===id); if(!u) return;
   const {data,error}=await sb.rpc("dev_clear_demo",{target:id}); if(error){ toast("Error: "+error.message); return; }
   toast(`${data} días de Paula quitados a ${u.name||u.email}`); if(id===USER.id) await loadAll(); loadDevUsers(); };
+// --- Desarrollador: datos de prueba en tu propia cuenta ---
+document.getElementById("devRandom").onclick=async()=>{
+  if(!confirm("¿Rellenar con días aleatorios todos los días vacíos del último año?")) return;
+  const pick=a=>a[Math.floor(Math.random()*a.length)], mood=Math.random();
+  const P=EMOS.filter(e=>e.pos>0), N=EMOS.filter(e=>e.pos<=0), ppl=db.people.length?db.people:["Ana","Leo","Mar"];
+  const rows=[];
+  for(let d=1; d<=365; d++){ const k=iso(addDays(today,-d)); if(db.days[k]||Math.random()<.08) continue;
+    const emos={}, n=1+Math.floor(Math.random()*Math.random()*3);
+    for(let j=0;j<n;j++) emos[pick(Math.random()<.45+mood*.35?P:N).id]=1+Math.floor(Math.random()*5);
+    const r={emos,phys:Math.random()<.2?[pick(PHYS).id]:[],people:Math.random()<.5?[...new Set([pick(ppl),...(Math.random()<.3?[pick(ppl)]:[])])]:[],note:"",acts:Math.random()<.4?[pick(ACTS).id]:[],demo:true};
+    db.days[k]=r; rows.push({user_id:USER.id,day:k,emos:r.emos,phys:r.phys,people:r.people,note:"",acts:r.acts,demo:true,updated_at:new Date().toISOString()}); }
+  persist(); toast(`Creando ${rows.length} días…`);
+  for(let j=0;j<rows.length;j+=200){ const {error}=await sb.from("days").upsert(rows.slice(j,j+200)); if(error){ toast("Error: "+error.message); return; } }
+  toast(`${rows.length} días aleatorios creados`); if(typeof renderCal==="function") renderCal(); };
+document.getElementById("devAmuClear").onclick=async()=>{ if(!confirm("¿Borrar todos tus amuletos?")) return;
+  const {error}=await sb.from("amulets").delete().eq("user_id",USER.id); toast(error?"Error: "+error.message:"Amuletos borrados"); };
 document.getElementById("setName").onchange=e=>{ const v=e.target.value.trim(); if(!v){ e.target.value=NAME; return; } NAME=v; saveProfile(); toast("Nombre guardado"); };
 document.querySelectorAll("#setGen button").forEach(b=>b.onclick=()=>{ GEN=b.dataset.g; applyGender(); saveProfile(); renderAjustes(); toast("Guardado"); });
 const addP=()=>{ const i=document.getElementById("addPerson"), v=i.value.trim(); if(!v) return;
@@ -1661,7 +1718,7 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; co
 document.getElementById("installBtn").onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; document.getElementById("installCard").hidden=true; };
 
 // ================= MOODRECAP (en recap.js, se carga aparte) =================
-const APPV="55";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
+const APPV="57";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
 let _recapP=null;
 function loadRecap(){ if(window.openRecapReal) return Promise.resolve();
   return _recapP||(_recapP=new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src="recap.js?v="+APPV; s.onload=ok; s.onerror=()=>{ _recapP=null; s.remove(); ko(); }; document.head.appendChild(s); })); }
