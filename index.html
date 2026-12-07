@@ -822,7 +822,8 @@ nav button.nudge::after{content:"";position:absolute;top:6px;left:50%;margin-lef
 .darow{display:flex;flex-direction:column;align-items:flex-start;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:14px;padding:10px 12px;font:700 .95rem var(--body);cursor:pointer;position:relative}
 .darow small{font-weight:600;color:var(--muted);font-size:.8rem}
 .darow.sel{border-color:var(--fg)}.darow i{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;font-size:.8rem;color:var(--muted)}
-#daAmu .amucell[aria-pressed="true"]{box-shadow:0 0 0 3px #d64545;background:color-mix(in srgb,#d64545 10%,var(--surface))}
+#daAmu .amucell[data-k][aria-pressed="true"]{box-shadow:0 0 0 3px #2fa36b;background:color-mix(in srgb,#2fa36b 10%,var(--surface))}
+#daAmu .amucell[data-y][aria-pressed="true"]{box-shadow:0 0 0 3px #d64545;background:color-mix(in srgb,#d64545 10%,var(--surface))}
 .btn.danger{background:#d64545;color:#fff}.btn.danger:disabled{opacity:.4}
 .tile{position:relative;border:0;border-radius:20px;padding:14px 14px 12px;min-height:128px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:3px;cursor:pointer;overflow:hidden;font:inherit;transition:transform .15s}
 .tile:active{transform:scale(.97)}
@@ -1751,14 +1752,28 @@ document.getElementById("devAmuClear").onclick=async()=>{
     box.innerHTML='<p class="note">Cargando…</p>';
     const [{data,error}]=await Promise.all([sb.rpc("dev_list_amulets",{target:u.id}),loadRecap()]);
     if(error){ box.innerHTML=`<p class="note">Error: ${esc(error.message)}</p>`; return; }
-    if(!data.length){ box.innerHTML='<p class="note">No tiene amuletos.</p>'; return; }
-    box.innerHTML=`<div class="amugrid">${data.map(a=>`<button class="amucell" data-y="${a.year}" aria-pressed="false">${AMU.svg(a.key,a.c1,a.c2,false)}<b>${esc(archInfo(a.key,u.gender)[0])}</b><small>${a.year}</small></button>`).join("")}</div>
+    const addBtn=`<button class="btn wide ghost" id="daAdd">Añadir amuleto</button>`;
+    if(!data.length){ box.innerHTML='<p class="note">No tiene amuletos.</p>'+addBtn; box.querySelector("#daAdd").onclick=()=>addAmu(u); return; }
+    box.innerHTML=addBtn+`<div class="amugrid">${data.map(a=>`<button class="amucell" data-y="${a.year}" aria-pressed="false">${AMU.svg(a.key,a.c1,a.c2,false)}<b>${esc(archInfo(a.key,u.gender)[0])}</b><small>${a.year}</small></button>`).join("")}</div>
       <button class="btn wide danger" id="daDel" disabled>Borrar seleccionados</button>`;
     const del=box.querySelector("#daDel"), sel=()=>[...box.querySelectorAll('.amucell[aria-pressed="true"]')].map(b=>+b.dataset.y);
     box.querySelectorAll(".amucell").forEach(b=>b.onclick=()=>{ b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true"); const n=sel().length; del.disabled=!n; del.textContent=n?`Borrar ${n} amuleto${n>1?"s":""}`:"Borrar seleccionados"; });
+    box.querySelector("#daAdd").onclick=()=>addAmu(u);
     del.onclick=async()=>{ const ys=sel(); if(!ys.length||!confirm(`¿Borrar ${ys.length} amuleto${ys.length>1?"s":""} de ${u.name||u.email}? No se puede deshacer.`)) return;
       const {data:n,error:e}=await sb.rpc("dev_delete_amulets",{target:u.id,years:ys}); if(e){ toast("Error: "+e.message); return; }
       toast(`${n} amuleto${n!==1?"s":""} borrado${n!==1?"s":""}`); pick(u); }; }
+  // añadir: eliges año y tipo; los colores salen de la emoción típica de cada familia
+  function addAmu(u){ const FC={L:"feliz",G:"querida",C:"tranquila",R:"rara",T:"estresada",F:"enfadada",N:"triste"};
+    const col=k=>[emo(FC[k[0]]).c, emo(FC[k[1]]).c], keys=Object.keys(TYPES);
+    box.innerHTML=`<div class="label">Año</div><input type="number" id="daY" value="${new Date().getFullYear()}" min="2020" max="2100" style="width:100%">
+      <div class="label" style="margin-top:12px">Tipo</div><div class="amugrid">${keys.map(k=>{ const [a,b]=col(k); return `<button class="amucell" data-k="${k}" aria-pressed="false">${AMU.svg(k,a,b,false)}<b>${esc(archInfo(k,u.gender)[0])}</b></button>`; }).join("")}</div>
+      <div class="devrcb" style="position:sticky;bottom:0;background:var(--bg);padding:10px 0"><button class="btn ghost" id="daCancel">Cancelar</button><button class="btn" id="daSave" disabled>Añadir</button></div>`;
+    let pickK=null; const save=box.querySelector("#daSave");
+    box.querySelectorAll(".amucell").forEach(b=>b.onclick=()=>{ box.querySelectorAll(".amucell").forEach(x=>x.setAttribute("aria-pressed","false")); b.setAttribute("aria-pressed","true"); pickK=b.dataset.k; save.disabled=false; });
+    box.querySelector("#daCancel").onclick=()=>pick(u);
+    save.onclick=async()=>{ const y=+box.querySelector("#daY").value; if(!pickK||!(y>=2020&&y<=2100)) return toast("Elige un tipo y un año válido");
+      const [a,b]=col(pickK); const {error}=await sb.rpc("dev_add_amulet",{target:u.id,p_year:y,p_key:pickK,p_c1:a,p_c2:b});
+      if(error) return toast("Error: "+error.message); toast(`Amuleto ${y} añadido`); pick(u); }; }
   q.oninput=paintList; paintList(); setTimeout(()=>q.focus(),200); };
 document.getElementById("setName").onchange=e=>{ const v=e.target.value.trim(); if(!v){ e.target.value=NAME; return; } NAME=v; saveProfile(); toast("Nombre guardado"); };
 document.querySelectorAll("#setGen button").forEach(b=>b.onclick=()=>{ GEN=b.dataset.g; applyGender(); saveProfile(); renderAjustes(); toast("Guardado"); });
@@ -1800,7 +1815,7 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; co
 document.getElementById("installBtn").onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; document.getElementById("installCard").hidden=true; };
 
 // ================= MOODRECAP (en recap.js, se carga aparte) =================
-const APPV="69";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
+const APPV="70";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
 let _recapP=null;
 function loadRecap(){ if(window.openRecapReal) return Promise.resolve();
   return _recapP||(_recapP=new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src="recap.js?v="+APPV; s.onload=ok; s.onerror=()=>{ _recapP=null; s.remove(); ko(); }; document.head.appendChild(s); })); }
