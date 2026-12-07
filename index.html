@@ -1641,7 +1641,7 @@ const AJ=document.getElementById("v-ajustes");
 function openSub(k,push=true){ AJ.querySelectorAll(".apane").forEach(p=>p.hidden=p.dataset.pane!==k); AJ.classList.add("sub"); window.scrollTo(0,0); if(push) history.pushState({sub:k},""); }
 function closeSub(){ if(!AJ.classList.contains("sub")) return; AJ.classList.remove("sub"); AJ.querySelectorAll(".apane").forEach(p=>p.hidden=true); window.scrollTo(0,0); }
 AJ.querySelectorAll(".arow").forEach(b=>b.onclick=()=>{ openSub(b.dataset.sub); if(b.dataset.sub==="amuletos") paintAmulets(); });
-// Ventanita de información: aparece mientras mantienes pulsado y se va un segundo después de soltar
+// Ventanita de información: aparece mientras mantienes pulsado y se va casi al soltar
 let holdTip=null, holdT=null;
 function holdInfo(el,html){
   el.style.webkitTouchCallout="none"; el.addEventListener("contextmenu",e=>e.preventDefault());
@@ -1649,7 +1649,7 @@ function holdInfo(el,html){
     holdTip.innerHTML=html(); holdTip.classList.remove("out"); const r=el.getBoundingClientRect(), w=Math.min(280,innerWidth-24);
     holdTip.style.width=w+"px"; holdTip.style.left=Math.max(12,Math.min(innerWidth-w-12,r.left+r.width/2-w/2))+"px";
     const h=holdTip.offsetHeight, above=r.top-h-10; holdTip.style.top=(above>12?above:r.bottom+10)+"px"; holdTip.classList.add("on"); try{ navigator.vibrate&&navigator.vibrate(8); }catch(e){} };
-  const hide=()=>{ clearTimeout(holdT); holdT=setTimeout(()=>{ if(holdTip){ holdTip.classList.remove("on"); } },1000); };
+  const hide=()=>{ clearTimeout(holdT); holdT=setTimeout(()=>{ if(holdTip){ holdTip.classList.remove("on"); } },120); };
   el.addEventListener("pointerdown",e=>{ e.preventDefault(); showTip(); });
   ["pointerup","pointercancel","pointerleave"].forEach(ev=>el.addEventListener(ev,hide));
 }
@@ -1737,7 +1737,7 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; co
 document.getElementById("installBtn").onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; document.getElementById("installCard").hidden=true; };
 
 // ================= MOODRECAP (en recap.js, se carga aparte) =================
-const APPV="61";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
+const APPV="62";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
 let _recapP=null;
 function loadRecap(){ if(window.openRecapReal) return Promise.resolve();
   return _recapP||(_recapP=new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src="recap.js?v="+APPV; s.onload=ok; s.onerror=()=>{ _recapP=null; s.remove(); ko(); }; document.head.appendChild(s); })); }
