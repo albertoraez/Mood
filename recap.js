@@ -409,7 +409,7 @@ function buildSlides(){
   // 7b · Tormenta y arcoíris
   if(R.storm.len>=2){ const myI=S.length, A=R.storm.after?emo(R.storm.after):null;
     S.push({bg:["#05070f","#3a4a7a","#141a33","#5a5e90"], track:"dream", fx:"rain", fxColors:["#9fb4ff"], dur:7000, tease:R.sick>=3?"Y tu cuerpo también…":"Esto se pone personal…",
-      html:`<div class="k a">La tormenta</div><div class="mega a d1" data-count="${R.storm.len}" data-delay="300">0</div>
+      html:`<img class="rmascot" src="mascot/triste.webp" alt=""><div class="k a">La tormenta</div><div class="mega a d1" data-count="${R.storm.len}" data-delay="300">0</div>
         <div class="big a d2" style="font-size:clamp(2rem,9vw,3rem)">días seguidos de nubes 🌧️</div><p class="a d3">Del ${fmt(R.storm.start)} al ${fmt(R.storm.end)}. Tu racha más gris del año.</p>
         ${A?`<div class="glass a d6"><p>¿Y al día siguiente? ${A.f} <b>${A.n}</b>. Siempre escampa. 🌈</p></div>`:`<p class="a d6">Pero pasó. Siempre pasa. 🌈</p>`}`,
       });
@@ -430,7 +430,7 @@ function buildSlides(){
       html:`<div class="silh a"><span>🧍</span><span>🧍‍♀️</span><span>🧍</span></div><div class="big a d1" style="text-align:center;font-size:clamp(2rem,9vw,3rem)">Hay alguien que ha estado ahí más que nadie…</div><p class="a d3" style="text-align:center;opacity:.8">¿Sabes quién es?</p>`});
     S.push({bg:["#1a0520","#ff4d8d","#b14dff","#ff9a3c"], track:"euphoric", fx:"none", reveal:true, revealAt:500, revealColor:"#ff4d8d", dur:7500, tease:"Aún queda un dato que no esperas",
       html:`
-        <div class="k a">Tu persona del año</div><div class="mega" style="font-size:clamp(3.6rem,18vw,6.5rem)">${slam(pn,350,110)}</div>
+        <img class="rmascot" src="mascot/carino.webp" alt=""><div class="k a">Tu persona del año</div><div class="mega" style="font-size:clamp(3.6rem,18vw,6.5rem)">${slam(pn,350,110)}</div>
         <div class="glass a d3"><p><b data-count="${po.n}" data-delay="900">0</b> días juntos. Con ${pn} te sentías sobre todo <b>${pe.n.toLowerCase()}</b> ${pe.f}</p></div>
         <p class="a d5">En total: <b>${R.quedadas} quedadas</b> con <b>${R.pr.length} ${R.pr.length===1?"persona":"personas"}</b>.</p>`});
   }

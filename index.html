@@ -858,6 +858,11 @@ nav button.nudge::after{content:"";position:absolute;top:6px;left:50%;margin-lef
 .mhero{display:flex;justify-content:center;margin:4px 0 -6px}.mhero .mascot{width:120px;height:120px;animation:mBreath 4s ease-in-out infinite}
 @keyframes mBreath{50%{transform:scale(1.04) translateY(-2px)}}
 .bchar img{width:100%;height:100%;object-fit:contain}
+#toast.withm{display:flex;align-items:center;gap:10px;padding-left:8px}#toast.withm img{width:44px;height:44px;flex:none;margin:-8px 0}
+.madsheet{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding-top:6px}.madsheet .mascot{width:130px;height:130px;animation:mShake 1.2s ease-in-out 2}
+@keyframes mShake{0%,100%{transform:none}20%{transform:rotate(-6deg)}40%{transform:rotate(5deg)}60%{transform:rotate(-4deg)}80%{transform:rotate(2deg)}}
+#recap .rmascot{width:96px;height:96px;position:absolute;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 110px);pointer-events:none;filter:drop-shadow(0 8px 20px #0007);opacity:0;animation:rmIn .7s cubic-bezier(.2,1.4,.4,1) 1.1s forwards,mBreath 3.6s ease-in-out 1.8s infinite}
+@keyframes rmIn{from{opacity:0;transform:translateY(30px) scale(.7)}to{opacity:1;transform:none}}
 .tile{position:relative;border:0;border-radius:20px;padding:14px 14px 12px;min-height:128px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:3px;cursor:pointer;overflow:hidden;font:inherit;transition:transform .15s}
 .tile:active{transform:scale(.97)}
 .tile::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 0%,#fff6,transparent 55%);pointer-events:none}
@@ -1260,7 +1265,7 @@ const setPend=o=>{ try{ localStorage.setItem("mood-pending",JSON.stringify(o)); 
 async function saveDayRemote(k,quiet){ persist(); const r=db.days[k]; if(!sb||!USER||!r) return;
   const p=PEND(); p[k]={...r,at:Date.now()}; setPend(p);
   const {error}=await sb.from("days").upsert({user_id:USER.id,day:k,emos:r.emos,phys:r.phys,people:r.people,note:r.note,acts:r.acts||[],demo:!!r.demo,updated_at:new Date().toISOString()});
-  if(error){ if(!quiet) toast("Sin conexión: se guardará en cuanto vuelva"); return; }
+  if(error){ if(!quiet) toast("Sin conexión: lo guardo en cuanto vuelva","triste"); return; }
   const q=PEND(); if(q[k]&&q[k].at<=p[k].at){ delete q[k]; setPend(q); } }
 async function flushPending(){ const p=PEND(); for(const k of Object.keys(p)){ const {at,...r}=p[k]; db.days[k]=r; await saveDayRemote(k,true); } }
 // Borrador sin guardar (por si la app se cierra de golpe antes del autoguardado)
@@ -1305,7 +1310,9 @@ function mixName(emos){
   if(list.length===1) return emo(list[0][0]).n;
   return list.slice(0,3).map(([id])=>emo(id).n).join(" + ");
 }
-let tt; function toast(m){ const t=document.getElementById("toast"); t.textContent=m; t.hidden=false; clearTimeout(tt); tt=setTimeout(()=>t.hidden=true,1900); }
+let tt; function toast(m,pose){ const t=document.getElementById("toast"); t.classList.toggle("withm",!!pose);
+  if(pose){ t.innerHTML=`<img src="mascot/${pose}.webp" alt=""><span></span>`; t.querySelector("span").textContent=m; } else t.textContent=m;
+  t.hidden=false; clearTimeout(tt); tt=setTimeout(()=>t.hidden=true,pose?3200:1900); }
 
 // ================= NAVEGACIÓN =================
 let view="cal";
@@ -1420,6 +1427,12 @@ function streakRescue(){
     const n=streakInfo(k).n; if(n>now+1&&(!best||n>best.n)) best={k,n}; }
   return best; }
 let RESCUE_PENDING=null;
+function streakBrokeNudge(){ const rs=streakRescue(); if(!rs||rs.n<3) return; const key="mood-streakmad-"+iso(today);
+  try{ if(localStorage.getItem(key)) return; localStorage.setItem(key,"1"); }catch(e){}
+  const dd=parse(rs.k), {close}=sheet(`<div class="madsheet"><img class="mascot" src="mascot/enfado.webp" alt=""><h1>¡Oye! Se te ha cortado la racha</h1>
+    <p class="note">Llevabas <b>${rs.n} días</b> seguidos y se te pasó el ${DIAS[dd.getDay()]} ${dd.getDate()}. Aún estás a tiempo: rellénalo y la recuperas. Solo se puede una vez al mes.</p>
+    <button class="btn wide" id="madGo">🔥 Recuperar mi racha</button><button class="btn ghost wide" data-close>Ahora no</button></div>`);
+  document.getElementById("madGo").onclick=()=>{ close(); RESCUE_PENDING=rs.k; setEditDate(dd); show("hoy"); toast(`Rellena el ${dd.getDate()} de ${MESES[dd.getMonth()]} para recuperar tu racha`); }; }
 function renderStreak(){
   const b=document.getElementById("streak"); if(!b) return; const s=streakInfo();
   const rs=streakRescue();
@@ -1863,7 +1876,7 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; co
 document.getElementById("installBtn").onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; document.getElementById("installCard").hidden=true; };
 
 // ================= MOODRECAP (en recap.js, se carga aparte) =================
-const APPV="73";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
+const APPV="74";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
 let _recapP=null;
 function loadRecap(){ if(window.openRecapReal) return Promise.resolve();
   return _recapP||(_recapP=new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src="recap.js?v="+APPV; s.onload=ok; s.onerror=()=>{ _recapP=null; s.remove(); ko(); }; document.head.appendChild(s); })); }
@@ -1885,7 +1898,7 @@ function friendDot(f){ const em=f.last_emos&&Object.keys(f.last_emos).length?f.l
 function friendMood(f){ const em=f.last_emos&&Object.keys(f.last_emos).length?Object.entries(f.last_emos).sort((a,b)=>b[1]-a[1]).map(([i])=>emoNameG(i,f.gender)).slice(0,2).join(" + "):(f.last_phys&&f.last_phys.length?f.last_phys.map(i=>emoNameG(i,f.gender)).join(" + "):"");
   return em?`${em} · ${whenTxt(f.last_day)}`:"Aún no ha registrado nada"; }
 async function loadSocial(){ if(!sb||!USER) return;
-  const [{data,error},wk,am]=await Promise.all([sb.rpc("social_overview"),sb.rpc("social_week"),sb.rpc("friend_amulets")]); if(error){ toast("No se ha podido cargar Social"); return; }
+  const [{data,error},wk,am]=await Promise.all([sb.rpc("social_overview"),sb.rpc("social_week"),sb.rpc("friend_amulets")]); if(error){ toast("No he podido cargar Social. Revisa tu conexión","triste"); return; }
   const W=Object.fromEntries(((wk&&wk.data)||[]).map(r=>[r.id,r]));
   const AM=Object.fromEntries(((am&&am.data)||[]).map(r=>[r.id,r]));
   data.forEach(r=>{ r.amu=AM[r.id]||null; const w=W[r.id]; r.wdays=w?w.ndays:0; r.week=w?Object.fromEntries(Object.entries(w.week||{}).filter(([id])=>emo(id)).map(([id,v])=>[id,+v])):{}; });
@@ -2291,7 +2304,7 @@ function paintBdayNote(){ const el=document.getElementById("bdayNote"); if(!el) 
   const names=who.map(f=>esc(f.alias||f.name||"@"+f.handle)); const txt=names.length===1?names[0]:names.slice(0,-1).join(", ")+" y "+names.at(-1);
   el.innerHTML=`<span class="bn-i">🎂</span><span><b>Hoy es el cumple de ${txt}</b><small>Toca para felicitar${who.length>1?"les":"le"}</small></span>`;
   el.onclick=()=>openFriend(who[0]); }
-function enterApp(){ applyGender(); showScreen("app"); setTimeout(bdayCelebrate,700); loadFriendBdays();
+function enterApp(){ applyGender(); showScreen("app"); setTimeout(bdayCelebrate,700); setTimeout(()=>{ if(!document.querySelector(".bdayfx,#sheetHost .sheet,.tour")) streakBrokeNudge(); },2600); loadFriendBdays();
   if(new URLSearchParams(location.search).get("v")==="hoy"){ setEditDate(today); show("hoy"); history.replaceState(null,"",location.pathname); }
   else { setEditDate(defaultDate()); show("cal"); }
   handleInvite(); loadSocial(); setTimeout(maybeAskInstall,900); setTimeout(()=>{ if(!document.querySelector("#installHost .sheet")) startTour(); else { const iv=setInterval(()=>{ if(!document.querySelector("#installHost .sheet")){ clearInterval(iv); startTour(); } },500); } },1400); }
@@ -2311,7 +2324,7 @@ let starting=false;
 async function startWith(user){
   if(starting||USER) return; starting=true; USER=user; IS_DEV=(user.email||"").toLowerCase()===DEV_EMAIL;
   try{ const c=JSON.parse(localStorage.getItem(cacheKey())||"null"); if(c){ db=c.db; PROFILE=c.PROFILE; applyProfile(); } }catch(e){}
-  try{ await loadAll(); }catch(e){ if(!PROFILE) toast("Sin conexión: mostrando lo último guardado"); }
+  try{ await loadAll(); }catch(e){ if(!PROFILE) toast("Sin conexión: te enseño lo último guardado","triste"); }
   await splashMin; hideSplash();
   if(!PROFILE||!PROFILE.name) showOnboarding(); else enterApp();
 }
