@@ -1762,7 +1762,7 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; co
 document.getElementById("installBtn").onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; document.getElementById("installCard").hidden=true; };
 
 // ================= MOODRECAP (en recap.js, se carga aparte) =================
-const APPV="65";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
+const APPV="66";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
 let _recapP=null;
 function loadRecap(){ if(window.openRecapReal) return Promise.resolve();
   return _recapP||(_recapP=new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src="recap.js?v="+APPV; s.onload=ok; s.onerror=()=>{ _recapP=null; s.remove(); ko(); }; document.head.appendChild(s); })); }
@@ -1792,6 +1792,7 @@ async function loadSocial(){ if(!sb||!USER) return;
   data.forEach(r=>{ if(r.last_emos) r.last_emos=Object.fromEntries(Object.entries(r.last_emos).filter(([id])=>emo(id))); });
   SOC={friends:data.filter(r=>r.kind==="friend"),received:data.filter(r=>r.kind==="received"),sent:data.filter(r=>r.kind==="sent")};
   document.getElementById("navDot").hidden=!SOC.received.length;
+  backfillLinkAliases();
   if(view==="hoy") renderPeople(); }
 async function myHandle(){ if(PROFILE&&PROFILE.handle) return PROFILE.handle;
   const {data}=await sb.from("profiles").select("handle").eq("id",USER.id).maybeSingle(); if(data&&data.handle){ PROFILE={...(PROFILE||{}),handle:data.handle}; persist(); } return data&&data.handle; }
@@ -1905,10 +1906,20 @@ function openRxPop(f,btn){
   setTimeout(()=>{ document.addEventListener("pointerdown",rxPopOutside,true); document.getElementById("app").addEventListener("scroll",closeRxPop,{once:true}); },0);
 }
 // --- Vincular «Tu gente» con amigos de Mood (solo lo ves tú) ---
+// Al vincular a alguien de «Tu gente» con un amigo, el nombre que tú usabas pasa a ser su alias
+// (si no tenía ya uno y no coincide con su nombre). Así, aunque se cambie el nombre, para ti sigue siendo «Carmen».
+async function linkAlias(name,friendId){ const f=(SOC&&SOC.friends&&SOC.friends.find(x=>x.id===friendId))||null; if(!sb||!USER||!f||f.alias) return;
+  if(norm(name)===norm(f.name||"")) return;
+  f.alias=name; const {error}=await sb.from("friend_alias").upsert({owner:USER.id,friend:friendId,alias:name}); if(error) f.alias=null; }
+// para vínculos de antes de este cambio: una sola vez por amigo (si luego quitas el alias, no vuelve)
+async function backfillLinkAliases(){ let done; try{ done=new Set(JSON.parse(localStorage.getItem("mood-linkalias")||"[]")); }catch(e){ done=new Set(); }
+  for(const [n,id] of Object.entries(LINKS||{})){ if(done.has(id)||!SOC.friends.some(x=>x.id===id)) continue; await linkAlias(n,id); done.add(id); }
+  try{ localStorage.setItem("mood-linkalias",JSON.stringify([...done])); }catch(e){} }
 const linkedName=id=>Object.keys(LINKS).find(n=>LINKS[n]===id);
 const timesWith=n=>Object.values(db.days).filter(r=>(r.people||[]).includes(n)).length;
 function setLink(name,friendId){ Object.keys(LINKS).forEach(n=>{ if(LINKS[n]===friendId) delete LINKS[n]; });
   if(friendId) LINKS[name]=friendId; else delete LINKS[name];
+  if(friendId) linkAlias(name,friendId);
   if(name&&!db.people.includes(name)) db.people.push(name);
   saveProfile(); }
 function pickFriendFor(name){
