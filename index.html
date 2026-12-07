@@ -647,7 +647,20 @@ cite{font-style:normal;font-weight:900;font-size:.9rem;opacity:.85;letter-spacin
 .invited{margin:0;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-weight:600;text-align:center}
 .invmini{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:4px}
 .invmini .note{text-align:center}
-.logout{align-self:center;margin-top:8px;border:0;background:none;color:#d64545;font:600 .95rem var(--body);padding:12px 20px;cursor:pointer;border-radius:10px}
+.logout{
+  display:block;
+  width:max-content;
+  max-width:100%;
+  margin:8px auto 0;
+  border:0;
+  background:none;
+  color:#d64545;
+  font:600 .95rem var(--body);
+  padding:12px 20px;
+  cursor:pointer;
+  border-radius:10px;
+  text-align:center;
+}
 .logout:active{background:var(--sunk)}
 .installsheet{align-items:center;text-align:center;gap:14px;padding-top:28px}
 .installsheet h1{font-size:2rem}
