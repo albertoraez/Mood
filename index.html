@@ -110,7 +110,7 @@ h2{font-family:var(--display);font-weight:600;font-size:1.15rem;margin:0}
 .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
 .chip.x{background:var(--accent);border-color:var(--accent);color:#fff}
 .search{position:relative}
-input[type=text],input[type=time],textarea{width:100%;min-width:0;font:inherit;padding:11px 14px;border-radius:14px;border:2px solid var(--line);background:var(--surface);color:var(--fg)}
+input[type=text],input[type=time],input[type=date],input[type=number],textarea{width:100%;min-width:0;font:inherit;padding:11px 14px;border-radius:14px;border:2px solid var(--line);background:var(--surface);color:var(--fg)}
 textarea{min-height:76px;resize:vertical}
 .sugg{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;z-index:5;box-shadow:0 10px 30px -10px #0004}
 .sugg button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 14px;font-weight:700;cursor:pointer}
@@ -185,7 +185,7 @@ h2{font-family:var(--body);font-weight:600;font-size:.95rem}
 .ro-emo{font-weight:500}.ro-emo .e{font-size:0;width:10px;height:10px;border-radius:50%;background:var(--c)}
 .chip{border:1px solid var(--line);font-weight:500;padding:7px 13px;font-size:.85rem}
 .chip[aria-pressed="true"],.chip.x{background:var(--fg);border-color:var(--fg);color:var(--bg)}
-input[type=text],input[type=time],textarea{border:1px solid var(--line);border-radius:10px;padding:11px 13px}
+input[type=text],input[type=time],input[type=date],input[type=number],textarea{border:1px solid var(--line);border-radius:10px;padding:11px 13px}
 input:focus,textarea:focus{outline:none;border-color:var(--fg)}
 .sugg{border-radius:10px;box-shadow:0 12px 30px -12px #0003}
 .btn{background:var(--fg);color:var(--bg);border-radius:10px;font-weight:500}
@@ -967,6 +967,8 @@ nav button.nudge::after{content:"";position:absolute;top:6px;left:50%;margin-lef
     <img class="l-logo sm" src="icon-512.png" alt="">
     <h1>¡Hola! ¿Cómo te llamas?</h1>
     <input type="text" id="obName" placeholder="Tu nombre" maxlength="30" autocomplete="given-name">
+    <div class="label">¿Cuándo es tu cumple? 🎂</div>
+    <input type="date" id="obBday" autocomplete="bday">
     <div class="label">¿Cómo quieres que te hable la app?</div>
     <div class="obg" id="obGen">
       <button data-g="f" aria-pressed="true"><b>En femenino</b><small>«Hoy estás cansada»</small></button>
@@ -1057,6 +1059,7 @@ nav button.nudge::after{content:"";position:absolute;top:6px;left:50%;margin-lef
     <button class="aback" aria-label="Volver a Ajustes">‹ Ajustes</button><h1>Tu cuenta</h1>
     <div class="card"><p class="note" id="accEmail"></p>
       <div class="label">Nombre</div><input type="text" id="setName" maxlength="30">
+      <div class="label">Cumpleaños</div><input type="date" id="setBday">
       <div class="label">Cómo te habla la app</div>
       <div class="seg" id="setGen"><button data-g="f">Femenino</button><button data-g="m">Masculino</button><button data-g="n">Neutro</button></div>
 </div>
@@ -1652,7 +1655,7 @@ function renderAjustes(){
   document.getElementById("remindTest").hidden=!REMIND_ON;
   document.getElementById("remindNote").textContent = REMIND_ON ? `Activado: te aviso a las ${db.remindAt} si aún no has rellenado el día.` : (isIOS&&!standalone ? "En iPhone, instala primero la app (Compartir → Añadir a pantalla de inicio) para poder recibir avisos." : "Te mando una notificación a esta hora si aún no has rellenado el día.");
   document.getElementById("accEmail").textContent=USER?USER.email:"";
-  document.getElementById("setName").value=NAME;
+  document.getElementById("setName").value=NAME; document.getElementById("setBday").value=(PROFILE&&PROFILE.birthday)||"";
   document.querySelectorAll("#setGen button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.g===GEN));
   const curT=(()=>{ try{ return localStorage.getItem("mood-theme")||"auto"; }catch(e){ return "auto"; } })();
   document.querySelectorAll("#themes button").forEach(b=>{ b.setAttribute("aria-pressed",b.dataset.t===curT); b.onclick=()=>{ setTheme(b.dataset.t); renderAjustes(); }; });
@@ -1775,6 +1778,7 @@ document.getElementById("devAmuClear").onclick=async()=>{
       const [a,b]=col(pickK); const {error}=await sb.rpc("dev_add_amulet",{target:u.id,p_year:y,p_key:pickK,p_c1:a,p_c2:b});
       if(error) return toast("Error: "+error.message); toast(`Amuleto ${y} añadido`); pick(u); }; }
   q.oninput=paintList; paintList(); setTimeout(()=>q.focus(),200); };
+document.getElementById("setBday").onchange=e=>{ const v=e.target.value; if(!v||new Date(v)>=new Date()) return toast("Esa fecha no cuadra"); patchProfile({birthday:v}); toast("Cumpleaños guardado 🎂"); };
 document.getElementById("setName").onchange=e=>{ const v=e.target.value.trim(); if(!v){ e.target.value=NAME; return; } NAME=v; saveProfile(); toast("Nombre guardado"); };
 document.querySelectorAll("#setGen button").forEach(b=>b.onclick=()=>{ GEN=b.dataset.g; applyGender(); saveProfile(); renderAjustes(); toast("Guardado"); });
 const addP=()=>{ const i=document.getElementById("addPerson"), v=i.value.trim(); if(!v) return;
@@ -1815,7 +1819,7 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; co
 document.getElementById("installBtn").onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; document.getElementById("installCard").hidden=true; };
 
 // ================= MOODRECAP (en recap.js, se carga aparte) =================
-const APPV="70";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
+const APPV="71";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
 let _recapP=null;
 function loadRecap(){ if(window.openRecapReal) return Promise.resolve();
   return _recapP||(_recapP=new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src="recap.js?v="+APPV; s.onload=ok; s.onerror=()=>{ _recapP=null; s.remove(); ko(); }; document.head.appendChild(s); })); }
@@ -2230,7 +2234,9 @@ function showOnboarding(){
   showScreen("onboard"); let g=GEN||"f";
   const meta=(USER&&USER.user_metadata)||{}; const n=document.getElementById("obName"); n.value=NAME||(meta.full_name||meta.name||"").split(" ")[0]||"";
   document.querySelectorAll("#obGen button").forEach(b=>{ b.setAttribute("aria-pressed",b.dataset.g===g); b.onclick=()=>{ g=b.dataset.g; document.querySelectorAll("#obGen button").forEach(x=>x.setAttribute("aria-pressed",x===b)); }; });
-  document.getElementById("obGo").onclick=async()=>{ const v=n.value.trim(); if(!v){ toast("Escribe tu nombre"); n.focus(); return; } NAME=v; GEN=g; await saveProfile(); enterApp(); };
+  document.getElementById("obGo").onclick=async()=>{ const v=n.value.trim(); if(!v){ toast("Escribe tu nombre"); n.focus(); return; } const bd=document.getElementById("obBday").value; if(!bd){ toast("Dinos cuándo es tu cumple"); document.getElementById("obBday").focus(); return; }
+    if(new Date(bd)>=new Date()||bd<"1900-01-02"){ toast("Esa fecha no cuadra"); return; }
+    NAME=v; GEN=g; await saveProfile(); await patchProfile({birthday:bd}); enterApp(); };
 }
 // al volver a la app (estaba en segundo plano), recarga tus datos si hace más de un minuto: así ves los cambios sin cerrarla
 document.addEventListener("visibilitychange",async()=>{ if(document.hidden||!USER||!sb||Date.now()-LAST_LOAD<6e4) return;
