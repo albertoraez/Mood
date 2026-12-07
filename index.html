@@ -839,7 +839,7 @@ nav button.nudge::after{content:"";position:absolute;top:6px;left:50%;margin-lef
 @keyframes bdFall{to{transform:translateY(110vh) rotate(var(--r))}}
 .bcard{position:relative;display:flex;flex-direction:column;align-items:center;gap:16px;max-width:360px;animation:bdPop .7s cubic-bezier(.2,1.5,.4,1) .15s both}
 @keyframes bdPop{from{transform:scale(.6) translateY(40px);opacity:0}}
-.bchar{position:relative;width:150px;height:150px;animation:bdBob 2.4s ease-in-out .9s infinite;transform-origin:50% 100%}
+.bchar{position:relative;width:190px;height:190px;animation:bdBob 2.4s ease-in-out .9s infinite;transform-origin:50% 100%}
 .bchar img{width:100%;height:100%;filter:drop-shadow(0 14px 30px #0008)}
 .bhat{position:absolute;width:62px;left:50%;top:-50px;margin-left:-26px;transform:rotate(12deg);filter:drop-shadow(0 4px 8px #0006)}
 @keyframes bdBob{50%{transform:translateY(-8px) rotate(-3deg)}}
@@ -849,6 +849,15 @@ nav button.nudge::after{content:"";position:absolute;top:6px;left:50%;margin-lef
 .bthanks{background:#fffbe8;color:#1a1200}
 .bdaynote{display:flex;align-items:center;gap:12px;width:100%;border:0;text-align:left;font:inherit;color:#2a1d00;background:linear-gradient(120deg,#ffd23f,#ffb0c8);border-radius:20px;padding:12px 16px;margin:4px 0 12px;cursor:pointer;animation:paneIn .3s ease}
 .bdaynote b{display:block;font-weight:850}.bdaynote small{font-weight:650;opacity:.75}.bn-i{font-size:1.8rem}
+.mascot{display:block;pointer-events:none;user-select:none}
+.mascot.wave{width:132px;height:132px;margin:0 auto 6px;animation:mWave 2.6s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes mWave{0%,100%{transform:rotate(0)}20%{transform:rotate(-6deg)}40%{transform:rotate(4deg)}60%{transform:rotate(-3deg)}}
+.mascot.inbar{width:54px;height:54px;margin:-8px 4px -8px -6px;flex:none;animation:bdBob 2.6s ease-in-out infinite}
+.mascot.inrow{width:46px;height:46px;flex:none;margin:-4px 0}
+.mempty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:10px 0}.mempty .mascot{width:120px;height:120px;opacity:.95}
+.mhero{display:flex;justify-content:center;margin:4px 0 -6px}.mhero .mascot{width:120px;height:120px;animation:mBreath 4s ease-in-out infinite}
+@keyframes mBreath{50%{transform:scale(1.04) translateY(-2px)}}
+.bchar img{width:100%;height:100%;object-fit:contain}
 .tile{position:relative;border:0;border-radius:20px;padding:14px 14px 12px;min-height:128px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:3px;cursor:pointer;overflow:hidden;font:inherit;transition:transform .15s}
 .tile:active{transform:scale(.97)}
 .tile::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 0%,#fff6,transparent 55%);pointer-events:none}
@@ -988,7 +997,7 @@ nav button.nudge::after{content:"";position:absolute;top:6px;left:50%;margin-lef
 
 <div id="onboard" class="landing" hidden>
   <div class="ob">
-    <img class="l-logo sm" src="icon-512.png" alt="">
+    <img class="mascot wave" src="mascot/hola.webp" alt="" aria-hidden="true">
     <h1>¡Hola! ¿Cómo te llamas?</h1>
     <input type="text" id="obName" placeholder="Tu nombre" maxlength="30" autocomplete="given-name">
     <div class="label">¿Cuándo es tu cumple? 🎂</div>
@@ -1102,6 +1111,7 @@ nav button.nudge::after{content:"";position:absolute;top:6px;left:50%;margin-lef
   </div>
   <div class="apane" data-pane="avisos" hidden>
     <button class="aback" aria-label="Volver a Ajustes">‹ Ajustes</button><h1>Recordatorio</h1>
+    <div class="mhero"><img class="mascot " src="mascot/dormido.webp" alt="" aria-hidden="true"></div>
     <div class="card">
       <p class="note" id="remindNote">Te mando una notificación a esta hora si aún no has rellenado el día.</p>
       <input type="time" id="remindAt">
@@ -1379,7 +1389,7 @@ function renderRecapSlot(){
   const w = recapWindow(), slot = document.getElementById("recapSlot");
   if(!w.enough&&!IS_DEV){ slot.innerHTML=""; return; }   // sin 30 días apuntados no se ve nada
   if(w.open){
-    slot.innerHTML = `<button class="recapbar" id="openRecap"><span><b>Tu MoodRecap ${w.y} está listo</b><small>Disponible hasta el ${dayMes(w.end)}</small></span><span class="go">Abrir</span></button>`;
+    slot.innerHTML = `<button class="recapbar" id="openRecap"><img class="mascot inbar" src="mascot/estrellas.webp" alt="" aria-hidden="true"><span><b>Tu MoodRecap ${w.y} está listo</b><small>Disponible hasta el ${dayMes(w.end)}</small></span><span class="go">Abrir</span></button>`;
     document.getElementById("openRecap").onclick = openRecap;
   } else if(w.before && w.daysTo<=30){
     const when = w.daysTo<=0 ? `Hoy a las ${hhmm(w.start)}` : w.daysTo===1 ? `Mañana a las ${hhmm(w.start)}` : `Llega en ${w.daysTo} días, el ${dayMes(w.start)}`;
@@ -1727,7 +1737,7 @@ function holdInfo(el,html){
 async function paintAmulets(){ const g=document.getElementById("amuGrid");
   if(!sb||!USER){ g.innerHTML=""; return; } g.innerHTML='<p class="note">Cargando…</p>';
   const {data}=await sb.from("amulets").select("year,key,c1,c2").order("year",{ascending:false});
-  if(!data||!data.length){ g.innerHTML='<p class="note amuempty">Aún no tienes ninguno. Tu primer amuleto llega con tu MoodRecap.</p>'; return; }
+  if(!data||!data.length){ g.innerHTML='<div class="mempty"><img class="mascot " src="mascot/calma.webp" alt="" aria-hidden="true"><p class="note">Aún no tienes ninguno. Tu primer amuleto llega con tu MoodRecap.</p></div>'; return; }
   try{ await loadRecap(); }catch(e){ g.innerHTML='<p class="note">No se han podido cargar. Revisa tu conexión.</p>'; return; }
   g.innerHTML=data.map((a,k)=>{ const n=archInfo(a.key); return `<button class="amucell" data-k="${k}">${AMU.svg(a.key,a.c1,a.c2,false)}<b>${esc(n[0])}</b><small>${a.year}</small></button>`; }).join("");
   g.querySelectorAll(".amucell").forEach(b=>{ const a=data[+b.dataset.k], n=archInfo(a.key); holdInfo(b,()=>`<small>${a.year}</small><b>${esc(n[0])}</b><span>${esc(n[1])}</span><p>${esc(n[2])}</p>`); }); }
@@ -1853,7 +1863,7 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; co
 document.getElementById("installBtn").onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; document.getElementById("installCard").hidden=true; };
 
 // ================= MOODRECAP (en recap.js, se carga aparte) =================
-const APPV="72";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
+const APPV="73";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
 let _recapP=null;
 function loadRecap(){ if(window.openRecapReal) return Promise.resolve();
   return _recapP||(_recapP=new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src="recap.js?v="+APPV; s.onload=ok; s.onerror=()=>{ _recapP=null; s.remove(); ko(); }; document.head.appendChild(s); })); }
@@ -2043,7 +2053,7 @@ function linkSuggestion(){
   return null; }
 function paintLinkSuggestion(){
   const box=document.getElementById("linkSug"), s=linkSuggestion(); if(!box) return; box.hidden=!s; if(!s) return;
-  box.innerHTML=`<span class="pdot" style="${friendDot(s.f)}"></span><span class="ls"><b>¿«${esc(s.n)}» de Tu gente es ${nmOf(s.f)}?</b><small>@${esc(s.f.handle)} · así sabrás cuántas veces habéis quedado</small></span>
+  box.innerHTML=`<img class="mascot inrow" src="mascot/guino.webp" alt="" aria-hidden="true"><span class="ls"><b>¿«${esc(s.n)}» de Tu gente es ${nmOf(s.f)}?</b><small>@${esc(s.f.handle)} · así sabrás cuántas veces habéis quedado</small></span>
     <span class="acts"><button class="mini ok" id="lsYes">Sí</button><button class="mini" id="lsNo">No</button></span>`;
   document.getElementById("lsYes").onclick=()=>{ setLink(s.n,s.f.id); toast(`${s.n} vinculado`); paintLinkSuggestion(); };
   document.getElementById("lsNo").onclick=()=>{ let k=[]; try{ k=JSON.parse(localStorage.getItem("mood-linkskip")||"[]"); }catch(e){} k.push(s.f.id+"|"+s.n); try{ localStorage.setItem("mood-linkskip",JSON.stringify(k)); }catch(e){} paintLinkSuggestion(); };
@@ -2267,7 +2277,7 @@ function bdayCelebrate(){ if(!isBday(today)) return; const key="mood-bday-"+toda
   const host=document.createElement("div"); host.className="bdayfx";
   const cols=["#ffd23f","#ff8db0","#6aa2f0","#86e0b0","#b07cff","#ff955a"];
   host.innerHTML=`<div class="bconf">${[...Array(60)].map((_,k)=>`<i style="left:${Math.random()*100}%;background:${cols[k%cols.length]};animation-duration:${2.6+Math.random()*2.4}s;animation-delay:${-Math.random()*4}s;--r:${Math.random()*720-360}deg;width:${5+Math.random()*5}px"></i>`).join("")}</div>
-    <div class="bcard"><div class="bchar"><svg class="bhat" viewBox="0 0 60 64" aria-hidden="true"><defs><linearGradient id="bh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b07cff"/><stop offset="1" stop-color="#ff5c93"/></linearGradient></defs><path d="M30 6 8 60h44z" fill="url(#bh)"/><path d="M19 34l8 3M25 22l8 3M14 48l10 3M34 42l9 3" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/><circle cx="30" cy="6" r="6" fill="#ffd23f"/></svg><img src="icon-512.png" alt=""></div>
+    <div class="bcard"><div class="bchar"><img src="mascot/fiesta.webp" alt=""></div>
       <div class="bbub"><b>¡Feliz cumple${NAME?", "+esc(NAME):""}! 🎂</b>Hoy es tu día. Que esté lleno de gente bonita y de esos momentos que dan ganas de apuntar «Genial». ¡Disfrútalo mucho!</div>
       <button class="btn bthanks">¡Gracias! 🎉</button></div>`;
   document.body.appendChild(host); try{ navigator.vibrate&&navigator.vibrate([30,60,30]); }catch(e){}
