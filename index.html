@@ -771,6 +771,13 @@ nav .ndot{top:6px!important;right:calc(50% - 20px)!important}
 .amulet .tw{animation:amTw 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes amTw{50%{opacity:.35;transform:scale(.7)}}
 .amulet .spin{animation:spin 6s linear infinite;transform-origin:0 0}
 #recap .archlong{font-size:.98rem;line-height:1.45;opacity:.88;max-width:34ch}
+.famu{border:0;background:none;padding:0;width:52px;height:64px;flex:none;cursor:pointer;margin:-6px 6px 0 auto}
+.famu svg{width:100%;height:100%;filter:drop-shadow(0 4px 10px #0006)}
+.famutxt{background:var(--surface);border-radius:16px;padding:10px 14px;margin:4px 0 10px;display:flex;flex-direction:column;gap:2px;animation:paneIn .25s ease}
+.famutxt span{color:var(--muted);font-size:.9rem}
+.amugrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.amucell{border:0;background:var(--surface);border-radius:20px;padding:12px 8px;color:var(--fg);font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.amucell svg{width:100px;height:124px}.amucell b{font-weight:800;line-height:1.15;text-align:center}.amucell small{color:var(--muted);font-weight:700}
 .tile{position:relative;border:0;border-radius:20px;padding:14px 14px 12px;min-height:128px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:3px;cursor:pointer;overflow:hidden;font:inherit;transition:transform .15s}
 .tile:active{transform:scale(.97)}
 .tile::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 0%,#fff6,transparent 55%);pointer-events:none}
@@ -991,6 +998,7 @@ nav .ndot{top:6px!important;right:calc(50% - 20px)!important}
     <button class="arow" data-sub="tema"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16"/></svg><span><b>Apariencia</b><small>Tema de colores</small></span><i aria-hidden="true">›</i></button>
     <button class="arow" data-sub="gente"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="3.2"/><circle cx="16.5" cy="10" r="2.6"/><path d="M3.5 19c1-3 3-4.6 5.5-4.6S13.5 16 14.5 19M14 15.2c2.6-.6 5 .6 6.2 3.8"/></svg><span><b>Tu gente</b><small>Las personas que apuntas</small></span><i aria-hidden="true">›</i></button>
     <button class="arow" data-sub="avisos"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span><b>Recordatorio</b><small>Notificación diaria</small></span><i aria-hidden="true">›</i></button>
+    <button class="arow" data-sub="amuletos"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4"/><circle cx="12" cy="7.5" r="1.5"/><path d="M12 9.5 18.5 14 12 22 5.5 14z"/></svg><span><b>Tus amuletos</b><small>Uno por cada MoodRecap</small></span><i aria-hidden="true">›</i></button>
     <button class="arow" data-sub="recap" id="recapRow"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="9" width="16" height="11" rx="2"/><path d="M3 9h18M12 9v11M12 9c-2-4-6-4-6-1.5S10 9 12 9c2 0 6 1 6-1.5S14 5 12 9"/></svg><span><b>MoodRecap</b><small>Tu resumen del año</small></span><i aria-hidden="true">›</i></button>
     <button class="arow" data-sub="datos"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></svg><span><b>Tus datos</b><small>Descargar o borrar tu cuenta</small></span><i aria-hidden="true">›</i></button>
     <button class="arow" data-sub="dev" id="devRow" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 8 4.5 12l4 4M15.5 8l4 4-4 4"/></svg><span><b>Modo desarrollador</b><small>Solo para tu cuenta</small></span><i aria-hidden="true">›</i></button>
@@ -1028,6 +1036,11 @@ nav .ndot{top:6px!important;right:calc(50% - 20px)!important}
   <div class="apane" data-pane="recap" hidden>
     <button class="aback" aria-label="Volver a Ajustes">‹ Ajustes</button><h1>MoodRecap</h1>
     <div class="card" id="recapCard"><p class="note" id="recapNote">Tu resumen del año se abre el 7 de diciembre a las 11:00 y puedes verlo hasta el 21.</p></div>
+  </div>
+  <div class="apane" data-pane="amuletos" hidden>
+    <button class="aback" aria-label="Volver a Ajustes">‹ Ajustes</button><h1>Tus amuletos</h1>
+    <p class="note">Cada año, tu MoodRecap te da el amuleto de tu tipo de persona. Aquí se van guardando para que veas cómo cambias. Tus amigos ven el más reciente en tu ficha.</p>
+    <div class="amugrid" id="amuGrid"></div><div class="card" id="amuInfo" hidden></div>
   </div>
   <div class="apane" data-pane="datos" hidden>
     <button class="aback" aria-label="Volver a Ajustes">‹ Ajustes</button><h1>Tus datos</h1>
@@ -1136,7 +1149,9 @@ const cacheKey=()=>"mood-cache-"+(USER?USER.id:"");
 function persist(){ try{ localStorage.setItem(cacheKey(),JSON.stringify({db,PROFILE})); }catch(e){} }
 function applyProfile(){ if(PROFILE){ if(PROFILE.theme) setTheme(PROFILE.theme,false); db.people=PROFILE.people||[]; db.remindAt=PROFILE.remind_at||"22:00"; GEN=PROFILE.gender||"f"; NAME=PROFILE.name||""; REMIND_ON=!!PROFILE.remind_on; LINKS=PROFILE.people_links||{}; SHOW_PERIOD=!!PROFILE.show_period; } applyGender(); }
 function applyGender(){ [...EMOS,...PHYS].forEach(e=>{ if(!e.base) e.base=e.n; e.n=gx(e.base); }); }
+let LAST_LOAD=0;
 async function loadAll(){
+  LAST_LOAD=Date.now();
   const [{data:prof,error:pe}]=await Promise.all([sb.from("profiles").select("*").eq("id",USER.id).maybeSingle(),loadRecapCfg().catch(()=>{})]); if(pe) throw pe;
   PROFILE=prof||null;
   let all=[],from=0;
@@ -1556,7 +1571,14 @@ document.getElementById("demoRecap").onclick=openRecap;
 const AJ=document.getElementById("v-ajustes");
 function openSub(k,push=true){ AJ.querySelectorAll(".apane").forEach(p=>p.hidden=p.dataset.pane!==k); AJ.classList.add("sub"); window.scrollTo(0,0); if(push) history.pushState({sub:k},""); }
 function closeSub(){ if(!AJ.classList.contains("sub")) return; AJ.classList.remove("sub"); AJ.querySelectorAll(".apane").forEach(p=>p.hidden=true); window.scrollTo(0,0); }
-AJ.querySelectorAll(".arow").forEach(b=>b.onclick=()=>openSub(b.dataset.sub));
+AJ.querySelectorAll(".arow").forEach(b=>b.onclick=()=>{ openSub(b.dataset.sub); if(b.dataset.sub==="amuletos") paintAmulets(); });
+async function paintAmulets(){ const g=document.getElementById("amuGrid"), info=document.getElementById("amuInfo"); info.hidden=true;
+  if(!sb||!USER){ g.innerHTML=""; return; } g.innerHTML='<p class="note">Cargando…</p>';
+  const {data}=await sb.from("amulets").select("year,key,c1,c2").order("year",{ascending:false});
+  if(!data||!data.length){ g.innerHTML='<p class="note amuempty">Aún no tienes ninguno. Tu primer amuleto llega con tu MoodRecap.</p>'; return; }
+  try{ await loadRecap(); }catch(e){ g.innerHTML='<p class="note">No se han podido cargar. Revisa tu conexión.</p>'; return; }
+  g.innerHTML=data.map((a,k)=>{ const n=archInfo(a.key); return `<button class="amucell" data-k="${k}">${AMU.svg(a.key,a.c1,a.c2,false)}<b>${esc(n[0])}</b><small>${a.year}</small></button>`; }).join("");
+  g.querySelectorAll(".amucell").forEach(b=>b.onclick=()=>{ const a=data[+b.dataset.k], n=archInfo(a.key); info.hidden=false; info.innerHTML=`<h2>${esc(n[0])} · ${a.year}</h2><p style="font-weight:700;margin:0 0 6px">${esc(n[1])}</p><p class="note" style="margin:0">${esc(n[2])}</p>`; info.scrollIntoView({behavior:"smooth",block:"nearest"}); }); }
 AJ.querySelectorAll(".aback").forEach(b=>b.onclick=()=>{ if(history.state&&history.state.sub) history.back(); else closeSub(); });
 window.addEventListener("popstate",()=>closeSub());
 // --- Desarrollador: fechas del MoodRecap para todo el mundo ---
@@ -1618,7 +1640,7 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; co
 document.getElementById("installBtn").onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; document.getElementById("installCard").hidden=true; };
 
 // ================= MOODRECAP (en recap.js, se carga aparte) =================
-const APPV="51";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
+const APPV="53";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
 let _recapP=null;
 function loadRecap(){ if(window.openRecapReal) return Promise.resolve();
   return _recapP||(_recapP=new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src="recap.js?v="+APPV; s.onload=ok; s.onerror=()=>{ _recapP=null; s.remove(); ko(); }; document.head.appendChild(s); })); }
@@ -1640,9 +1662,10 @@ function friendDot(f){ const em=f.last_emos&&Object.keys(f.last_emos).length?f.l
 function friendMood(f){ const em=f.last_emos&&Object.keys(f.last_emos).length?Object.entries(f.last_emos).sort((a,b)=>b[1]-a[1]).map(([i])=>emoNameG(i,f.gender)).slice(0,2).join(" + "):(f.last_phys&&f.last_phys.length?f.last_phys.map(i=>emoNameG(i,f.gender)).join(" + "):"");
   return em?`${em} · ${whenTxt(f.last_day)}`:"Aún no ha registrado nada"; }
 async function loadSocial(){ if(!sb||!USER) return;
-  const [{data,error},wk]=await Promise.all([sb.rpc("social_overview"),sb.rpc("social_week")]); if(error){ toast("No se ha podido cargar Social"); return; }
+  const [{data,error},wk,am]=await Promise.all([sb.rpc("social_overview"),sb.rpc("social_week"),sb.rpc("friend_amulets")]); if(error){ toast("No se ha podido cargar Social"); return; }
   const W=Object.fromEntries(((wk&&wk.data)||[]).map(r=>[r.id,r]));
-  data.forEach(r=>{ const w=W[r.id]; r.wdays=w?w.ndays:0; r.week=w?Object.fromEntries(Object.entries(w.week||{}).filter(([id])=>emo(id)).map(([id,v])=>[id,+v])):{}; });
+  const AM=Object.fromEntries(((am&&am.data)||[]).map(r=>[r.id,r]));
+  data.forEach(r=>{ r.amu=AM[r.id]||null; const w=W[r.id]; r.wdays=w?w.ndays:0; r.week=w?Object.fromEntries(Object.entries(w.week||{}).filter(([id])=>emo(id)).map(([id,v])=>[id,+v])):{}; });
   // Ignora emociones que esta versión de la app no conoce, para que nada se rompa al pintar
   data.forEach(r=>{ if(r.last_emos) r.last_emos=Object.fromEntries(Object.entries(r.last_emos).filter(([id])=>emo(id))); });
   SOC={friends:data.filter(r=>r.kind==="friend"),received:data.filter(r=>r.kind==="received"),sent:data.filter(r=>r.kind==="sent")};
@@ -1861,13 +1884,17 @@ function openFriend(f){ if(!f) return;
     <div class="head fhead"><div><h1 id="fTitle">${esc(f.alias||f.name)}</h1><div class="fsub" id="fSub">${f.alias?esc(f.name)+" · ":""}@${esc(f.handle)}</div>
       <button class="aliasbtn" id="aliasToggle">${f.alias?"Cambiar alias":"Añadir alias"}</button>
       <div class="aliasbox" id="aliasBox" hidden><input type="text" id="aliasIn" maxlength="30" value="${esc(f.alias||"")}" placeholder="Alias para ${esc(f.name)}"><button class="btn" id="aliasSave">Guardar</button>${f.alias?`<button class="aliasclr" id="aliasClr">Quitar alias</button>`:""}<p class="note">Solo lo ves tú.</p></div></div>
-      <button class="iconbtn" id="closeSheet" aria-label="Cerrar">✕</button></div>
+      ${f.amu?`<button class="famu" id="fAmu" aria-label="Ver su amuleto"></button>`:""}<button class="iconbtn" id="closeSheet" aria-label="Cerrar">✕</button></div>
+    ${f.amu?`<div class="famutxt" id="fAmuTxt" hidden></div>`:""}
     <div class="fhero${hasMood(f)?"":" empty"}" style="background:${hasMood(f)?gradient(f.last_emos,135):"var(--sunk)"}"><div class="label">Su última emoción · ${f.last_day?whenTxt(f.last_day):"sin registros"}</div><div class="orbtxt">${esc(hasMood(f)?Object.entries(f.last_emos).sort((a,b)=>b[1]-a[1]).map(([id])=>emoNameG(id,f.gender)).join(" + "):"Aún no ha registrado nada")}</div></div>
     <div class="wkline">${weekOrb(f,"big")}<div><div class="label">Sus últimos 7 días</div><p>${esc(weekLine(f))}</p></div></div>
     ${hasMood(f)&&RXS.ok?`<div class="card"><h2>Reacciona</h2><div class="rx" id="fRx">${rxPills(f.id+"|"+f.last_day,RXS.sent[f.id+"|"+f.last_day])}</div><div class="rxtot" id="fRxTot" ${rxTotal(f.id+"|"+f.last_day)?"":"hidden"}>${pplTxt(rxTotal(f.id+"|"+f.last_day))}</div></div>`:""}
     <div id="linkCard">${linkCardHTML(f)}</div>
     <button class="btn ghost wide" id="unfriend">Quitar de amigos</button></div></div>`;
   const close=()=>{ host.innerHTML=""; paintSocialLive(); };
+  if(f.amu){ const ab=document.getElementById("fAmu"), at=document.getElementById("fAmuTxt");
+    loadRecap().then(()=>{ ab.innerHTML=AMU.svg(f.amu.key,f.amu.c1,f.amu.c2,false); const n=archInfo(f.amu.key,f.gender);
+      ab.onclick=()=>{ at.hidden=!at.hidden; at.innerHTML=`<b>Su amuleto ${f.amu.year}: ${esc(n[0])}</b><span>${esc(n[1])}</span>`; }; }).catch(()=>ab.remove()); }
   document.getElementById("closeSheet").onclick=close; document.getElementById("sheetBg").onclick=e=>{ if(e.target.id==="sheetBg") close(); };
   const refreshLink=()=>{ document.getElementById("linkCard").innerHTML=linkCardHTML(f); bindLinkCard(f,refreshLink); };
   bindLinkCard(f,refreshLink);
@@ -2020,6 +2047,10 @@ function showOnboarding(){
   document.querySelectorAll("#obGen button").forEach(b=>{ b.setAttribute("aria-pressed",b.dataset.g===g); b.onclick=()=>{ g=b.dataset.g; document.querySelectorAll("#obGen button").forEach(x=>x.setAttribute("aria-pressed",x===b)); }; });
   document.getElementById("obGo").onclick=async()=>{ const v=n.value.trim(); if(!v){ toast("Escribe tu nombre"); n.focus(); return; } NAME=v; GEN=g; await saveProfile(); enterApp(); };
 }
+// al volver a la app (estaba en segundo plano), recarga tus datos si hace más de un minuto: así ves los cambios sin cerrarla
+document.addEventListener("visibilitychange",async()=>{ if(document.hidden||!USER||!sb||Date.now()-LAST_LOAD<6e4) return;
+  if(!document.getElementById("recap")?.hidden) return;
+  try{ await loadAll(); if(typeof view!=="undefined"&&view!=="hoy") show(view); else if(typeof renderCal==="function") renderCal(); }catch(e){} });
 let starting=false;
 async function startWith(user){
   if(starting||USER) return; starting=true; USER=user; IS_DEV=(user.email||"").toLowerCase()===DEV_EMAIL;

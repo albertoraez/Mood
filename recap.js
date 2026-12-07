@@ -12,7 +12,7 @@ const TYPES={
   LT:["Energía Inagotable","Mil ideas, mil planes y una cabeza que nunca descansa.","Tu cabeza va siempre un paso por delante y tu agenda, dos. Vives con las pilas cargadas y mil cosas a la vez, y aun así te lo pasas bien. Solo recuerda que hasta el sol se pone cada día."],
   FL:["Pasión Andante","Sientes todo intensamente. Cuando algo te importa, se nota.","Contigo no hay términos medios: lo que te gusta, te encanta, y lo que te importa, lo defiendes. Este año has sentido a lo grande, para bien y para no tan bien, y eso te hace más viv{a} que nadie."],
   LN:["Corazón de Arcoíris","Has aprendido a encontrar luz incluso en tus días más complicados.","Ha habido días grises, y no los has escondido. Pero cada vez que ha llovido, has vuelto a encontrar la luz. Eso no es suerte: es una forma valiente de mirar la vida."],
-  GG:["Imán Humano","Tu mundo está hecho de personas. Y tú eres hogar para muchas.","Tu mundo está hecho de nombres propios. Las personas que quieres son tu brújula, y tú eres el sitio al que muchas vuelven. Si este año tuviera banda sonora, sonaría a risas compartidas."],
+  GG:["Imán Humano","Tu mundo está hecho de personas. Y tú eres hogar para muchas.","Tu mundo está hecho de nombres propios. Las personas que quieres son tu brújula, y tú eres el sitio al que muchas vuelven. Este año, lo mejor ha tenido nombre y apellidos."],
   CG:["Refugio Emocional","Transmites paz. Contigo la gente puede ser ella misma.","Eres de esas personas con las que el silencio no incomoda. A tu lado la gente baja la guardia, respira y se siente en casa. Este año has sido refugio, y también has sabido rodearte de buenos refugios."],
   GR:["Bicho Querible","Tienes tus rarezas, tus cosas y una personalidad imposible de copiar.","Tienes tus manías, tus rarezas y tu forma muy particular de hacer las cosas. Y aun así, o precisamente por eso, la gente te quiere cerca. Ser imposible de copiar también es una forma de brillar."],
   GT:["Corazón Multitarea","Siempre pendiente de todo el mundo, aunque a veces te olvides de ti.","Siempre estás para todo el mundo: el mensaje a tiempo, el favor de última hora, el «¿qué tal estás?». Este año has cuidado mucho a los demás. Ahora toca que alguien, empezando por ti, te cuide a ti."],
@@ -126,6 +126,8 @@ const AMU=(()=>{
   }
   return {svg};
 })();
+// nombre, frase corta y frase larga de un tipo, con el género de quien lo tiene
+function archInfo(key,gen){ const g=GEN; if(gen) GEN=gen; try{ const t=TYPES[key]||TYPES.GG; return [gx(t[0]),gx(t[1]),gx(t[2]||"")]; } finally{ GEN=g; } }
 function computeRecap(){
   const from=addDays(today,-365);
   const entries = Object.entries(db.days).filter(([k,r])=>{ const d=parse(k); return d>=from && d<=today && Object.keys(r.emos).length; }).sort((a,b)=>a[0]<b[0]?-1:1);
@@ -202,6 +204,8 @@ function openRecapReal(){
   paused=false;
   R=computeRecap();
   if(R.n<10){ toast("Necesitas al menos 10 días registrados para tu recap"); return; }
+  // guarda tu amuleto del año en tu colección (y para que lo vean tus amigos)
+  try{ const ar=archOf(R); if(sb&&USER) sb.from("amulets").upsert({user_id:USER.id,year:R.year,key:ar[4],c1:ar[2],c2:ar[3],updated_at:new Date().toISOString()}).then(()=>{}); }catch(e){}
   slides=buildSlides(); si=0; maxSeen=0;
   const el=document.getElementById("recap"); el.hidden=false;
   el.innerHTML=`<div class="story" id="story"><div class="mesh"><i></i><i></i><i></i><i></i><i></i></div><div class="vign"></div><div class="grain"></div><div class="grain grain2"></div><div class="grain grain3"></div><canvas id="fx"></canvas>
@@ -379,8 +383,8 @@ function buildSlides(){
     for(let d=1;d<=n;d++){ const r=map[iso(new Date(y,m,d))]; cells+=`<i style="${r?`background:${gradient(r.emos,135)};`:""}animation-delay:${1100+d*55}ms"></i>`; }
     const line=best?`<b>${good} de ${days.length}</b> días buenos. Sobre todo te sentiste <b>${D.n.toLowerCase()}</b> ${D.f}.`
                    :`<b>${bad}</b> ${bad===1?"día difícil":"días difíciles"} de ${days.length}. Lo que más sentiste: <b>${D.n.toLowerCase()}</b> ${D.f}.`;
-    return {bg:best?["#0d0716",D.c,"#ffb13d",D.c]:["#06070f","#3a4a7a","#141a33","#5a5e90"], track:best?"euphoric":"dream", fx:"none",
-      reveal:best, revealAt:500, revealColor:D.c, dur:7200, tease:"Mira tu año en curvas",
+    return {bg:best?["#0d0716",D.c,"#ffb13d",D.c]:["#06070f","#3a4a7a","#141a33","#5a5e90"], track:"groove", fx:"none",
+      reveal:false, revealAt:500, revealColor:D.c, dur:7200, tease:"Mira tu año en curvas",
       html:`<div class="k a">${best?"Tu mejor mes":"Tu mes más difícil"}</div>
         <div class="mega${best?"":" quiet"}" style="font-size:clamp(3.4rem,17vw,5.6rem)">${best?slam(cap(MESES[m]),300,80):kin(cap(MESES[m]),300,90)}</div>
         <div class="mgrid">${["L","M","X","J","V","S","D"].map(x=>`<b>${x}</b>`).join("")}${cells}</div>
@@ -635,7 +639,8 @@ async function drawCard(){
   const disp='"Anton", Impact, sans-serif', body='"Manrope", system-ui, sans-serif';
   x.fillStyle="#fff"; x.textAlign="left";
   x.font=`900 40px ${body}`; x.globalAlpha=.85; x.fillText("MOODRECAP "+R.year, 90, 150); x.globalAlpha=1;
-  x.font=`400 116px ${disp}`; x.fillText("Mi año en", 90, 290); x.fillText("emociones", 90, 410);
+  if(NAME){ x.font=`400 116px ${disp}`; x.fillText("El año de", 90, 290); let fs=116; x.font=`400 ${fs}px ${disp}`; while(x.measureText(NAME).width>W-180&&fs>60){ fs-=6; x.font=`400 ${fs}px ${disp}`; } x.fillText(NAME, 90, 410); }
+  else { x.font=`400 116px ${disp}`; x.fillText("Mi año en", 90, 290); x.fillText("emociones", 90, 410); }
   const ox=W/2, oy=700, or=210;
   // el amuleto de tu tipo de persona
   { const g=x.createRadialGradient(ox,oy+40,0,ox,oy+40,360); g.addColorStop(0,ar[2]+"66"); g.addColorStop(1,ar[2]+"00"); x.fillStyle=g; x.fillRect(0,oy-400,W,800);
