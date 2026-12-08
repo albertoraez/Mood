@@ -1276,6 +1276,17 @@ const parse = k => { const [y,m,d]=k.split("-").map(Number); return new Date(y,m
 const cap = s => s[0].toUpperCase()+s.slice(1);
 const norm = s => s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
 const today = new Date(); today.setHours(0,0,0,0);
+// Si la app se queda abierta y pasa la medianoche, «hoy» se actualiza solo (cada minuto y al volver a la app)
+function checkNewDay(){ const n=new Date(); n.setHours(0,0,0,0); if(n.getTime()===today.getTime()) return;
+  const wasToday=typeof editDate!=="undefined"&&editDate&&editDate.getTime()===today.getTime(), oldT=new Date(today);
+  if(typeof flushSave==="function") flushSave();
+  today.setTime(n.getTime());   // misma variable: todo lo que la usa ve el día nuevo
+  if(wasToday) setEditDate(today);   // si estabas en «Hoy», pasas al día nuevo
+  try{ if(typeof calMonth!=="undefined"&&calMonth.getMonth()===oldT.getMonth()&&calMonth.getFullYear()===oldT.getFullYear()) calMonth=new Date(today.getFullYear(),today.getMonth(),1); }catch(e){}
+  try{ if(view==="hoy") renderHoy(); else if(view==="cal") renderCal(); else if(view==="social") paintSocialLive(); renderStreak(); renderRecapSlot(); paintHoyNudge(); }catch(e){} }
+setInterval(checkNewDay,60000);
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkNewDay(); });
+window.addEventListener("focus",checkNewDay);
 const addDays = (d,n)=>{ const x=new Date(d); x.setDate(x.getDate()+n); return x; };
 
 // ================= ALMACENAMIENTO (local en el prototipo) =================
@@ -1954,7 +1965,7 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; co
 document.getElementById("installBtn").onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; document.getElementById("installCard").hidden=true; };
 
 // ================= MOODRECAP (en recap.js, se carga aparte) =================
-const APPV="80";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
+const APPV="81";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
 let _recapP=null;
 function loadRecap(){ if(window.openRecapReal) return Promise.resolve();
   return _recapP||(_recapP=new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src="recap.js?v="+APPV; s.onload=ok; s.onerror=()=>{ _recapP=null; s.remove(); ko(); }; document.head.appendChild(s); })); }
