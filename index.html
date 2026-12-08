@@ -1202,16 +1202,16 @@ const gx=t=>typeof t!=="string"?t:t.replace(/\{a\}|\{Sola\}|\{sola\}|\{acompaña
 // ================= DATOS BASE =================
 const EMOS = [
   {id:"genial",n:"Genial",c:"#ffc53d",f:"🤩",pos:1},
-  {id:"feliz",n:"Feliz",c:"#ffe066",f:"😊",pos:1},
+  {id:"feliz",n:"Feliz",c:"#2f9e63",f:"😊",pos:1},
   {id:"orgullosa",n:"Orgullos{a}",c:"#ffa24c",f:"😎",pos:1},
   {id:"querida",n:"Querid{a}",c:"#ff8db0",f:"🥰",pos:1},
   {id:"tranquila",n:"Tranquil{a}",c:"#86e0b0",f:"😌",pos:1},
-  {id:"normal",n:"Normal",c:"#c6d0bd",f:"🙂",pos:0},
+  {id:"normal",n:"Normal",c:"#a9b8a5",f:"🙂",pos:0},
   {id:"aburrida",n:"Aburrid{a}",c:"#b9b2a6",f:"🥱",pos:0},
   {id:"rara",n:"Rar{a}",c:"#c3a2ff",f:"🤨",pos:0},
   {id:"ansiosa",n:"Ansios{a}",c:"#ff955a",f:"😬",pos:-1},
-  {id:"estresada",n:"Estresad{a}",c:"#e8706a",f:"😵‍💫",pos:-1},
-  {id:"frustrada",n:"Frustrad{a}",c:"#d65a8b",f:"😤",pos:-1},
+  {id:"estresada",n:"Estresad{a}",c:"#b4503f",f:"😵‍💫",pos:-1},
+  {id:"frustrada",n:"Frustrad{a}",c:"#9c2f63",f:"😤",pos:-1},
   {id:"enfadada",n:"Enfadad{a}",c:"#e03b3b",f:"😠",pos:-1},
   {id:"triste",n:"Triste",c:"#6aa2f0",f:"😢",pos:-1},
   {id:"mierda",n:"En la mierda",c:"#5a5e90",f:"💩",pos:-1},
@@ -1494,7 +1494,7 @@ function renderCal(){
       if(has) Object.entries(r.emos).forEach(([id,v])=>tot[id]=(tot[id]||0)+v);
       const physOnly = !has && r && r.phys.length;
       const ph = (has||physOnly) && r.phys.length ? `<span class="phys">${r.phys.map(p=>PHYS.find(x=>x.id===p).i).join("")}</span>` : "";
-      h += `<button class="day ${has||physOnly?"":"empty"} ${k===iso(today)?"today":""}" data-k="${k}" ${dt>today?"disabled":""} style="${has?`background:${watercolor(r.emos)}`:physOnly?"background:repeating-linear-gradient(135deg,var(--sunk) 0 4px,var(--line) 4px 5px)":""}" aria-label="${d} de ${MESES[m]}${has?": "+mixName(r.emos):""}">${d}${ph}</button>`;
+      h += `<button class="day ${has||physOnly?"":"empty"} ${k===iso(today)?"today":""}" data-k="${k}" ${dt>today?"disabled":""} style="${has?`background:${watercolor(r.emos)};color:${inkFor(mainColor(r.emos))==="light"?"#fff":"#141414"}`:physOnly?"background:repeating-linear-gradient(135deg,var(--sunk) 0 4px,var(--line) 4px 5px)":""}" aria-label="${d} de ${MESES[m]}${has?": "+mixName(r.emos):""}">${d}${ph}</button>`;
     }
     h += `</div>`;
     const top = Object.entries(tot).sort((a,b)=>b[1]-a[1]).slice(0,3);
@@ -1528,7 +1528,7 @@ function renderCal(){
     const sum = `<div class="card"><div class="label">El color de cada mes</div><div class="yearstrip">${strip.map(c=>`<span style="background:${c}"></span>`).join("")}</div>
       <div style="display:flex;gap:18px;flex-wrap:wrap;font-weight:800"><span><span style="font-family:var(--display);font-size:1.6rem">${count}</span> días registrados</span><span><span style="font-family:var(--display);font-size:1.6rem">${allW?Math.round(posW/allW*100):0}%</span> emociones buenas</span></div>
       ${top.length?`<div class="monthsum">${top.map(([id])=>`<span class="pill" style="--c:${emo(id).c}"><i></i>${emo(id).n}</span>`).join("")}</div>`:""}</div>`;
-    body.innerHTML = sum + h;
+    body.innerHTML = h;
     body.querySelectorAll(".mini").forEach(b=>b.onclick=()=>{ calMonth=new Date(y,+b.dataset.m,1); calMode="mes"; renderCal(); });
   }
 }
@@ -1914,7 +1914,7 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; co
 document.getElementById("installBtn").onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; document.getElementById("installCard").hidden=true; };
 
 // ================= MOODRECAP (en recap.js, se carga aparte) =================
-const APPV="77";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
+const APPV="78";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
 let _recapP=null;
 function loadRecap(){ if(window.openRecapReal) return Promise.resolve();
   return _recapP||(_recapP=new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src="recap.js?v="+APPV; s.onload=ok; s.onerror=()=>{ _recapP=null; s.remove(); ko(); }; document.head.appendChild(s); })); }
