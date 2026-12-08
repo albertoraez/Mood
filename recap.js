@@ -901,3 +901,71 @@ function sfxImpact(){
   const g=voice(t,.01,.22,{a:.001,rel:1.8,send:.5}); const f=AC.createBiquadFilter(); f.type="highpass"; f.frequency.value=3500; f.connect(g); nz(t,.5,f);
   const sg=voice(t,.05,.45,{a:.005,rel:1.1}); const x=AC.createOscillator(); x.frequency.setValueAtTime(72,t); x.frequency.exponentialRampToValueAtTime(32,t+1.2); x.connect(sg); x.start(t); x.stop(t+1.5);
 }
+
+// ================= MINI RECAP DEL MES (2 stories, solo los días 1 y 2 del mes siguiente) =================
+function monthData(y,m){
+  const ks=Object.keys(db.days).filter(k=>{ const d=parse(k); return d.getFullYear()===y&&d.getMonth()===m&&Object.keys(db.days[k].emos||{}).length; }).sort();
+  const sc=r=>{ let p=0,w=0; Object.entries(r.emos).forEach(([id,v])=>{ if(emo(id)){ w+=v; p+=emo(id).pos*v; } }); return w?p/w:0; };
+  return {ks, sc, good:k=>sc(db.days[k])>0};
+}
+function monthRecapSlides(y,m){
+  const {ks,sc,good}=monthData(y,m), n=ks.length, dim=new Date(y,m+1,0).getDate();
+  const MES=cap(MESES[m]), next=MESES[(m+1)%12], prevD=new Date(y,m-1,1), prevMes=MESES[prevD.getMonth()];
+  const count={}; ks.forEach(k=>{ const t=emoSorted(db.days[k].emos)[0][0]; count[t]=(count[t]||0)+1; });
+  const top=Object.entries(count).sort((a,b)=>b[1]-a[1])[0], T=emo(top[0]);
+  const gp=ks.filter(good).length/n, mode=gp>=.6?"good":gp<=.35?"hard":"mixed";
+  const best=ks.slice().sort((a,b)=>sc(db.days[b])-sc(db.days[a])||Object.keys(db.days[b].emos).length-Object.keys(db.days[a].emos).length);
+  const day=k=>parse(k).getDate(), enames=k=>emoSorted(db.days[k].emos).slice(0,2).map(([id])=>gx(emo(id).n).toLowerCase());
+  const withP=k=>{ const p=(db.days[k].people||[]).filter(x=>x!=="Otros"); return p.length?`, y con ${esc(p[0])}`:""; };
+  // calendario del mes en acuarela
+  const off=(new Date(y,m,1).getDay()+6)%7;
+  const grid=`<div class="mrgrid">${"<i class=\"o\"></i>".repeat(off)}${[...Array(dim)].map((_,d)=>{ const k=iso(new Date(y,m,d+1)), r=db.days[k]; return `<i style="${r&&Object.keys(r.emos||{}).length?`background:${watercolor(r.emos)}`:""}"></i>`; }).join("")}</div>`;
+  const say=(pose,t)=>`<div class="mrsay a d4"><img src="mascot/${pose}.webp" alt=""><div class="mrbub">${t}</div></div>`;
+  const s1 = mode==="hard"
+    ? say("triste",`Ha sido un mes pesado, lo sé. Pero ${best.length>1&&sc(db.days[best[1]])>0?`el <b>${day(best[0])}</b> y el <b>${day(best[1])}</b> hubo luz`:`el <b>${day(best[0])}</b> hubo luz`}, y eso también cuenta 🤍`)
+    : say("carino",`¿Te acuerdas del <b>${day(best[0])}</b>? ${cap(enames(best[0]).join(" y "))}${withP(best[0])}. Fue tu mejor día del mes ✨`);
+  // datos curiosos (o, si fue duro, lo que te sostuvo)
+  const facts=[], pct=a=>Math.round(a*100);
+  const pd=monthData(prevD.getFullYear(),prevD.getMonth());
+  if(pd.ks.length>=5){ const diff=pct(gp)-pct(pd.ks.filter(pd.good).length/pd.ks.length); if(diff>=5) facts.push(`📈 <span class="up">+${diff} %</span> días buenos que en ${prevMes}.`); }
+  const wd={}; ks.forEach(k=>{ const w=parse(k).getDay(); (wd[w]=wd[w]||[]).push(good(k)); });
+  const bw=Object.entries(wd).filter(([,a])=>a.length>=3).map(([w,a])=>[w,a.filter(Boolean).length,a.length]).sort((a,b)=>b[1]/b[2]-a[1]/a[2])[0];
+  if(bw&&bw[1]/bw[2]>=.75&&mode!=="hard") facts.push(`📅 <b>Los ${DIAS[bw[0]].replace(/s$/,"")}s</b> te sentaron de lujo: ${bw[1]} de ${bw[2]} fueron buenos.`);
+  const pp={}; ks.forEach(k=>(db.days[k].people||[]).filter(x=>x!=="Otros").forEach(p=>{ (pp[p]=pp[p]||[]).push(good(k)); }));
+  const bp=Object.entries(pp).filter(([,a])=>a.length>=3).map(([p,a])=>[p,a.filter(Boolean).length/a.length]).sort((a,b)=>b[1]-a[1])[0];
+  if(bp&&bp[1]>=.6) facts.push(mode==="hard"?`🫂 Los días con <b>${esc(bp[0])}</b> fueron los más bonitos del mes.`:(bp[1]>=.99?`🫂 Todos los días con <b>${esc(bp[0])}</b> fueron buenos.`:`🫂 Con <b>${esc(bp[0])}</b>, ${Math.round(bp[1]*10)} de cada 10 días fueron buenos.`));
+  const seen=new Set(); [1,2].forEach(b=>{ const d=new Date(y,m-b,1); monthData(d.getFullYear(),d.getMonth()).ks.forEach(k=>Object.keys(db.days[k].emos).forEach(id=>seen.add(id))); });
+  const sur=ks.find(k=>Object.keys(db.days[k].emos).some(id=>!seen.has(id)&&emo(id)));
+  if(sur&&mode!=="hard"){ const id=Object.keys(db.days[sur].emos).find(x=>!seen.has(x)); facts.push(`🦄 <b>Emoción sorpresa:</b> el ${day(sur)} te sentiste ${gx(emo(id).n).toLowerCase()}.`); }
+  if(mode==="hard"){ const lp=ks.slice().reverse().find(k=>sc(db.days[k])>0); if(lp) facts.push(`🌱 El <b>${day(lp)}</b> volvió a asomar el sol: te sentiste ${enames(lp)[0]}.`);
+    facts.push(`📝 Apuntaste <b>${n} de ${dim} días</b>, incluso los malos. Eso es cuidarse.`); }
+  let run=0,br=0,prev=null; ks.forEach(k=>{ const d=parse(k); run=prev&&Math.round((d-prev)/864e5)===1?run+1:1; br=Math.max(br,run); prev=d; });
+  if(facts.length<4&&br>=5) facts.push(`🔥 <b>${br} días seguidos</b> apuntando sin fallar.`);
+  const aa={}; ks.forEach(k=>(db.days[k].acts||[]).forEach(a=>{ (aa[a]=aa[a]||[]).push(good(k)); }));
+  const ba=Object.entries(aa).filter(([,a])=>a.length>=3).sort((a,b)=>b[1].filter(Boolean).length/b[1].length-a[1].filter(Boolean).length/a[1].length)[0];
+  if(facts.length<4&&ba&&mode!=="hard"){ const A=ACTS.find(x=>x.id===ba[0]); if(A) facts.push(`${A.i} <b>${A.n}</b> fue lo que mejor te sentó este mes.`); }
+  if(!facts.length) facts.push(`📝 Apuntaste <b>${n} de ${dim} días</b>. ¡Bien hecho!`);
+  const closing = mode==="good" ? (top[0]==="querida"?`Un mes con mucho cariño alrededor. Que ${next} siga así 💛`:`¡Qué mes más bonito! Que ${next} siga por este camino 💛`)
+    : mode==="hard" ? `No hace falta que ${next} sea perfecto. Un día bueno detrás de otro. Aquí estaré para apuntarlos contigo 💛`
+    : `Un mes de altibajos, como la vida misma. Quédate con lo bueno y a por ${next} 🌱`;
+  return [
+    {bg:[T.c,emoSorted(Object.fromEntries(Object.entries(count)))[1]?emo(emoSorted(Object.fromEntries(Object.entries(count)))[1][0]).c:T.c],
+     html:`<span class="k a">Tu ${MESES[m]}</span><div class="big a d1">${gx(T.n)}</div><p class="a d2">Tu color del mes: <b>${top[1]} de ${n} días</b>.</p><div class="a d2">${grid}</div>${s1}`},
+    {bg:mode==="hard"?["#5a5e90","#86e0b0"]:[T.c,"#86e0b0"],
+     html:`<span class="k a">${mode==="hard"?"Lo que te sostuvo":"Lo curioso del mes"}</span>${facts.slice(0,4).map((f,i)=>`<div class="mrfact a d${i+1}">${f}</div>`).join("")}${say(mode==="mixed"?"guino":"calma",closing)}`}
+  ];
+}
+function openMonthRecap(y,m){
+  if(monthData(y,m).ks.length<1){ toast("Ese mes no tiene días apuntados"); return; }
+  const S=monthRecapSlides(y,m); let i=0;
+  const host=document.createElement("div"); host.className="mrecap"; document.body.appendChild(host);
+  const close=()=>{ host.classList.add("out"); setTimeout(()=>host.remove(),300); document.removeEventListener("keydown",key); };
+  const key=e=>{ if(e.key==="Escape") close(); if(e.key==="ArrowRight") go(i+1); if(e.key==="ArrowLeft") go(i-1); };
+  const go=k=>{ if(k<0) return; if(k>=S.length) return close(); i=k; const s=S[i];
+    host.innerHTML=`<div class="mrbg"><i style="background:${s.bg[0]}"></i><i style="background:${s.bg[1]}"></i></div><div class="grain"></div>
+      <div class="mrbar">${S.map((_,j)=>`<i class="${j<=i?"on":""}"></i>`).join("")}</div><button class="mrx" aria-label="Cerrar">✕</button>
+      <div class="mrslide">${s.html}</div><button class="mrnext">${i<S.length-1?"Sigue →":"Cerrar"}</button>`;
+    host.querySelector(".mrx").onclick=close; host.querySelector(".mrnext").onclick=()=>go(i+1);
+    host.querySelector(".mrslide").onclick=e=>{ const x=e.clientX/innerWidth; go(x<.3?i-1:i+1); }; };
+  document.addEventListener("keydown",key); go(0);
+}
