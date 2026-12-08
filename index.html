@@ -1284,7 +1284,11 @@ async function saveDayRemote(k,quiet){ persist(); const r=db.days[k]; if(!sb||!U
   const {error}=await sb.from("days").upsert({user_id:USER.id,day:k,emos:r.emos,phys:r.phys,people:r.people,note:r.note,acts:r.acts||[],demo:!!r.demo,updated_at:new Date().toISOString()});
   if(error){ if(!quiet) toast("Sin conexión: lo guardo en cuanto vuelva","triste"); return; }
   const q=PEND(); if(q[k]&&q[k].at<=p[k].at){ delete q[k]; setPend(q); } }
-async function flushPending(){ const p=PEND(); for(const k of Object.keys(p)){ const {at,...r}=p[k]; db.days[k]=r; await saveDayRemote(k,true); } }
+async function deleteDayRemote(k){ delete db.days[k]; persist();
+  const p=PEND(); p[k]={del:true,at:Date.now()}; setPend(p); if(!sb||!USER) return;
+  const {error}=await sb.from("days").delete().eq("user_id",USER.id).eq("day",k);
+  if(!error){ const q=PEND(); if(q[k]&&q[k].del) { delete q[k]; setPend(q); } } }
+async function flushPending(){ const p=PEND(); for(const k of Object.keys(p)){ if(p[k].del){ await deleteDayRemote(k); continue; } const {at,...r}=p[k]; db.days[k]=r; await saveDayRemote(k,true); } }
 // Borrador sin guardar (por si la app se cierra de golpe antes del autoguardado)
 function stashDraft(k){ try{ localStorage.setItem("mood-draft",JSON.stringify({k,d:DRAFTS[k]})); }catch(e){} }
 function restoreDraft(){ try{ const s=JSON.parse(localStorage.getItem("mood-draft")||"null"); localStorage.removeItem("mood-draft"); if(!s||!s.d) return;
@@ -1697,7 +1701,12 @@ document.getElementById("segHoy").onclick=()=>{ setEditDate(today); renderHoy();
 let saveT=null, undoSnap=null, undoT=null;
 function hoyChanged(){ clearTimeout(saveT); const k=iso(editDate); stashDraft(k); paintSaveSt(k, draftDirty(k)?"pending":null); saveT=setTimeout(()=>autoSave(k),2000); }
 function autoSave(k){ clearTimeout(saveT); const d=DRAFTS[k]; if(!d||!draftDirty(k)) return;
-  if(!Object.keys(d.emos).length){ paintSaveSt(k,"need"); return; }   // sin emociones no se guarda el día
+  if(!Object.keys(d.emos).length){   // sin emociones el día no cuenta: si estaba guardado, se borra (calendario, racha y Social)
+    if(!db.days[k]){ paintSaveSt(k,"need"); return; }
+    const prev=JSON.parse(JSON.stringify(db.days[k])); deleteDayRemote(k);
+    undoSnap={k,prev}; clearTimeout(undoT); undoT=setTimeout(()=>{ undoSnap=null; if(view==="hoy"&&iso(editDate)===k) paintSaveSt(k); },6000);
+    try{ localStorage.removeItem("mood-draft"); }catch(e){} paintHoyNudge();
+    if(view==="hoy"&&iso(editDate)===k){ paintSaveSt(k,"cleared"); paintSegDots(); renderStreak&&renderStreak(); } return; }
   const prev=db.days[k]?JSON.parse(JSON.stringify(db.days[k])):null;
   db.days[k]=JSON.parse(JSON.stringify(d)); saveDayRemote(k);
   if(RESCUE_PENDING===k){ try{ localStorage.setItem("mood-rescue",iso(today)); }catch(e){} RESCUE_PENDING=null; setTimeout(()=>toast(`🔥 ¡Racha recuperada! ${streakInfo().n} días`),700); }
@@ -1721,6 +1730,7 @@ function paintSaveSt(k,st){ const el=document.getElementById("saveSt"); if(!el) 
   if(st==="pending") el.innerHTML='<span class="sv pend">Guardando…</span>';
   else if(st==="need") el.innerHTML='<span class="sv need">Elige una emoción para guardar</span>';
   else if(st==="saved") el.innerHTML='<span class="sv ok">✓ Guardado</span><button class="undo" id="undoBtn">Deshacer</button>';
+  else if(st==="cleared") el.innerHTML='<span class="sv empty">Día vaciado</span><button class="undo" id="undoBtn">Deshacer</button>';
   else el.innerHTML = r&&Object.keys(r.emos||{}).length ? '<span class="sv ok">✓ Día guardado</span>' : '<span class="sv empty">Sin rellenar</span>';
   const u=document.getElementById("undoBtn"); if(u) u.onclick=undoSave; }
 function paintSegDots(){ paintHoyNudge(); [["segAyer",addDays(today,-1)],["segHoy",today]].forEach(([id,d])=>{ const b=document.getElementById(id), r=db.days[iso(d)];
@@ -1914,7 +1924,7 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; co
 document.getElementById("installBtn").onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; document.getElementById("installCard").hidden=true; };
 
 // ================= MOODRECAP (en recap.js, se carga aparte) =================
-const APPV="78";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
+const APPV="79";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
 let _recapP=null;
 function loadRecap(){ if(window.openRecapReal) return Promise.resolve();
   return _recapP||(_recapP=new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src="recap.js?v="+APPV; s.onload=ok; s.onerror=()=>{ _recapP=null; s.remove(); ko(); }; document.head.appendChild(s); })); }
