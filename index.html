@@ -896,6 +896,10 @@ nav button.nudge::after{content:"";position:absolute;top:6px;left:50%;margin-lef
 .mrnext{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 24px);border:0;border-radius:999px;background:#fff;color:#111;font:800 1rem var(--body);padding:13px 26px;cursor:pointer}
 .mrecap .a{opacity:0;animation:mIn .7s cubic-bezier(.2,.8,.2,1) var(--dl,0s) forwards}
 .mrecap .d1{--dl:.25s}.mrecap .d2{--dl:.5s}.mrecap .d3{--dl:.75s}.mrecap .d4{--dl:1s}
+.day.bday{box-shadow:0 0 0 2.5px #ffc53d,0 0 0 5px #ff8db066,0 0 18px -2px #ffb703;position:relative;overflow:visible}
+.day.bday::after{content:"🎂";position:absolute;right:-6px;top:-8px;font-size:1.05rem;filter:drop-shadow(0 2px 3px #0004);animation:bdBob 2.6s ease-in-out infinite}
+.day.bday::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at 20% 80%,#ffd23f 0 1.5px,transparent 2px),radial-gradient(circle at 80% 85%,#ff8db0 0 1.5px,transparent 2px),radial-gradient(circle at 55% 70%,#b07cff 0 1.5px,transparent 2px),radial-gradient(circle at 85% 45%,#6aa2f0 0 1.5px,transparent 2px);opacity:.9}
+.mini .g span.bd{box-shadow:0 0 0 1.5px #ffc53d,0 0 6px #ffb703;border-radius:50%}
 .tile{position:relative;border:0;border-radius:20px;padding:14px 14px 12px;min-height:128px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:3px;cursor:pointer;overflow:hidden;font:inherit;transition:transform .15s}
 .tile:active{transform:scale(.97)}
 .tile::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 0%,#fff6,transparent 55%);pointer-events:none}
@@ -1538,7 +1542,7 @@ function renderCal(){
       if(has) Object.entries(r.emos).forEach(([id,v])=>tot[id]=(tot[id]||0)+v);
       const physOnly = !has && r && r.phys.length;
       const ph = (has||physOnly) && r.phys.length ? `<span class="phys">${r.phys.map(p=>PHYS.find(x=>x.id===p).i).join("")}</span>` : "";
-      h += `<button class="day ${has||physOnly?"":"empty"} ${k===iso(today)?"today":""}" data-k="${k}" ${dt>today?"disabled":""} style="${has?`background:${watercolor(r.emos)};color:${inkFor(mainColor(r.emos))==="light"?"#fff":"#141414"}`:physOnly?"background:repeating-linear-gradient(135deg,var(--sunk) 0 4px,var(--line) 4px 5px)":""}" aria-label="${d} de ${MESES[m]}${has?": "+mixName(r.emos):""}">${d}${ph}</button>`;
+      h += `<button class="day ${has||physOnly?"":"empty"} ${k===iso(today)?"today":""} ${isBday(dt)?"bday":""}" data-k="${k}" ${dt>today?"disabled":""} style="${has?`background:${watercolor(r.emos)};color:${inkFor(mainColor(r.emos))==="light"?"#fff":"#141414"}`:physOnly?"background:repeating-linear-gradient(135deg,var(--sunk) 0 4px,var(--line) 4px 5px)":""}" aria-label="${d} de ${MESES[m]}${has?": "+mixName(r.emos):""}">${d}${ph}</button>`;
     }
     h += `</div>`;
     const top = Object.entries(tot).sort((a,b)=>b[1]-a[1]).slice(0,3);
@@ -1560,8 +1564,8 @@ function renderCal(){
         const r=db.days[iso(new Date(y,m,d))];
         if(r && Object.keys(r.emos).length){
           count++; Object.entries(r.emos).forEach(([id,v])=>{ tot[id]=(tot[id]||0)+v; mt[id]=(mt[id]||0)+v; allW+=v; if(emo(id).pos>0) posW+=v; });
-          h += `<span style="background:${mainColor(r.emos)}"></span>`;
-        } else h += `<span></span>`;
+          h += `<span class="${isBday(new Date(y,m,d))?"bd":""}" style="background:${mainColor(r.emos)}"></span>`;
+        } else h += `<span class="${isBday(new Date(y,m,d))?"bd":""}"></span>`;
       }
       h += `</div></button>`;
       const best = Object.entries(mt).sort((a,b)=>b[1]-a[1])[0];
@@ -1965,7 +1969,7 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; co
 document.getElementById("installBtn").onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; document.getElementById("installCard").hidden=true; };
 
 // ================= MOODRECAP (en recap.js, se carga aparte) =================
-const APPV="81";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
+const APPV="82";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
 let _recapP=null;
 function loadRecap(){ if(window.openRecapReal) return Promise.resolve();
   return _recapP||(_recapP=new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src="recap.js?v="+APPV; s.onload=ok; s.onerror=()=>{ _recapP=null; s.remove(); ko(); }; document.head.appendChild(s); })); }
