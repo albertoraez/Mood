@@ -1969,7 +1969,7 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; co
 document.getElementById("installBtn").onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; document.getElementById("installCard").hidden=true; };
 
 // ================= MOODRECAP (en recap.js, se carga aparte) =================
-const APPV="82";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
+const APPV="83";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
 let _recapP=null;
 function loadRecap(){ if(window.openRecapReal) return Promise.resolve();
   return _recapP||(_recapP=new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src="recap.js?v="+APPV; s.onload=ok; s.onerror=()=>{ _recapP=null; s.remove(); ko(); }; document.head.appendChild(s); })); }
@@ -1989,7 +1989,7 @@ function whenTxt(d){ if(!d) return ""; const x=parse(d), diff=Math.round((today-
 function friendDot(f){ const em=f.last_emos&&Object.keys(f.last_emos).length?f.last_emos:null;
   return em?`background:${gradient(em,135)}`:(f.last_phys&&f.last_phys.length?"background:repeating-linear-gradient(135deg,var(--sunk) 0 4px,var(--line) 4px 5px)":"background:var(--sunk)"); }
 function friendMood(f){ const em=f.last_emos&&Object.keys(f.last_emos).length?Object.entries(f.last_emos).sort((a,b)=>b[1]-a[1]).map(([i])=>emoNameG(i,f.gender)).slice(0,2).join(" + "):(f.last_phys&&f.last_phys.length?f.last_phys.map(i=>emoNameG(i,f.gender)).join(" + "):"");
-  return em?`${em} · ${whenTxt(f.last_day)}`:"Aún no ha registrado nada"; }
+  return em?`${em} · ${whenTxt(f.last_day)}`:(f.last_day?"Sin novedades estos días":"Aún no ha registrado nada"); }
 async function loadSocial(){ if(!sb||!USER) return;
   const [{data,error},wk,am]=await Promise.all([sb.rpc("social_overview"),sb.rpc("social_week"),sb.rpc("friend_amulets")]); if(error){ toast("No he podido cargar Social. Revisa tu conexión","triste"); return; }
   const W=Object.fromEntries(((wk&&wk.data)||[]).map(r=>[r.id,r]));
@@ -1997,7 +1997,9 @@ async function loadSocial(){ if(!sb||!USER) return;
   data.forEach(r=>{ r.amu=AM[r.id]||null; const w=W[r.id]; r.wdays=w?w.ndays:0; r.week=w?Object.fromEntries(Object.entries(w.week||{}).filter(([id])=>emo(id)).map(([id,v])=>[id,+v])):{}; });
   // Ignora emociones que esta versión de la app no conoce, para que nada se rompa al pintar
   data.forEach(r=>{ if(r.last_emos) r.last_emos=Object.fromEntries(Object.entries(r.last_emos).filter(([id])=>emo(id))); });
-  SOC={friends:data.filter(r=>r.kind==="friend"),received:data.filter(r=>r.kind==="received"),sent:data.filter(r=>r.kind==="sent")};
+  // amigos: primero el estado más reciente; quien no tiene estado visible, al final
+  const byRecent=(a,b)=>(hasMood(b)?1:0)-(hasMood(a)?1:0)||String(b.last_day||"").localeCompare(String(a.last_day||""));
+  SOC={friends:data.filter(r=>r.kind==="friend").sort(byRecent),received:data.filter(r=>r.kind==="received"),sent:data.filter(r=>r.kind==="sent")};
   document.getElementById("navDot").hidden=!SOC.received.length;
   backfillLinkAliases(); paintBdayNote();
   if(view==="hoy") renderPeople(); }
@@ -2020,7 +2022,9 @@ const rxTotal=k=>Object.values(RXC[k]||{}).reduce((a,b)=>a+b,0);
 function rxPills(k,mine){ return RX.map(e=>{ const n=(RXC[k]||{})[e]||0;
   return `<button class="rxb${n?" has":""}" data-e="${e}" aria-pressed="${mine===e}" aria-label="Reaccionar ${e}${n?`, ${n}`:""}"><span class="re">${e}</span><b class="rn">${n||""}</b></button>`; }).join(""); }
 const pplTxt=n=>n===1?"1 persona ha reaccionado":`${n} personas han reaccionado`;
-const hasMood=f=>f.last_emos&&Object.keys(f.last_emos).length;
+// El estado de un amigo solo se ve 2 días enteros: el día que lo apunta y el siguiente. Después, como si no hubiera puesto nada.
+const moodFresh=f=>!!f.last_day&&parse(f.last_day)>=addDays(today,-1);
+const hasMood=f=>f.last_emos&&Object.keys(f.last_emos).length&&moodFresh(f);
 // Color de texto legible sobre el color dominante de cada amigo
 function inkFor(hex){ const h=hex.replace("#",""), r=parseInt(h.slice(0,2),16), g=parseInt(h.slice(2,4),16), b=parseInt(h.slice(4,6),16);
   return (0.299*r+0.587*g+0.114*b)>150 ? "dark" : "light"; }
@@ -2075,7 +2079,7 @@ function paintSocialLive(){
   g.classList.toggle("anim",!socAnimated); socAnimated=true;
   g.innerHTML=order.map((f,i)=>{ const d=domEmo(f), k=f.id+"|"+f.last_day, mine=RXS.sent[k], stale=!f.last_day||(today-parse(f.last_day))/864e5>1;
     const bg=d?gradient(f.last_emos,135):"var(--sunk)", ink=d?inkFor(emo(d).c):"none", sum=rxSummary(k);
-    const what=hasMood(f)?Object.entries(f.last_emos).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([id])=>emoNameG(id,f.gender)).join(" + "):"Aún no ha registrado nada";
+    const what=hasMood(f)?Object.entries(f.last_emos).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([id])=>emoNameG(id,f.gender)).join(" + "):(f.last_day?"Sin novedades estos días":"Aún no ha registrado nada");
     return `<div class="tile ink-${ink}${stale?" stale":""}" role="button" tabindex="0" style="background:${bg};animation-delay:${i*45}ms" data-id="${f.id}">
       ${weekOrb(f,"tworb")}<span class="tn">${nmOf(f)}</span><span class="tw">${esc(what)}</span>
       <span class="tf"><span class="tt">${f.last_day?whenTxt(f.last_day):""}</span>${sum?`<span class="trx">${sum}</span>`:""}</span>
@@ -2225,7 +2229,7 @@ function openFriend(f){ if(!f) return;
       <button class="aliasbtn" id="aliasToggle">${f.alias?"Cambiar alias":"Añadir alias"}</button>
       <div class="aliasbox" id="aliasBox" hidden><input type="text" id="aliasIn" maxlength="30" value="${esc(f.alias||"")}" placeholder="Alias para ${esc(f.name)}"><button class="btn" id="aliasSave">Guardar</button>${f.alias?`<button class="aliasclr" id="aliasClr">Quitar alias</button>`:""}<p class="note">Solo lo ves tú.</p></div></div>
       ${f.amu?`<button class="famu" id="fAmu" aria-label="Ver su amuleto"></button>`:""}<button class="iconbtn" id="closeSheet" aria-label="Cerrar">✕</button></div>
-    <div class="fhero${hasMood(f)?"":" empty"}" style="background:${hasMood(f)?gradient(f.last_emos,135):"var(--sunk)"}"><div class="label">Su última emoción · ${f.last_day?whenTxt(f.last_day):"sin registros"}</div><div class="orbtxt">${esc(hasMood(f)?Object.entries(f.last_emos).sort((a,b)=>b[1]-a[1]).map(([id])=>emoNameG(id,f.gender)).join(" + "):"Aún no ha registrado nada")}</div></div>
+    <div class="fhero${hasMood(f)?"":" empty"}" style="background:${hasMood(f)?gradient(f.last_emos,135):"var(--sunk)"}"><div class="label">${hasMood(f)?`Su última emoción · ${whenTxt(f.last_day)}`:"Su última emoción"}</div><div class="orbtxt">${esc(hasMood(f)?Object.entries(f.last_emos).sort((a,b)=>b[1]-a[1]).map(([id])=>emoNameG(id,f.gender)).join(" + "):(f.last_day?"Sin novedades estos días":"Aún no ha registrado nada"))}</div></div>
     <div class="wkline">${weekOrb(f,"big")}<div><div class="label">Sus últimos 7 días</div><p>${esc(weekLine(f))}</p></div></div>
     ${hasMood(f)&&RXS.ok?`<div class="card"><h2>Reacciona</h2><div class="rx" id="fRx">${rxPills(f.id+"|"+f.last_day,RXS.sent[f.id+"|"+f.last_day])}</div><div class="rxtot" id="fRxTot" ${rxTotal(f.id+"|"+f.last_day)?"":"hidden"}>${pplTxt(rxTotal(f.id+"|"+f.last_day))}</div></div>`:""}
     <div id="linkCard">${linkCardHTML(f)}</div>
