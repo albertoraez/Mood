@@ -900,6 +900,17 @@ nav button.nudge::after{content:"";position:absolute;top:6px;left:50%;margin-lef
 .day.bday::after{content:"🎂";position:absolute;right:-6px;top:-8px;font-size:1.05rem;filter:drop-shadow(0 2px 3px #0004);animation:bdBob 2.6s ease-in-out infinite}
 .day.bday::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at 20% 80%,#ffd23f 0 1.5px,transparent 2px),radial-gradient(circle at 80% 85%,#ff8db0 0 1.5px,transparent 2px),radial-gradient(circle at 55% 70%,#b07cff 0 1.5px,transparent 2px),radial-gradient(circle at 85% 45%,#6aa2f0 0 1.5px,transparent 2px);opacity:.9}
 .mini .g span.bd{box-shadow:0 0 0 1.5px #ffc53d,0 0 6px #ffb703;border-radius:50%}
+.shead-btns{display:flex;gap:8px;align-items:center}
+.bellbtn{position:relative}.bellbtn svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bellbadge{position:absolute;top:-4px;right:-4px;background:#ff3b6b;color:#fff;font:800 .68rem var(--body);min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 4px;box-shadow:0 0 0 2px var(--bg);animation:popIn2 .4s ease}
+.acsec{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--muted);margin:16px 2px 4px}
+.acrow{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;color:var(--fg);font:inherit;text-align:left;padding:9px 18px 9px 2px;position:relative;cursor:pointer;line-height:1.35}
+.acrow span{flex:1;min-width:0}.acrow small{display:block;color:var(--muted);font-size:.8rem;margin-top:1px}.acrow b{font-weight:800}
+.acrow.unread::after{content:"";position:absolute;right:4px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#4d9fff}
+.acav{width:44px;height:44px;border-radius:50%;background:var(--sunk);flex:none;display:grid;place-items:center;font-weight:850;position:relative;color:#141414}
+.acav i{position:absolute;right:-4px;bottom:-4px;font-style:normal;font-size:.95rem;filter:drop-shadow(0 1px 2px #0005)}
+.acbtns{flex:none!important;display:flex;gap:6px}
+.acfoot{text-align:center;margin-top:18px}
 .tile{position:relative;border:0;border-radius:20px;padding:14px 14px 12px;min-height:128px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:3px;cursor:pointer;overflow:hidden;font:inherit;transition:transform .15s}
 .tile:active{transform:scale(.97)}
 .tile::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 0%,#fff6,transparent 55%);pointer-events:none}
@@ -1095,8 +1106,9 @@ nav button.nudge::after{content:"";position:absolute;top:6px;left:50%;margin-lef
   <!-- SOCIAL -->
   <section id="v-social" hidden>
     <div class="head"><div><div class="label">Tu gente en Mood</div><h1>Social</h1></div>
-      <button class="addbtn" id="addBtn" aria-label="Añadir amigos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.4"/><path d="M3.5 19.5c.7-3.4 3.3-5.3 6.5-5.3 1.4 0 2.6.3 3.6.9"/><path d="M18 14v6M15 17h6"/></svg>Añadir<i class="adot" id="addDot" hidden></i></button></div>
-    <button class="bdaynote" id="bdayNote" hidden></button>
+      <div class="shead-btns"><button class="addbtn bellbtn" id="bellBtn" aria-label="Actividad"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><span class="bellbadge" id="bellBadge" hidden></span></button>
+      <button class="addbtn" id="addBtn" aria-label="Añadir amigos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.4"/><path d="M3.5 19.5c.7-3.4 3.3-5.3 6.5-5.3 1.4 0 2.6.3 3.6.9"/><path d="M18 14v6M15 17h6"/></svg>Añadir<i class="adot" id="addDot" hidden></i></button></div></div>
+    <button class="bdaynote" id="bdayNote" hidden data-moved></button>
     <div class="linksug" id="linkSug" hidden></div>
     <button class="rxnote" id="rxNote" hidden></button>
     <div class="pulse2" id="pulse2" hidden><div class="pbar" id="pulseBar"></div><p class="ptxt" id="pulseTxt"></p></div>
@@ -1974,7 +1986,7 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; co
 document.getElementById("installBtn").onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; document.getElementById("installCard").hidden=true; };
 
 // ================= MOODRECAP (en recap.js, se carga aparte) =================
-const APPV="87";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
+const APPV="88";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
 let _recapP=null;
 function loadRecap(){ if(window.openRecapReal) return Promise.resolve();
   return _recapP||(_recapP=new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src="recap.js?v="+APPV; s.onload=ok; s.onerror=()=>{ _recapP=null; s.remove(); ko(); }; document.head.appendChild(s); })); }
@@ -2006,7 +2018,7 @@ async function loadSocial(){ if(!sb||!USER) return;
   const byRecent=(a,b)=>(hasMood(b)?1:0)-(hasMood(a)?1:0)||String(b.last_day||"").localeCompare(String(a.last_day||""));
   SOC={friends:data.filter(r=>r.kind==="friend").sort(byRecent),received:data.filter(r=>r.kind==="received"),sent:data.filter(r=>r.kind==="sent")};
   document.getElementById("navDot").hidden=!SOC.received.length;
-  backfillLinkAliases(); paintBdayNote();
+  backfillLinkAliases(); paintBdayNote(); loadActivity();
   if(view==="hoy") renderPeople(); }
 async function myHandle(){ if(PROFILE&&PROFILE.handle) return PROFILE.handle;
   const {data}=await sb.from("profiles").select("handle").eq("id",USER.id).maybeSingle(); if(data&&data.handle){ PROFILE={...(PROFILE||{}),handle:data.handle}; persist(); } return data&&data.handle; }
@@ -2066,7 +2078,7 @@ function watchOrbs(root){ if(!("IntersectionObserver" in window)) return; if(!wo
 function paintSocialLive(){
   const fr=SOC.friends;
   // Aviso de reacciones recibidas
-  const note=document.getElementById("rxNote"), recent=RXS.received.filter(x=>(today-parse(x.day))/864e5<=1);
+  const note=document.getElementById("rxNote"); note.hidden=true; const recent=[]||RXS.received.filter(x=>(today-parse(x.day))/864e5<=1);
   if(recent.length){ const em=[...new Set(recent.map(x=>x.emoji))].slice(0,3).join("");
     note.innerHTML=`<span class="re">${em}</span><span>${pplTxt(recent.length).replace("han reaccionado","han reaccionado a tu día").replace("ha reaccionado","ha reaccionado a tu día")}</span><span class="chev">›</span>`;
     note.hidden=false; note.onclick=openReactionsSheet; } else note.hidden=true;
@@ -2193,6 +2205,47 @@ function openAddSheet(){
     ()=>{ panel.hidden=true; home.appendChild(panel); });
   host.querySelector("#addSlot").appendChild(panel); panel.hidden=false; }
 document.getElementById("addBtn").onclick=openAddSheet;
+// ================= ACTIVIDAD (campana): últimos 30 días, máximo 60 avisos =================
+let ACT=[];
+async function loadActivity(){ if(!sb||!USER) return; const r=await sb.rpc("activity_feed"); ACT=(r&&r.data)||[]; paintBell(); }
+function actItems(){ const md=mdOf(today), items=[];
+  (SOC.friends||[]).filter(f=>FBDAY[f.id]===md).forEach(f=>items.push({kind:"bday",who:f.id,name:f.alias||f.name,at:new Date(today).toISOString()}));
+  // reacciones agrupadas por día de tu calendario
+  const g={}; ACT.filter(a=>a.kind==="reaction").forEach(a=>{ (g[a.day]=g[a.day]||[]).push(a); });
+  Object.entries(g).forEach(([day,l])=>items.push({kind:"reactions",day,list:l,at:l.map(x=>x.at).sort().at(-1)}));
+  ACT.filter(a=>a.kind!=="reaction").forEach(a=>items.push(a));
+  return items.sort((a,b)=>String(b.at).localeCompare(String(a.at))); }
+const actSeen=()=>{ const s=PROFILE&&PROFILE.activity_seen; return s?new Date(s):new Date(0); };
+function actUnread(it){ if(it.kind==="bday"){ try{ return !localStorage.getItem("mood-bdayseen-"+iso(today)+"-"+it.who); }catch(e){ return true; } } return new Date(it.at)>actSeen(); }
+function paintBell(){ const n=actItems().filter(actUnread).length, b=document.getElementById("bellBadge"); if(!b) return;
+  b.hidden=!n; b.textContent=n>9?"9+":n; document.getElementById("navDot").hidden=!n&&!(SOC.received||[]).length; }
+function agoTxt(at){ const d=new Date(at), h=(Date.now()-d)/36e5; if(h<1) return "hace un momento"; if(h<24) return `hace ${Math.floor(h)} h`;
+  const days=Math.floor((today-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5); if(days<7) return DIAS[d.getDay()].slice(0,3); return d.getDate()+" "+MESES[d.getMonth()].slice(0,3); }
+document.getElementById("bellBtn").onclick=()=>{
+  const items=actItems(), seen=actSeen(), fr=id=>(SOC.friends||[]).find(f=>f.id===id);
+  const av=(id,name,badge)=>{ const f=fr(id); return `<div class="acav" style="${f&&hasMood(f)?`background:${gradient(f.last_emos,135)}`:""}">${esc((name||"?").charAt(0).toUpperCase())}${badge?`<i>${badge}</i>`:""}</div>`; };
+  const dayTxt=k=>{ const d=parse(k), diff=Math.round((today-d)/864e5); return diff===0?"tu día de hoy":diff===1?"tu día de ayer":`tu día del ${DIAS[d.getDay()]} ${d.getDate()}`; };
+  const row=it=>{ const u=actUnread(it)?" unread":"";
+    if(it.kind==="bday") return `<button class="acrow${u}" data-open="${it.who}">${av(it.who,it.name,"🎂")}<span>Hoy es el <b>cumple de ${esc(it.name)}</b>.<small>Toca para felicitarle</small></span></button>`;
+    if(it.kind==="reactions"){ const names=[...new Set(it.list.map(x=>x.name))], em=[...new Set(it.list.map(x=>x.emoji))].join("");
+      const who=names.length===1?`<b>${esc(names[0])}</b> ha`:names.length===2?`<b>${esc(names[0])}</b> y <b>${esc(names[1])}</b> han`:`<b>${esc(names[0])}</b> y <b>${names.length-1} más</b> han`;
+      return `<div class="acrow${u}">${av(it.list[0].who,names[0],em.slice(0,2))}<span>${who} reaccionado a ${dayTxt(it.day)} ${em}<small>${agoTxt(it.at)}</small></span></div>`; }
+    if(it.kind==="request") return `<div class="acrow${u}">${av(it.who,it.name)}<span><b>${esc(it.name)}</b> quiere ser tu amig${GEN==="m"?"o":GEN==="n"?"e":"a"}.<small>${agoTxt(it.at)}</small></span><span class="acbtns"><button class="mini ok" data-r="${it.who}" data-a="1">Aceptar</button><button class="mini" data-r="${it.who}" data-a="0" aria-label="Rechazar">✕</button></span></div>`;
+    if(it.kind==="accepted") return `<button class="acrow${u}" data-open="${it.who}">${av(it.who,it.name,"🤝")}<span><b>${esc(it.name)}</b> ha aceptado tu solicitud. Ya sois amigos.<small>${agoTxt(it.at)}</small></span></button>`;
+    return ""; };
+  const groups=[["Hoy",it=>(Date.now()-new Date(it.at))/864e5<1&&new Date(it.at)>=today],["Esta semana",it=>(today-new Date(it.at))/864e5<7],["Antes",()=>true]];
+  let left=items.slice(), h="";
+  groups.forEach(([t,f])=>{ const l=left.filter(f); left=left.filter(x=>!l.includes(x)); if(l.length) h+=`<div class="acsec">${t}</div>`+l.map(row).join(""); });
+  const {host,close}=sheet(`<div class="head"><div><h1>Actividad</h1></div><button class="iconbtn" data-close aria-label="Cerrar">✕</button></div>
+    ${h||`<div class="mempty"><img class="mascot" src="mascot/calma.webp" alt=""><p class="note">Todo tranquilo por aquí. Cuando tus amigos reaccionen a tus días o te escriban, lo verás aquí.</p></div>`}
+    <p class="note acfoot">Se muestran los últimos 30 días.</p>`);
+  host.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{ const f=fr(b.dataset.open); if(f){ close(); openFriend(f); } });
+  host.querySelectorAll("[data-r]").forEach(b=>b.onclick=async()=>{ b.disabled=true; const {error}=await sb.rpc("social_respond",{other:b.dataset.r,accept:b.dataset.a==="1"});
+    if(error) return toast("Error: "+error.message); toast(b.dataset.a==="1"?"¡Ahora sois amigos!":"Solicitud rechazada"); b.closest(".acrow").remove(); await loadSocial(); paintSocial(); });
+  // marcar como visto
+  items.filter(x=>x.kind==="bday").forEach(x=>{ try{ localStorage.setItem("mood-bdayseen-"+iso(today)+"-"+x.who,"1"); }catch(e){} });
+  patchProfile({activity_seen:new Date().toISOString()}).then(paintBell); paintBell();
+};
 async function renderSocial(){
   myHandle().then(h=>document.querySelectorAll(".myHandle").forEach(e=>e.textContent=h?"@"+h:"—"));
   await Promise.all([loadSocial(),loadReactions()]); paintSocial(); }
@@ -2402,7 +2455,7 @@ let FBDAY={};
 async function loadFriendBdays(){ if(!sb||!USER) return; const r=await sb.rpc("friend_birthdays"), data=r&&r.data; FBDAY=Object.fromEntries((data||[]).map(r=>[r.id,r.md])); paintBdayNote(); }
 function paintBdayNote(){ const el=document.getElementById("bdayNote"); if(!el) return; const md=mdOf(today);
   const who=(SOC.friends||[]).filter(f=>FBDAY[f.id]===md);
-  el.hidden=!who.length; if(!who.length) return;
+  el.hidden=true; if(!who.length) return;   // ahora el cumple se avisa en Actividad (campana)
   const names=who.map(f=>esc(f.alias||f.name||"@"+f.handle)); const txt=names.length===1?names[0]:names.slice(0,-1).join(", ")+" y "+names.at(-1);
   el.innerHTML=`<span class="bn-i">🎂</span><span><b>Hoy es el cumple de ${txt}</b><small>Toca para felicitar${who.length>1?"les":"le"}</small></span>`;
   el.onclick=()=>openFriend(who[0]); }
