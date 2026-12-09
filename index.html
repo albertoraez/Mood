@@ -920,7 +920,7 @@ nav button.nudge::after{content:"";position:absolute;top:6px;left:50%;margin-lef
 .apane>*+*:not(h1){margin-top:16px}
 .apane .card{padding:20px;margin:0}
 .apane .card>*+*{margin-top:12px}
-.apane .card .label{margin-top:22px}.apane .card .label:first-child{margin-top:0}.apane .card .label+*{margin-top:6px}
+.apane .card .label{margin-top:24px}.apane .card .label:first-child{margin-top:0}.apane .card .label+*{margin-top:4px!important}.apane .card .label+.editrow{padding-top:0}
 .apane>.note{padding:0 6px;line-height:1.55}
 .apane .swrow small{margin-top:4px;line-height:1.45}
 .amain h1{margin-bottom:18px}.amain .agroup{margin:18px 0}.amain>.btn,.amain>button{margin-top:10px}
@@ -2001,7 +2001,7 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; co
 document.getElementById("installBtn").onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; document.getElementById("installCard").hidden=true; };
 
 // ================= MOODRECAP (en recap.js, se carga aparte) =================
-const APPV="93";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
+const APPV="94";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
 let _recapP=null;
 function loadRecap(){ if(window.openRecapReal) return Promise.resolve();
   return _recapP||(_recapP=new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src="recap.js?v="+APPV; s.onload=ok; s.onerror=()=>{ _recapP=null; s.remove(); ko(); }; document.head.appendChild(s); })); }
