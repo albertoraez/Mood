@@ -1243,7 +1243,7 @@ const GT={"{a}":["a","o","e"],"{Sola}":["Sola","Solo","A solas"],"{sola}":["sola
 const gx=t=>typeof t!=="string"?t:t.replace(/\{a\}|\{Sola\}|\{sola\}|\{acompañada\}/g,m=>GT[m]["fmn".indexOf(GEN)]).replace(/\{([^{}|<>]*)\|([^{}|<>]*)\|([^{}|<>]*)\}/g,(m,f,ma,n)=>[f,ma,n]["fmn".indexOf(GEN)]);
 // ================= DATOS BASE =================
 const EMOS = [
-  {id:"genial",n:"Genial",c:"#ffc53d",f:"🤩",pos:1},
+  {id:"genial",n:"Genial",c:"#ffc53d",f:"🤩",pos:1,w:1.5},   // Genial pesa más que Feliz en recaps y resúmenes
   {id:"feliz",n:"Feliz",c:"#2f9e63",f:"😊",pos:1},
   {id:"orgullosa",n:"Orgullos{a}",c:"#ffa24c",f:"😎",pos:1},
   {id:"querida",n:"Querid{a}",c:"#ff8db0",f:"🥰",pos:1},
@@ -1291,6 +1291,7 @@ const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto"
 const DIAS = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
 // emociones que ya no existen (p. ej. «De cumple») se muestran como su equivalente, para que nada se rompa
 const EMO_ALIAS={cumple:"genial",cansada:"normal",enferma:"normal"};
+const emoVal=id=>{ const e=emo(id); return e?e.pos*(e.w||1):0; };
 const EMO_OTHER={id:"otra",n:"Otra",c:"#a9b8a5",f:"🙂",pos:0};
 const emo = id => EMOS.find(e=>e.id===id) || (EMO_ALIAS[id] && EMOS.find(e=>e.id===EMO_ALIAS[id])) || (id?EMO_OTHER:undefined);
 const iso = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -1989,7 +1990,7 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; co
 document.getElementById("installBtn").onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; document.getElementById("installCard").hidden=true; };
 
 // ================= MOODRECAP (en recap.js, se carga aparte) =================
-const APPV="89";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
+const APPV="90";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
 let _recapP=null;
 function loadRecap(){ if(window.openRecapReal) return Promise.resolve();
   return _recapP||(_recapP=new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src="recap.js?v="+APPV; s.onload=ok; s.onerror=()=>{ _recapP=null; s.remove(); ko(); }; document.head.appendChild(s); })); }

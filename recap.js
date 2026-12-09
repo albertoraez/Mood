@@ -150,7 +150,7 @@ function computeRecap(){
   let sick=0,tiredAll=0,sr=0,sickBest={len:0},ps=null;
   win.forEach(([k,r])=>{ const d=parse(k); if(r.phys.includes("cansada")) tiredAll++; if(r.phys.includes("enferma")){ sick++; sr=ps&&Math.round((d-ps)/864e5)===1?sr+1:1; ps=d; if(sr>sickBest.len) sickBest={len:sr,end:d}; } });
   const dom=r=>Object.entries(r.emos).sort((a,b)=>b[1]-a[1])[0][0];
-  const sc=r=>{let p=0,w=0;Object.entries(r.emos).forEach(([id,v])=>{w+=v;p+=emo(id).pos*v});return p/w;};
+  const sc=r=>{let p=0,w=0;Object.entries(r.emos).forEach(([id,v])=>{w+=v;p+=emoVal(id)*v});return p/w;};
   const emoDays={}; let er=0,estreak={len:0},prevE=null,prevD=null,nr=0,storm={len:0},wP=0,wN=0,aP=0,aN=0;
   entries.forEach(([k,r],i)=>{ const d=parse(k), id=dom(r), s=sc(r), cons=prevD&&Math.round((d-prevD)/864e5)===1;
     Object.keys(r.emos).forEach(e=>emoDays[e]=(emoDays[e]||0)+1);
@@ -293,7 +293,7 @@ function countUp(el){
 function buildSlides(){
   const S=[]; const top=R.ranked[0][0], T=emo(top), sec=R.ranked[1]?emo(R.ranked[1][0]):T, third=R.ranked[2]?emo(R.ranked[2][0]):sec;
   const pal=R.ranked.slice(0,5).map(([id])=>emo(id).c);
-  const scR=r=>{ let p=0,w=0; Object.entries(r.emos).forEach(([id,v])=>{ if(emo(id)){ w+=v; p+=emo(id).pos*v; } }); return w?p/w:0; };
+  const scR=r=>{ let p=0,w=0; Object.entries(r.emos).forEach(([id,v])=>{ if(emo(id)){ w+=v; p+=emoVal(id)*v; } }); return w?p/w:0; };
   const goodPct=f=>{ const a=R.entries.filter(([k,r])=>f(r,parse(k))); return a.length?Math.round(a.filter(([,r])=>scR(r)>0).length/a.length*100):0; };
 
   // 1 · Intro
@@ -374,7 +374,7 @@ function buildSlides(){
   // 6e · Tu mejor mes y tu mes más difícil (con su calendario llenándose día a día)
   const monthSlide=(mm,best)=>{ const y=Math.floor(mm.k/12), m=mm.m;
     const days=R.entries.filter(([k])=>{ const d=parse(k); return d.getFullYear()===y&&d.getMonth()===m; });
-    const sc=r=>{ let p=0,w=0; Object.entries(r.emos).forEach(([id,v])=>{ w+=v; p+=(emo(id)?emo(id).pos:0)*v; }); return w?p/w:0; };
+    const sc=r=>{ let p=0,w=0; Object.entries(r.emos).forEach(([id,v])=>{ w+=v; p+=emoVal(id)*v; }); return w?p/w:0; };
     const good=days.filter(([,r])=>sc(r)>0).length, bad=days.filter(([,r])=>sc(r)<0).length, tot={};
     days.forEach(([,r])=>Object.entries(r.emos).forEach(([id,v])=>{ if(emo(id)) tot[id]=(tot[id]||0)+v; }));
     const dom=Object.entries(tot).sort((a,b)=>b[1]-a[1])[0], D=dom?emo(dom[0]):T, map=Object.fromEntries(days);
@@ -393,7 +393,7 @@ function buildSlides(){
 
   // 7 · Curva del año
   if(R.chrono.length>=3){
-    const W=320,H=170, pts=R.chrono.map((m,i)=>[i/(R.chrono.length-1)*W, H-((m.avg+1)/2)*H]);
+    const W=320,H=170, pts=R.chrono.map((m,i)=>[i/(R.chrono.length-1)*W, H-((Math.max(-1,Math.min(1,m.avg))+1)/2)*H]);
     const d=pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ");
     const bi=R.chrono.indexOf(R.months[0]), wi=R.chrono.indexOf(R.months[R.months.length-1]);
     S.push({bg:["#1a0b05","#ff7a18","#ff2e63","#ffb800"], track:"groove", fx:"stars", dur:8000, tease:(R.storm.len>=2||R.sick>=3)?"Ahora, lo difícil":"Esto se pone personal…",
@@ -905,7 +905,7 @@ function sfxImpact(){
 // ================= MINI RECAP DEL MES (2 stories, solo los días 1 y 2 del mes siguiente) =================
 function monthData(y,m){
   const ks=Object.keys(db.days).filter(k=>{ const d=parse(k); return d.getFullYear()===y&&d.getMonth()===m&&Object.keys(db.days[k].emos||{}).length; }).sort();
-  const sc=r=>{ let p=0,w=0; Object.entries(r.emos).forEach(([id,v])=>{ if(emo(id)){ w+=v; p+=emo(id).pos*v; } }); return w?p/w:0; };
+  const sc=r=>{ let p=0,w=0; Object.entries(r.emos).forEach(([id,v])=>{ if(emo(id)){ w+=v; p+=emoVal(id)*v; } }); return w?p/w:0; };
   return {ks, sc, good:k=>sc(db.days[k])>0};
 }
 function monthRecapSlides(y,m){
