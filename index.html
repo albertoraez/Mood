@@ -1339,7 +1339,7 @@ async function loadAll(){
   PROFILE=prof||null;
   let all=[],from=0;
   while(true){ const {data,error}=await sb.rpc("my_days").range(from,from+999); /* las notas llegan descifradas solo para ti */ if(error) throw error; all=all.concat(data); if(data.length<1000) break; from+=1000; }
-  db.days={}; all.forEach(r=>db.days[r.day]={emos:r.emos||{},phys:r.phys||[],people:r.people||[],note:r.note||"",demo:r.demo,acts:r.acts||[]});
+  db.days={}; all.forEach(r=>db.days[r.day]={emos:r.emos||{},phys:r.phys||[],people:r.people||[],note:r.note||"",demo:r.demo,acts:r.acts||[],filled_at:r.filled_at||null});
   applyProfile(); persist();
   await flushPending(); restoreDraft(); ensurePush();
 }
@@ -1348,7 +1348,7 @@ const PEND=()=>{ try{ return JSON.parse(localStorage.getItem("mood-pending")||"{
 const setPend=o=>{ try{ localStorage.setItem("mood-pending",JSON.stringify(o)); }catch(e){} };
 async function saveDayRemote(k,quiet){ persist(); const r=db.days[k]; if(!sb||!USER||!r) return;
   const p=PEND(); p[k]={...r,at:Date.now()}; setPend(p);
-  const {error}=await sb.from("days").upsert({user_id:USER.id,day:k,emos:r.emos,phys:r.phys,people:r.people,note:r.note,acts:r.acts||[],demo:!!r.demo,updated_at:new Date().toISOString()});
+  const {error}=await sb.from("days").upsert({user_id:USER.id,day:k,emos:r.emos,phys:r.phys,people:r.people,note:r.note,acts:r.acts||[],demo:!!r.demo,updated_at:new Date().toISOString(),...(r.filled_at?{filled_at:r.filled_at}:{})});
   if(error){ if(!quiet) toast("Sin conexión: lo guardo en cuanto vuelva","triste"); return; }
   const q=PEND(); if(q[k]&&q[k].at<=p[k].at){ delete q[k]; setPend(q); } }
 async function deleteDayRemote(k){ delete db.days[k]; persist();
@@ -1512,7 +1512,9 @@ function renderRecapSlot(){ renderMonthSlot();
 let calTarget=null; // si no es null, se pinta ahí (vista previa del mes/año vecino al deslizar)
 // --- Racha: días seguidos rellenando. 1 día libre por semana no la rompe; hoy aún no cuenta en contra ---
 function streakInfo(extra){
-  const has=k=>{ if(extra===k) return true; const r=db.days[k]; return r&&((r.emos&&Object.keys(r.emos).length)||(r.phys&&r.phys.length)); };
+  // solo cuentan los días rellenados a tiempo: ese mismo día o al siguiente (rellenar días antiguos no sube la racha)
+  const onTime=(k,r)=>{ if(!r.filled_at) return true; const f=new Date(r.filled_at); f.setHours(0,0,0,0); return (f-parse(k))/864e5<=1; };
+  const has=k=>{ if(extra===k) return true; const r=db.days[k]; return r&&((r.emos&&Object.keys(r.emos).length)||(r.phys&&r.phys.length))&&onTime(k,r); };
   let d=has(iso(today))?new Date(today):addDays(today,-1), n=0, free=[];
   while(true){ const k=iso(d);
     if(has(k)){ n++; }
@@ -1528,7 +1530,8 @@ function streakRescue(){
   if(last&&(today-parse(last))/864e5<30) return null;
   const now=streakInfo().n; let best=null;
   for(let i=1;i<=7;i++){ const k=iso(addDays(today,-i)), r=db.days[k];
-    if(r&&((r.emos&&Object.keys(r.emos).length)||(r.phys&&r.phys.length))) continue;
+    const late=r&&r.filled_at&&(new Date(r.filled_at).setHours(0,0,0,0)-parse(k))/864e5>1;   // rellenado tarde: se puede rescatar
+    if(r&&((r.emos&&Object.keys(r.emos).length)||(r.phys&&r.phys.length))&&!late) continue;
     const n=streakInfo(k).n; if(n>now+1&&(!best||n>best.n)) best={k,n}; }
   return best; }
 let RESCUE_PENDING=null;
@@ -1782,7 +1785,9 @@ function autoSave(k){ clearTimeout(saveT); const d=DRAFTS[k]; if(!d||!draftDirty
     try{ localStorage.removeItem("mood-draft"); }catch(e){} paintHoyNudge();
     if(view==="hoy"&&iso(editDate)===k){ paintSaveSt(k,"cleared"); paintSegDots(); renderStreak&&renderStreak(); } return; }
   const prev=db.days[k]?JSON.parse(JSON.stringify(db.days[k])):null;
-  db.days[k]=JSON.parse(JSON.stringify(d)); saveDayRemote(k);
+  db.days[k]=JSON.parse(JSON.stringify(d));
+  db.days[k].filled_at = RESCUE_PENDING===k ? parse(k).toISOString() : prev&&prev.filled_at ? prev.filled_at : new Date().toISOString();
+  saveDayRemote(k);
   if(RESCUE_PENDING===k){ try{ localStorage.setItem("mood-rescue",iso(today)); }catch(e){} RESCUE_PENDING=null; setTimeout(()=>toast(`🔥 ¡Racha recuperada! ${streakInfo().n} días`),700); }
   undoSnap={k,prev}; clearTimeout(undoT); undoT=setTimeout(()=>{ undoSnap=null; if(view==="hoy"&&iso(editDate)===k) paintSaveSt(k); },6000);
   try{ localStorage.removeItem("mood-draft"); }catch(e){}
@@ -2001,7 +2006,7 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; co
 document.getElementById("installBtn").onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; document.getElementById("installCard").hidden=true; };
 
 // ================= MOODRECAP (en recap.js, se carga aparte) =================
-const APPV="94";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
+const APPV="95";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
 let _recapP=null;
 function loadRecap(){ if(window.openRecapReal) return Promise.resolve();
   return _recapP||(_recapP=new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src="recap.js?v="+APPV; s.onload=ok; s.onerror=()=>{ _recapP=null; s.remove(); ko(); }; document.head.appendChild(s); })); }
