@@ -754,6 +754,7 @@ nav .ndot{top:6px!important;right:calc(50% - 20px)!important}
 .worb.paused i{animation-play-state:paused}
 .worb.off{background:var(--sunk);box-shadow:0 0 0 2px #ffffff80}
 @keyframes wlava{0%{transform:translate(0,0) scale(1)}33%{transform:translate(var(--mx),calc(var(--my)*-1)) scale(1.15,.9)}66%{transform:translate(calc(var(--mx)*-.6),var(--my)) scale(.9,1.15)}100%{transform:translate(calc(var(--mx)*.4),calc(var(--my)*-.5)) scale(1.05)}}
+.fidle{margin-top:18px}.fidlel{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 2px 8px}.fpills{display:flex;flex-wrap:wrap;gap:7px}.fpill{display:flex;align-items:center;gap:7px;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 4px;font:inherit;font-size:13px;cursor:pointer}.fpill .worb.pworb{width:22px;height:22px;flex:none;position:relative}
 .tile .tworb{position:absolute;right:12px;bottom:12px}
 .tile .tf{padding-right:52px}
 .worb.big{width:64px;height:64px}.worb.big i{filter:blur(7px)}
@@ -1126,6 +1127,7 @@ nav button.nudge::after{content:"";position:absolute;top:6px;left:50%;margin-lef
     <button class="rxnote" id="rxNote" hidden></button>
     <div class="pulse2" id="pulse2" hidden><div class="pbar" id="pulseBar"></div><p class="ptxt" id="pulseTxt"></p></div>
     <div class="fgrid" id="fgrid"></div>
+    <div class="fidle" id="fidle" hidden><div class="fidlel">Sin novedades estos días</div><div class="fpills" id="fpills"></div></div>
     <div class="card invite" id="inviteCard" hidden><h2>Invita a tus amigos</h2>
       <p class="note">Comparte tu enlace de invitación. Cuando alguien entre en Mood con él, os añadiréis como amigos.</p>
       <div class="me">Tu usuario <b class="myHandle">…</b></div>
@@ -2006,7 +2008,7 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; co
 document.getElementById("installBtn").onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; document.getElementById("installCard").hidden=true; };
 
 // ================= MOODRECAP (en recap.js, se carga aparte) =================
-const APPV="95";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
+const APPV="96";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
 let _recapP=null;
 function loadRecap(){ if(window.openRecapReal) return Promise.resolve();
   return _recapP||(_recapP=new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src="recap.js?v="+APPV; s.onload=ok; s.onerror=()=>{ _recapP=null; s.remove(); ko(); }; document.head.appendChild(s); })); }
@@ -2131,7 +2133,11 @@ function paintSocialLive(){
   const order=fr.slice().sort((a,b)=>(b.last_day||"")>(a.last_day||"")?1:(b.last_day||"")<(a.last_day||"")?-1:nmOf(a).localeCompare(nmOf(b)));
   const g=document.getElementById("fgrid");
   g.classList.toggle("anim",!socAnimated); socAnimated=true;
-  g.innerHTML=order.map((f,i)=>{ const d=domEmo(f), k=f.id+"|"+f.last_day, mine=RXS.sent[k], stale=!f.last_day||(today-parse(f.last_day))/864e5>1;
+  const idle=order.filter(f=>!hasMood(f)), act=order.filter(f=>hasMood(f));
+  const fi=document.getElementById("fidle"); fi.hidden=!idle.length||!act.length;
+  document.getElementById("fpills").innerHTML=act.length?idle.map(f=>`<button class="fpill" data-id="${f.id}">${weekOrb(f,"pworb")}${nmOf(f)}</button>`).join(""):"";
+  fi.querySelectorAll(".fpill").forEach(b=>b.onclick=()=>openFriend(fr.find(x=>x.id===b.dataset.id)));
+  g.innerHTML=(act.length?act:order).map((f,i)=>{ const d=domEmo(f), k=f.id+"|"+f.last_day, mine=RXS.sent[k], stale=!f.last_day||(today-parse(f.last_day))/864e5>1;
     const bg=d?gradient(f.last_emos,135):"var(--sunk)", ink=d?inkFor(emo(d).c):"none", sum=rxSummary(k);
     const what=hasMood(f)?Object.entries(f.last_emos).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([id])=>emoNameG(id,f.gender)).join(" + "):(f.last_day?"Sin novedades estos días":"Aún no ha registrado nada");
     return `<div class="tile ink-${ink}${stale?" stale":""}" role="button" tabindex="0" style="background:${bg};animation-delay:${i*45}ms" data-id="${f.id}">
