@@ -913,10 +913,12 @@ function monthRecapSlides(y,m){
   const MES=cap(MESES[m]), next=MESES[(m+1)%12], prevD=new Date(y,m-1,1), prevMes=MESES[prevD.getMonth()];
   const count={}; ks.forEach(k=>{ const t=emoSorted(db.days[k].emos)[0][0]; count[t]=(count[t]||0)+1; });
   const top=Object.entries(count).sort((a,b)=>b[1]-a[1])[0], T=emo(top[0]);
-  const gp=ks.filter(good).length/n, mode=gp>=.6?"good":gp<=.35?"hard":"mixed";
+  // «Normal» no es un día malo: un mes duro es el que tiene muchos días negativos
+  const gp=ks.filter(good).length/n, badp=ks.filter(k=>sc(db.days[k])<0).length/n;
+  const mode=badp>=.35?"hard":gp>=.5&&badp<.2?"good":badp<.2?"calm":"mixed";
   const best=ks.slice().sort((a,b)=>sc(db.days[b])-sc(db.days[a])||Object.keys(db.days[b].emos).length-Object.keys(db.days[a].emos).length);
   const day=k=>parse(k).getDate(), enames=k=>emoSorted(db.days[k].emos).slice(0,2).map(([id])=>gx(emo(id).n).toLowerCase());
-  const withP=k=>{ const p=(db.days[k].people||[]).filter(x=>x!=="Otros"); return p.length?`, y con ${esc(p[0])}`:""; };
+  const withP=k=>{ const p=(db.days[k].people||[]).filter(x=>x!=="Otros"); return p.length?` y con ${esc(p[0])}`:""; };
   // calendario del mes en acuarela
   const off=(new Date(y,m,1).getDay()+6)%7;
   const grid=`<div class="mrgrid">${"<i class=\"o\"></i>".repeat(off)}${[...Array(dim)].map((_,d)=>{ const k=iso(new Date(y,m,d+1)), r=db.days[k]; return `<i style="${r&&Object.keys(r.emos||{}).length?`background:${watercolor(r.emos)}`:""}"></i>`; }).join("")}</div>`;
@@ -935,8 +937,8 @@ function monthRecapSlides(y,m){
   const bp=Object.entries(pp).filter(([,a])=>a.length>=3).map(([p,a])=>[p,a.filter(Boolean).length/a.length]).sort((a,b)=>b[1]-a[1])[0];
   if(bp&&bp[1]>=.6) facts.push(mode==="hard"?`🫂 Los días con <b>${esc(bp[0])}</b> fueron los más bonitos del mes.`:(bp[1]>=.99?`🫂 Todos los días con <b>${esc(bp[0])}</b> fueron buenos.`:`🫂 Con <b>${esc(bp[0])}</b>, ${Math.round(bp[1]*10)} de cada 10 días fueron buenos.`));
   const seen=new Set(); [1,2].forEach(b=>{ const d=new Date(y,m-b,1); monthData(d.getFullYear(),d.getMonth()).ks.forEach(k=>Object.keys(db.days[k].emos).forEach(id=>seen.add(id))); });
-  const sur=ks.find(k=>Object.keys(db.days[k].emos).some(id=>!seen.has(id)&&emo(id)));
-  if(sur&&mode!=="hard"){ const id=Object.keys(db.days[sur].emos).find(x=>!seen.has(x)); facts.push(`🦄 <b>Emoción sorpresa:</b> el ${day(sur)} te sentiste ${gx(emo(id).n).toLowerCase()}.`); }
+  const sur=ks.find(k=>Object.keys(db.days[k].emos).some(id=>!seen.has(id)&&emo(id)&&emo(id).pos>=0));
+  if(sur&&mode!=="hard"){ const id=Object.keys(db.days[sur].emos).find(x=>!seen.has(x)&&emo(x)&&emo(x).pos>=0); facts.push(`🦄 <b>Emoción sorpresa:</b> el ${day(sur)} te sentiste ${gx(emo(id).n).toLowerCase()}.`); }
   if(mode==="hard"){ const lp=ks.slice().reverse().find(k=>sc(db.days[k])>0); if(lp) facts.push(`🌱 El <b>${day(lp)}</b> volvió a asomar el sol: te sentiste ${enames(lp)[0]}.`);
     facts.push(`📝 Apuntaste <b>${n} de ${dim} días</b>, incluso los malos. Eso es cuidarse.`); }
   let run=0,br=0,prev=null; ks.forEach(k=>{ const d=parse(k); run=prev&&Math.round((d-prev)/864e5)===1?run+1:1; br=Math.max(br,run); prev=d; });
@@ -947,6 +949,7 @@ function monthRecapSlides(y,m){
   if(!facts.length) facts.push(`📝 Apuntaste <b>${n} de ${dim} días</b>. ¡Bien hecho!`);
   const closing = mode==="good" ? (top[0]==="querida"?`Un mes con mucho cariño alrededor. Que ${next} siga así 💛`:`¡Qué mes más bonito! Que ${next} siga por este camino 💛`)
     : mode==="hard" ? `No hace falta que ${next} sea perfecto. Un día bueno detrás de otro. Aquí estaré para apuntarlos contigo 💛`
+    : mode==="calm" ? `Un mes tranquilo, de los que recargan pilas. A por ${next} 🌿`
     : `Un mes de altibajos, como la vida misma. Quédate con lo bueno y a por ${next} 🌱`;
   return [
     {bg:[T.c,emoSorted(Object.fromEntries(Object.entries(count)))[1]?emo(emoSorted(Object.fromEntries(Object.entries(count)))[1][0]).c:T.c],
