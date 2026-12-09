@@ -1274,7 +1274,10 @@ const TAGLINE = {
 };
 const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 const DIAS = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
-const emo = id => EMOS.find(e=>e.id===id);
+// emociones que ya no existen (p. ej. «De cumple») se muestran como su equivalente, para que nada se rompa
+const EMO_ALIAS={cumple:"genial",cansada:"normal",enferma:"normal"};
+const EMO_OTHER={id:"otra",n:"Otra",c:"#a9b8a5",f:"🙂",pos:0};
+const emo = id => EMOS.find(e=>e.id===id) || (EMO_ALIAS[id] && EMOS.find(e=>e.id===EMO_ALIAS[id])) || (id?EMO_OTHER:undefined);
 const iso = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const parse = k => { const [y,m,d]=k.split("-").map(Number); return new Date(y,m-1,d); };
 const cap = s => s[0].toUpperCase()+s.slice(1);
@@ -1539,7 +1542,7 @@ function renderCal(){
     for(let d=1; d<=n; d++){
       const dt=new Date(y,m,d), k=iso(dt), r=db.days[k];
       const has = r && Object.keys(r.emos).length;
-      if(has) Object.entries(r.emos).forEach(([id,v])=>tot[id]=(tot[id]||0)+v);
+      if(has) Object.entries(r.emos).forEach(([id,v])=>{ if(emo(id)) tot[id]=(tot[id]||0)+v; });
       const physOnly = !has && r && r.phys.length;
       const ph = (has||physOnly) && r.phys.length ? `<span class="phys">${r.phys.map(p=>PHYS.find(x=>x.id===p).i).join("")}</span>` : "";
       h += `<button class="day ${has||physOnly?"":"empty"} ${k===iso(today)?"today":""} ${isBday(dt)?"bday":""}" data-k="${k}" ${dt>today?"disabled":""} style="${has?`background:${watercolor(r.emos)};color:${inkFor(mainColor(r.emos))==="light"?"#fff":"#141414"}`:physOnly?"background:repeating-linear-gradient(135deg,var(--sunk) 0 4px,var(--line) 4px 5px)":""}" aria-label="${d} de ${MESES[m]}${has?": "+mixName(r.emos):""}">${d}${ph}</button>`;
@@ -1563,7 +1566,7 @@ function renderCal(){
       for(let d=1; d<=n; d++){
         const r=db.days[iso(new Date(y,m,d))];
         if(r && Object.keys(r.emos).length){
-          count++; Object.entries(r.emos).forEach(([id,v])=>{ tot[id]=(tot[id]||0)+v; mt[id]=(mt[id]||0)+v; allW+=v; if(emo(id).pos>0) posW+=v; });
+          count++; Object.entries(r.emos).filter(([id])=>emo(id)).forEach(([id,v])=>{ tot[id]=(tot[id]||0)+v; mt[id]=(mt[id]||0)+v; allW+=v; if(emo(id).pos>0) posW+=v; });
           h += `<span class="${isBday(new Date(y,m,d))?"bd":""}" style="background:${mainColor(r.emos)}"></span>`;
         } else h += `<span class="${isBday(new Date(y,m,d))?"bd":""}"></span>`;
       }
@@ -1971,7 +1974,7 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; co
 document.getElementById("installBtn").onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; document.getElementById("installCard").hidden=true; };
 
 // ================= MOODRECAP (en recap.js, se carga aparte) =================
-const APPV="86";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
+const APPV="87";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
 let _recapP=null;
 function loadRecap(){ if(window.openRecapReal) return Promise.resolve();
   return _recapP||(_recapP=new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src="recap.js?v="+APPV; s.onload=ok; s.onerror=()=>{ _recapP=null; s.remove(); ko(); }; document.head.appendChild(s); })); }
