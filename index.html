@@ -1240,8 +1240,7 @@ const EMOS = [
   {id:"frustrada",n:"Frustrad{a}",c:"#9c2f63",f:"😤",pos:-1},
   {id:"enfadada",n:"Enfadad{a}",c:"#e03b3b",f:"😠",pos:-1},
   {id:"triste",n:"Triste",c:"#6aa2f0",f:"😢",pos:-1},
-  {id:"mierda",n:"En la mierda",c:"#5a5e90",f:"💩",pos:-1},
-  {id:"cumple",n:"De cumple",c:"#ffb703",f:"🎂",pos:1,only:"bday"}   // solo aparece el día de tu cumpleaños
+  {id:"mierda",n:"En la mierda",c:"#5a5e90",f:"💩",pos:-1}
 ];
 const PHYS = [{id:"enferma",n:"Enferm{a}",i:"🤒"},{id:"cansada",n:"Cansad{a}",i:"😴"},{id:"energia",n:"Con energía",i:"⚡"},{id:"dolor",n:"Con dolor",i:"🤕"},{id:"regla",n:"Con la regla",i:"🩸",opt:true}];
 // Actividades opcionales del día
@@ -1654,7 +1653,7 @@ function renderMix(){
 }
 function renderEmos(){
   const g = document.getElementById("emoGrid");
-  g.innerHTML = EMOS.filter(e=>!e.only||isBday(editDate)||e.id in draft.emos).map(e=>`<button class="emo${e.only?" bdayemo":""}" data-id="${e.id}" style="--c:${e.c}" aria-pressed="${e.id in draft.emos}"><span class="face">${e.f}</span><span class="n">${e.n}</span></button>`).join("");
+  g.innerHTML = EMOS.map(e=>`<button class="emo" data-id="${e.id}" style="--c:${e.c}" aria-pressed="${e.id in draft.emos}"><span class="face">${e.f}</span><span class="n">${e.n}</span></button>`).join("");
   g.querySelectorAll(".emo").forEach(b=>b.onclick=()=>{
     const id=b.dataset.id;
     if(id in draft.emos) delete draft.emos[id]; else draft.emos[id]=3;
@@ -1969,7 +1968,7 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; co
 document.getElementById("installBtn").onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; document.getElementById("installCard").hidden=true; };
 
 // ================= MOODRECAP (en recap.js, se carga aparte) =================
-const APPV="83";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
+const APPV="84";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
 let _recapP=null;
 function loadRecap(){ if(window.openRecapReal) return Promise.resolve();
   return _recapP||(_recapP=new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src="recap.js?v="+APPV; s.onload=ok; s.onerror=()=>{ _recapP=null; s.remove(); ko(); }; document.head.appendChild(s); })); }
