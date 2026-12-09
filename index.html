@@ -911,6 +911,9 @@ nav button.nudge::after{content:"";position:absolute;top:6px;left:50%;margin-lef
 .acav i{position:absolute;right:-4px;bottom:-4px;font-style:normal;font-size:.95rem;filter:drop-shadow(0 1px 2px #0005)}
 .acbtns{flex:none!important;display:flex;gap:6px}
 .acfoot{text-align:center;margin-top:18px}
+.rxplus .re,.rxpop2 .rxplus{font-weight:800;color:var(--muted)}
+.ecats{display:flex;gap:6px;margin:6px 0 10px;overflow-x:auto}.ecats button{border:0;background:var(--sunk);border-radius:12px;font-size:1.3rem;padding:7px 10px;cursor:pointer;opacity:.6}.ecats button[aria-pressed="true"]{opacity:1;box-shadow:0 0 0 2px var(--fg)}
+.egrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-height:52vh;overflow-y:auto}.egrid button{border:0;background:none;font-size:1.7rem;padding:6px 0;border-radius:12px;cursor:pointer}.egrid button:active{background:var(--sunk);transform:scale(1.2)}
 .tile{position:relative;border:0;border-radius:20px;padding:14px 14px 12px;min-height:128px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:3px;cursor:pointer;overflow:hidden;font:inherit;transition:transform .15s}
 .tile:active{transform:scale(.97)}
 .tile::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 0%,#fff6,transparent 55%);pointer-events:none}
@@ -1986,7 +1989,7 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; co
 document.getElementById("installBtn").onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; document.getElementById("installCard").hidden=true; };
 
 // ================= MOODRECAP (en recap.js, se carga aparte) =================
-const APPV="88";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
+const APPV="89";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
 let _recapP=null;
 function loadRecap(){ if(window.openRecapReal) return Promise.resolve();
   return _recapP||(_recapP=new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src="recap.js?v="+APPV; s.onload=ok; s.onerror=()=>{ _recapP=null; s.remove(); ko(); }; document.head.appendChild(s); })); }
@@ -2036,8 +2039,25 @@ async function loadReactions(){
   (cnt||[]).forEach(x=>{ const k=x.to_id+"|"+x.day; (RXC[k]=RXC[k]||{})[x.emoji]=Number(x.n); });
 }
 const rxTotal=k=>Object.values(RXC[k]||{}).reduce((a,b)=>a+b,0);
-function rxPills(k,mine){ return RX.map(e=>{ const n=(RXC[k]||{})[e]||0;
-  return `<button class="rxb${n?" has":""}" data-e="${e}" aria-pressed="${mine===e}" aria-label="Reaccionar ${e}${n?`, ${n}`:""}"><span class="re">${e}</span><b class="rn">${n||""}</b></button>`; }).join(""); }
+// Selector con todos los emojis (botón +)
+const EMOJI_CATS=[
+ ["😀","😀😃😄😁😆😅🤣😂🙂🙃😉😊😇🥰😍🤩😘😗😚😙🥲😋😛😜🤪😝🤑🤗🤭🤫🤔🫡🤐🤨😐😑😶🫥😏😒🙄😬😮‍💨🤥😌😔😪🤤😴😷🤒🤕🤢🤮🤧🥵🥶🥴😵😵‍💫🤯🤠🥳🥸😎🤓🧐😕🫤😟🙁😮😯😲😳🥺🥹😦😧😨😰😥😢😭😱😖😣😞😓😩😫🥱😤😡😠🤬😈👿💀☠️💩🤡👻👽🤖"],
+ ["❤️","❤️🧡💛💚💙💜🖤🤍🤎❤️‍🔥❤️‍🩹💔❣️💕💞💓💗💖💘💝💟♥️💌💋"],
+ ["👍","👍👎👏🙌🫶👐🤲🙏✌️🤞🫰🤟🤘👌🤌🤏👈👉👆👇☝️✋🤚🖐️🖖👋🤙💪🦾✍️🫂👀🧠"],
+ ["🎉","🎉🎊🎂🎁🎈🥂🍾🍻🍕🍔🍟🌮🍣🍦🍩🍪🍫☕🍷🍹⚽🏀🎾🏋️🧘🚴🎮🎧🎤🎸🎬📚✈️🏖️🏔️🌍"],
+ ["🌞","🌞🌝🌈⭐🌟✨⚡🔥💥☀️🌤️⛅🌧️⛈️❄️☃️🌊🌸🌼🌻🌹🌷🍀🌱🌿🍂🌵🐶🐱🐻🐼🐨🦊🐸🐵🦄🐝🦋🐢🐬🐳"],
+ ["💯","💯✅❌❗❓💤💢💫💬💭🗯️🎯🏆🥇👑💎🔔🎶🆗🆒🆕"]];
+function openEmojiPicker(cb){
+  const seg=s=>[...new Intl.Segmenter("es",{granularity:"grapheme"}).segment(s)].map(x=>x.segment);
+  const {host,close}=sheet(`<div class="head"><div><h1>Reacciona</h1></div><button class="iconbtn" data-close aria-label="Cerrar">✕</button></div>
+    <div class="ecats">${EMOJI_CATS.map(([ic],k)=>`<button data-c="${k}" aria-pressed="${k===0}">${ic}</button>`).join("")}</div><div class="egrid" id="eGrid"></div>`);
+  const g=host.querySelector("#eGrid"), paint=k=>{ g.innerHTML=seg(EMOJI_CATS[k][1]).map(e=>`<button data-e="${e}">${e}</button>`).join("");
+    host.querySelectorAll(".ecats button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.c===k));
+    g.querySelectorAll("button").forEach(b=>b.onclick=()=>{ close(); cb(b.dataset.e); }); };
+  host.querySelectorAll(".ecats button").forEach(b=>b.onclick=()=>paint(+b.dataset.c)); paint(0); }
+function rxPills(k,mine){ const extra=Object.keys(RXC[k]||{}).filter(e=>!RX.includes(e)&&(RXC[k][e]||0)>0); if(mine&&!RX.includes(mine)&&!extra.includes(mine)) extra.push(mine);
+  return [...RX,...extra].map(e=>{ const n=(RXC[k]||{})[e]||0;
+  return `<button class="rxb${n?" has":""}" data-e="${e}" aria-pressed="${mine===e}" aria-label="Reaccionar ${e}${n?`, ${n}`:""}"><span class="re">${e}</span><b class="rn">${n||""}</b></button>`; }).join("")+`<button class="rxb rxplus" data-plus="1" aria-label="Más emojis"><span class="re">＋</span></button>`; }
 const pplTxt=n=>n===1?"1 persona ha reaccionado":`${n} personas han reaccionado`;
 // El estado de un amigo solo se ve 2 días enteros: el día que lo apunta y el siguiente. Después, como si no hubiera puesto nada.
 const moodFresh=f=>!!f.last_day&&parse(f.last_day)>=addDays(today,-1);
@@ -2123,14 +2143,14 @@ function openRxPop(f,btn){
   const old=document.getElementById("rxPop"); if(old){ const same=old.dataset.id===f.id; old.remove(); if(same){ closeRxPop(); return; } }
   const mine=RXS.sent[f.id+"|"+f.last_day], pop=document.createElement("div");
   pop.id="rxPop"; pop.className="rxpop2"; pop.dataset.id=f.id; pop.setAttribute("role","menu");
-  pop.innerHTML=RX.map((e,i)=>`<button role="menuitem" data-e="${e}" class="${mine===e?"on":""}" style="animation-delay:${i*30}ms" aria-label="Reaccionar ${e}">${e}</button>`).join("");
+  pop.innerHTML=[...RX,...(mine&&!RX.includes(mine)?[mine]:[])].map((e,i)=>`<button role="menuitem" data-e="${e}" class="${mine===e?"on":""}" style="animation-delay:${i*30}ms" aria-label="Reaccionar ${e}">${e}</button>`).join("")+`<button role="menuitem" data-plus="1" class="rxplus" style="animation-delay:${RX.length*30}ms" aria-label="Más emojis">＋</button>`;
   document.body.appendChild(pop);
   const r=btn.getBoundingClientRect(), w=pop.offsetWidth, h=pop.offsetHeight;
   let left=Math.min(innerWidth-w-10,Math.max(10,r.right-w+8)), top=r.top-h-8, below=false;
   if(top<10){ top=r.bottom+8; below=true; }
   pop.style.left=left+"px"; pop.style.top=top+"px"; pop.classList.toggle("below",below);
   pop.style.setProperty("--tail",(r.left+r.width/2-left)+"px");
-  pop.querySelectorAll("button").forEach(b=>b.onclick=e=>{ e.stopPropagation(); closeRxPop(); reactTo(f,b.dataset.e); });
+  pop.querySelectorAll("button").forEach(b=>b.onclick=e=>{ e.stopPropagation(); closeRxPop(); if(b.dataset.plus) openEmojiPicker(em=>reactTo(f,em)); else reactTo(f,b.dataset.e); });
   setTimeout(()=>{ document.addEventListener("pointerdown",rxPopOutside,true); document.getElementById("app").addEventListener("scroll",closeRxPop,{once:true}); },0);
 }
 // --- Vincular «Tu gente» con amigos de Mood (solo lo ves tú) ---
@@ -2300,7 +2320,9 @@ function openFriend(f){ if(!f) return;
   const refreshLink=()=>{ document.getElementById("linkCard").innerHTML=linkCardHTML(f); bindLinkCard(f,refreshLink); };
   bindLinkCard(f,refreshLink);
   const fx=document.getElementById("fRx");
-  if(fx){ const k=f.id+"|"+f.last_day, bind=()=>fx.querySelectorAll("button").forEach(b=>b.onclick=async()=>{ const e=b.dataset.e, was=RXS.sent[k];
+  if(fx){ const k=f.id+"|"+f.last_day, bind=()=>fx.querySelectorAll("button").forEach(b=>b.onclick=async()=>{
+      if(b.dataset.plus){ openEmojiPicker(async em=>{ await reactTo(f,em); openFriend(f); }); return; }
+      const e=b.dataset.e, was=RXS.sent[k];
       const bump=(em,d)=>{ if(!em) return; const m=(RXC[k]=RXC[k]||{}); m[em]=Math.max(0,(m[em]||0)+d); };
       const paint=mine=>{ fx.innerHTML=rxPills(k,mine); const t=document.getElementById("fRxTot"), n=rxTotal(k); t.hidden=!n; t.textContent=pplTxt(n); bind(); };
       bump(was,-1); if(was!==e) bump(e,1); paint(was===e?undefined:e);
