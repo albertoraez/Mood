@@ -946,7 +946,15 @@ function monthRecapSlides(y,m){
   const aa={}; ks.forEach(k=>(db.days[k].acts||[]).forEach(a=>{ (aa[a]=aa[a]||[]).push(good(k)); }));
   const ba=Object.entries(aa).filter(([,a])=>a.length>=3).sort((a,b)=>b[1].filter(Boolean).length/b[1].length-a[1].filter(Boolean).length/a[1].length)[0];
   if(facts.length<4&&ba&&mode!=="hard"){ const A=ACTS.find(x=>x.id===ba[0]); if(A) facts.push(`${A.i} <b>${A.n}</b> fue lo que mejor te sentó este mes.`); }
+  // mejor semana (7 días seguidos con más días buenos) y días geniales
+  let bwk=null; for(let s=1;s+6<=dim;s++){ let g=0,c=0; for(let d=s;d<s+7;d++){ const k=iso(new Date(y,m,d)); if(ks.includes(k)){ c++; if(good(k)) g++; } } if(c>=4&&(!bwk||g>bwk.g)) bwk={s,g}; }
+  if(facts.length<4&&bwk&&bwk.g>=4&&mode!=="hard") facts.push(`🗓️ Tu mejor semana: <b>del ${bwk.s} al ${bwk.s+6}</b>, con ${bwk.g} de 7 días buenos.`);
+  const gen=ks.filter(k=>"genial" in db.days[k].emos).length;
+  if(facts.length<4&&gen>=2) facts.push(`🤩 <b>${gen} días geniales</b> este mes. De los que se recuerdan.`);
   if(!facts.length) facts.push(`📝 Apuntaste <b>${n} de ${dim} días</b>. ¡Bien hecho!`);
+  // números grandes arriba de la segunda story
+  const withPeople=ks.filter(k=>(db.days[k].people||[]).length).length, distinct=new Set(ks.flatMap(k=>Object.keys(db.days[k].emos).filter(id=>emo(id)))).size;
+  const stats=`<div class="mrstats a">${[[Math.round(gp*100)+"%","días buenos"],[withPeople,withPeople===1?"día con gente":"días con gente"],[distinct,distinct===1?"emoción":"emociones distintas"]].map(([v,l])=>`<div><b>${v}</b><small>${l}</small></div>`).join("")}</div>`;
   const closing = mode==="good" ? (top[0]==="querida"?`Un mes con mucho cariño alrededor. Que ${next} siga así 💛`:`¡Qué mes más bonito! Que ${next} siga por este camino 💛`)
     : mode==="hard" ? `No hace falta que ${next} sea perfecto. Un día bueno detrás de otro. Aquí estaré para apuntarlos contigo 💛`
     : mode==="calm" ? `Un mes tranquilo, de los que recargan pilas. A por ${next} 🌿`
@@ -955,7 +963,7 @@ function monthRecapSlides(y,m){
     {bg:[T.c,emoSorted(Object.fromEntries(Object.entries(count)))[1]?emo(emoSorted(Object.fromEntries(Object.entries(count)))[1][0]).c:T.c],
      html:`<span class="k a">Tu ${MESES[m]}</span><div class="big a d1">${gx(T.n)}</div><p class="a d2">Tu color del mes: <b>${top[1]} de ${n} días</b>.</p><div class="a d2">${grid}</div>${s1}`},
     {bg:mode==="hard"?["#5a5e90","#86e0b0"]:[T.c,"#86e0b0"],
-     html:`<span class="k a">${mode==="hard"?"Lo que te sostuvo":"Lo curioso del mes"}</span>${facts.slice(0,4).map((f,i)=>`<div class="mrfact a d${i+1}">${f}</div>`).join("")}${say(mode==="mixed"?"guino":"calma",closing)}`}
+     html:`<span class="k a">${mode==="hard"?"Lo que te sostuvo":"Lo curioso del mes"}</span>${stats}${facts.slice(0,3).map((f,i)=>`<div class="mrfact a d${i+1}">${f}</div>`).join("")}${say(mode==="mixed"?"guino":"calma",closing)}`}
   ];
 }
 function openMonthRecap(y,m){

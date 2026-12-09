@@ -889,6 +889,7 @@ nav button.nudge::after{content:"";position:absolute;top:6px;left:50%;margin-lef
 .mrslide .big{font-family:var(--display);font-size:clamp(2.6rem,12vw,3.6rem);line-height:1;margin-top:6px}
 .mrslide p{margin:0;font-size:1.05rem}
 .mrgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:6px}.mrgrid i{aspect-ratio:1;border-radius:7px;background:#ffffff12}.mrgrid i.o{background:none}
+.mrstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 2px}.mrstats div{background:#ffffff30;border-radius:16px;padding:10px 8px;text-align:center;backdrop-filter:blur(6px)}.mrstats b{display:block;font-family:var(--display);font-size:1.9rem;line-height:1}.mrstats small{font-size:.72rem;font-weight:700;opacity:.85;line-height:1.15;display:block;margin-top:4px}
 .mrfact{background:#ffffff26;border-radius:16px;padding:12px 14px;font-size:.98rem;line-height:1.4;backdrop-filter:blur(6px)}
 .mrfact .up{color:#bff5d4;font-weight:800}
 .mrsay{margin-top:auto;display:flex;align-items:flex-end;gap:4px}.mrsay img{width:96px;height:96px;flex:none;animation:bdBob 2.6s ease-in-out infinite}
@@ -1990,7 +1991,7 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; co
 document.getElementById("installBtn").onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; document.getElementById("installCard").hidden=true; };
 
 // ================= MOODRECAP (en recap.js, se carga aparte) =================
-const APPV="90";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
+const APPV="91";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
 let _recapP=null;
 function loadRecap(){ if(window.openRecapReal) return Promise.resolve();
   return _recapP||(_recapP=new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src="recap.js?v="+APPV; s.onload=ok; s.onerror=()=>{ _recapP=null; s.remove(); ko(); }; document.head.appendChild(s); })); }
