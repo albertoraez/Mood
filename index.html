@@ -915,6 +915,15 @@ nav button.nudge::after{content:"";position:absolute;top:6px;left:50%;margin-lef
 .rxplus .re,.rxpop2 .rxplus{font-weight:800;color:var(--muted)}
 .ecats{display:flex;gap:6px;margin:6px 0 10px;overflow-x:auto}.ecats button{border:0;background:var(--sunk);border-radius:12px;font-size:1.3rem;padding:7px 10px;cursor:pointer;opacity:.6}.ecats button[aria-pressed="true"]{opacity:1;box-shadow:0 0 0 2px var(--fg)}
 .egrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-height:52vh;overflow-y:auto}.egrid button{border:0;background:none;font-size:1.7rem;padding:6px 0;border-radius:12px;cursor:pointer}.egrid button:active{background:var(--sunk);transform:scale(1.2)}
+/* Ajustes: más aire entre bloques */
+.apane h1{margin:2px 0 22px}
+.apane>*+*:not(h1){margin-top:16px}
+.apane .card{padding:20px;margin:0}
+.apane .card>*+*{margin-top:12px}
+.apane .card .label{margin-top:22px}.apane .card .label:first-child{margin-top:0}.apane .card .label+*{margin-top:6px}
+.apane>.note{padding:0 6px;line-height:1.55}
+.apane .swrow small{margin-top:4px;line-height:1.45}
+.amain h1{margin-bottom:18px}.amain .agroup{margin:18px 0}.amain>.btn,.amain>button{margin-top:10px}
 .tile{position:relative;border:0;border-radius:20px;padding:14px 14px 12px;min-height:128px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:3px;cursor:pointer;overflow:hidden;font:inherit;transition:transform .15s}
 .tile:active{transform:scale(.97)}
 .tile::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 0%,#fff6,transparent 55%);pointer-events:none}
@@ -1192,7 +1201,8 @@ nav button.nudge::after{content:"";position:absolute;top:6px;left:50%;margin-lef
   <div class="apane" data-pane="privacidad" hidden>
     <button class="aback" aria-label="Volver a Ajustes">‹ Ajustes</button><h1>Privacidad</h1>
     <div class="card"><label class="swrow"><span><b>Avisar a mis amigos de mi cumpleaños</b><small>El día de tu cumple, tus amigos verán un aviso en Social para poder felicitarte. Solo verán el día y el mes, nunca tu edad.</small></span><input type="checkbox" id="setShareBday" class="sw"></label></div>
-    <p class="note">🔒 Tus notas se guardan cifradas: en la base de datos nadie puede leerlas, solo tú desde tu cuenta. Tus notas, con quién has estado y tu cuerpo nunca se comparten. Tus amigos solo ven tu última emoción, el resumen de colores de tu semana y tu amuleto.</p>
+    <p class="note">🔒 Tus notas se guardan cifradas: en la base de datos nadie puede leerlas, solo tú desde tu cuenta.</p>
+    <p class="note">👀 Tus notas, con quién has estado y tu cuerpo nunca se comparten. Tus amigos solo ven tu última emoción, el resumen de colores de tu semana y tu amuleto.</p>
   </div>
   <div class="apane" data-pane="datos" hidden>
     <button class="aback" aria-label="Volver a Ajustes">‹ Ajustes</button><h1>Tus datos</h1>
@@ -1991,7 +2001,7 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; co
 document.getElementById("installBtn").onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; document.getElementById("installCard").hidden=true; };
 
 // ================= MOODRECAP (en recap.js, se carga aparte) =================
-const APPV="92";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
+const APPV="93";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
 let _recapP=null;
 function loadRecap(){ if(window.openRecapReal) return Promise.resolve();
   return _recapP||(_recapP=new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src="recap.js?v="+APPV; s.onload=ok; s.onerror=()=>{ _recapP=null; s.remove(); ko(); }; document.head.appendChild(s); })); }
