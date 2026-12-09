@@ -1192,7 +1192,7 @@ nav button.nudge::after{content:"";position:absolute;top:6px;left:50%;margin-lef
   <div class="apane" data-pane="privacidad" hidden>
     <button class="aback" aria-label="Volver a Ajustes">‹ Ajustes</button><h1>Privacidad</h1>
     <div class="card"><label class="swrow"><span><b>Avisar a mis amigos de mi cumpleaños</b><small>El día de tu cumple, tus amigos verán un aviso en Social para poder felicitarte. Solo verán el día y el mes, nunca tu edad.</small></span><input type="checkbox" id="setShareBday" class="sw"></label></div>
-    <p class="note">Tus notas, con quién has estado y tu cuerpo nunca se comparten. Tus amigos solo ven tu última emoción, el resumen de colores de tu semana y tu amuleto.</p>
+    <p class="note">🔒 Tus notas se guardan cifradas: en la base de datos nadie puede leerlas, solo tú desde tu cuenta. Tus notas, con quién has estado y tu cuerpo nunca se comparten. Tus amigos solo ven tu última emoción, el resumen de colores de tu semana y tu amuleto.</p>
   </div>
   <div class="apane" data-pane="datos" hidden>
     <button class="aback" aria-label="Volver a Ajustes">‹ Ajustes</button><h1>Tus datos</h1>
@@ -1328,7 +1328,7 @@ async function loadAll(){
   const [{data:prof,error:pe}]=await Promise.all([sb.from("profiles").select("*").eq("id",USER.id).maybeSingle(),loadRecapCfg().catch(()=>{})]); if(pe) throw pe;
   PROFILE=prof||null;
   let all=[],from=0;
-  while(true){ const {data,error}=await sb.from("days").select("day,emos,phys,people,note,demo,acts").order("day").range(from,from+999); if(error) throw error; all=all.concat(data); if(data.length<1000) break; from+=1000; }
+  while(true){ const {data,error}=await sb.rpc("my_days").range(from,from+999); /* las notas llegan descifradas solo para ti */ if(error) throw error; all=all.concat(data); if(data.length<1000) break; from+=1000; }
   db.days={}; all.forEach(r=>db.days[r.day]={emos:r.emos||{},phys:r.phys||[],people:r.people||[],note:r.note||"",demo:r.demo,acts:r.acts||[]});
   applyProfile(); persist();
   await flushPending(); restoreDraft(); ensurePush();
@@ -1991,7 +1991,7 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; co
 document.getElementById("installBtn").onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; document.getElementById("installCard").hidden=true; };
 
 // ================= MOODRECAP (en recap.js, se carga aparte) =================
-const APPV="91";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
+const APPV="92";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
 let _recapP=null;
 function loadRecap(){ if(window.openRecapReal) return Promise.resolve();
   return _recapP||(_recapP=new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src="recap.js?v="+APPV; s.onload=ok; s.onerror=()=>{ _recapP=null; s.remove(); ko(); }; document.head.appendChild(s); })); }
