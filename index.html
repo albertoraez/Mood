@@ -1222,6 +1222,7 @@ nav button.nudge::after{content:"";position:absolute;top:6px;left:50%;margin-lef
     <button class="aback" aria-label="Volver a Ajustes">‹ Ajustes</button><h1>Modo desarrollador</h1>
     <div class="card dev" id="devCard"><p class="note">Solo visible para tu cuenta.</p>
       <button class="btn" id="demoRecap">Ver MoodRecap ahora</button>
+      <button class="btn ghost" id="rcManage">Gestionar recaps</button>
       <div class="label">Cuándo se abre el MoodRecap para todos</div>
       <div class="devrc"><label>Desde<input type="datetime-local" id="rcStart"></label><label>Hasta<input type="datetime-local" id="rcEnd"></label></div>
       <div class="devrcb"><button class="btn" id="rcSave">Guardar fechas</button><button class="btn ghost" id="rcNow">Abrir ya para todos</button></div>
@@ -1488,7 +1489,12 @@ let calYear = today.getFullYear();
 // Fechas del MoodRecap: las decide la cuenta de desarrollador (tabla app_config). Por defecto, 7 dic 11:00 → 21 dic.
 let RECAP_CFG=(()=>{ try{ const c=JSON.parse(localStorage.getItem("mood-recap-cfg")||"null"); if(c) return {start:new Date(c.start),end:new Date(c.end)}; }catch(e){}
   const y=new Date().getFullYear(); return {start:new Date(y,11,7,11,0),end:new Date(y,11,21,23,59,59)}; })();
-async function loadRecapCfg(){ if(!sb) return; const {data}=await sb.from("app_config").select("value").eq("key","recap").maybeSingle();
+// Qué archivo de recap se usa (lo elige el desarrollador para todos)
+const RECAPS=[{f:"recap.js",n:"Clásico"},{f:"recap-moody.js",n:"Moody v2"}];
+let RECAP_FILE=(()=>{ try{ const f=localStorage.getItem("mood-recap-file"); if(RECAPS.some(r=>r.f===f)) return f; }catch(e){} return "recap.js"; })();
+async function loadRecapFile(){ if(!sb) return; const {data}=await sb.from("app_config").select("value").eq("key","recap_file").maybeSingle();
+  const f=data&&data.value&&data.value.file; if(f&&RECAPS.some(r=>r.f===f)){ RECAP_FILE=f; try{ localStorage.setItem("mood-recap-file",f); }catch(e){} } }
+async function loadRecapCfg(){ if(!sb) return; loadRecapFile().catch(()=>{}); const {data}=await sb.from("app_config").select("value").eq("key","recap").maybeSingle();
   if(data&&data.value&&data.value.start){ RECAP_CFG={start:new Date(data.value.start),end:new Date(data.value.end)}; try{ localStorage.setItem("mood-recap-cfg",JSON.stringify(data.value)); }catch(e){} } }
 const RECAP_MIN_DAYS=60;   // más de 2 meses con emociones en el último año
 function recapDays(){ const from=addDays(today,-365); return Object.entries(db.days).filter(([k,r])=>{ const d=parse(k); return d>=from&&d<=today&&r.emos&&Object.keys(r.emos).length; }).length; }
@@ -1497,7 +1503,8 @@ const dayMes=d=>d.getDate()+" de "+MESES[d.getMonth()];
 function recapWindow(){
   // Para todos: entre las fechas guardadas y con al menos 30 días apuntados. Desarrollador: siempre puede verlo.
   const now=new Date(), {start,end}=RECAP_CFG, y=start.getFullYear(), s0=new Date(start.getFullYear(),start.getMonth(),start.getDate());
-  return {y, open: now>=start && now<=end, before: now<start, daysTo: Math.round((s0-today)/864e5), start, end, enough: recapDays()>=RECAP_MIN_DAYS};
+  const F=!!(typeof PROFILE!=="undefined"&&PROFILE&&PROFILE.recap_force);
+  return {y, open: F || (now>=start && now<=end), before: !F && now<start, daysTo: Math.round((s0-today)/864e5), start, end, enough: F || recapDays()>=RECAP_MIN_DAYS};
 }
 // Mini recap del mes anterior: solo los días 1 y 2, y si ese mes tiene al menos 10 días apuntados
 function renderMonthSlot(){ const el=document.getElementById("monthSlot"); if(!el) return; const d=today.getDate();
@@ -1896,6 +1903,28 @@ function paintRecapDev(){ const a=document.getElementById("rcStart"), b=document
 async function saveRecapDates(st,en){ const {error}=await sb.rpc("dev_set_recap",{p_start:st.toISOString(),p_end:en.toISOString()});
   if(error){ toast("No se ha podido guardar: "+error.message); return; }
   await loadRecapCfg(); renderAjustes(); if(typeof renderRecapSlot==="function") renderRecapSlot(); toast("Fechas del MoodRecap guardadas"); }
+// --- Desarrollador: gestionar recaps (cuál ven todos y a quién se le enseña ya) ---
+document.getElementById("rcManage").onclick=async()=>{
+  const opts=(v,def)=>(def?`<option value="">Por defecto</option>`:"")+RECAPS.map(r=>`<option value="${r.f}"${r.f===v?" selected":""}>${r.n} · ${r.f}</option>`).join("");
+  const {host,close}=sheet(`<div class="fhead"><div><h1>Recaps</h1><div class="fsub">Cuál ven todos y a quién se lo enseñas ya</div></div><button class="iconbtn" data-close aria-label="Cerrar">✕</button></div>
+    <div class="card"><h2>Recap por defecto</h2><select id="rmDef" class="sel">${opts(RECAP_FILE)}</select><button class="btn ghost" id="rmDefSave" style="margin-top:8px">Usar para todos</button></div>
+    <div class="card"><h2>Por cuenta</h2><input type="text" id="rmQ" style="width:100%" placeholder="Nombre o email" autocomplete="off"><div id="rmList" class="slist" style="margin-top:8px"><p class="note">Cargando…</p></div></div>`);
+  host.querySelector("#rmDefSave").onclick=async()=>{ const f=host.querySelector("#rmDef").value; const {error}=await sb.rpc("dev_set_recap_file",{p_file:f});
+    if(error){ toast("Error: "+error.message); return; } RECAP_FILE=f; try{ localStorage.setItem("mood-recap-file",f); }catch(e){} toast("Recap por defecto: "+f); };
+  const {data,error}=await sb.rpc("dev_list_recap_users"); const L=host.querySelector("#rmList");
+  if(error){ L.innerHTML=`<p class="note">No se han podido cargar las cuentas</p>`; return; }
+  const paint=()=>{ const q=norm(host.querySelector("#rmQ").value.trim());
+    L.innerHTML=data.filter(u=>!q||norm((u.name||"")+" "+(u.email||"")).includes(q)).map(u=>`<div class="rmrow" data-id="${u.id}" style="padding:10px 0;border-top:1px solid var(--line)">
+      <b>${esc(u.name||"Sin nombre")}${u.id===USER.id?" (tú)":""}</b> <small style="color:var(--muted)">${esc(u.email||"")}</small>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap">
+        <label style="display:flex;gap:6px;align-items:center;font-size:.9rem"><input type="checkbox" class="rmF"${u.recap_force?" checked":""}> Enseñarle el recap ya</label>
+        <select class="sel rmS" style="flex:1;min-width:140px">${opts(u.recap_file||"",true)}</select></div></div>`).join("")||`<p class="note">Nadie con ese nombre.</p>`;
+    L.querySelectorAll(".rmrow").forEach(r=>{ const u=data.find(x=>x.id===r.dataset.id), save=async()=>{
+        u.recap_force=r.querySelector(".rmF").checked; u.recap_file=r.querySelector(".rmS").value||null;
+        const {error}=await sb.rpc("dev_set_user_recap",{target:u.id,p_force:u.recap_force,p_file:u.recap_file});
+        if(error) toast("Error: "+error.message); else { toast(`Guardado para ${u.name||u.email}`); if(u.id===USER.id){ PROFILE.recap_force=u.recap_force; PROFILE.recap_file=u.recap_file; } } };
+      r.querySelector(".rmF").onchange=save; r.querySelector(".rmS").onchange=save; }); };
+  host.querySelector("#rmQ").oninput=paint; paint(); };
 document.getElementById("rcSave").onclick=()=>{ const st=new Date(document.getElementById("rcStart").value), en=new Date(document.getElementById("rcEnd").value);
   if(isNaN(st)||isNaN(en)||en<=st){ toast("Revisa las fechas: el final tiene que ir después del inicio"); return; } saveRecapDates(st,en); };
 document.getElementById("rcNow").onclick=()=>{ const en=RECAP_CFG.end>new Date()?RECAP_CFG.end:addDays(new Date(),14); saveRecapDates(new Date(),en); };
@@ -2028,10 +2057,10 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; co
 document.getElementById("installBtn").onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; document.getElementById("installCard").hidden=true; };
 
 // ================= MOODRECAP (en recap.js, se carga aparte) =================
-const APPV="112";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
+const APPV="114";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
 let _recapP=null;
 function loadRecap(){ if(window.openRecapReal) return Promise.resolve();
-  return _recapP||(_recapP=new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src="recap.js?v="+APPV; s.onload=ok; s.onerror=()=>{ _recapP=null; s.remove(); ko(); }; document.head.appendChild(s); })); }
+  return _recapP||(_recapP=new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src=((typeof PROFILE!=="undefined"&&PROFILE&&RECAPS.some(r=>r.f===PROFILE.recap_file))?PROFILE.recap_file:RECAP_FILE)+"?v="+APPV; s.onload=ok; s.onerror=()=>{ _recapP=null; s.remove(); ko(); }; document.head.appendChild(s); })); }
 async function openRecap(){
   if(window.openRecapReal) return openRecapReal();   // ya cargado: se abre al momento (y la música arranca con el toque)
   try{ await loadRecap(); }catch(e){ toast("No se ha podido abrir el recap. Revisa tu conexión."); return; }
