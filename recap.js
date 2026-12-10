@@ -318,7 +318,7 @@ function buildSlides(){
   // 3 · Suspense emoción
   S.push({bg:["#050208","#3a0f55","#14051f","#5a1440"], track:"tension", fx:"dust", dur:4200, tease:"Revélalo",
     html:`<div class="k a" style="text-align:center">Redoble, por favor…</div><div class="roul" id="roul"><img src="mascot/hola.webp" alt="" style="width:min(46vw,190px);filter:drop-shadow(0 14px 30px #0008)"></div>
-      <p class="a d2" style="text-align:center">Una emoción ha llevado los mandos casi todo el año.</p><p class="a d4" style="text-align:center;opacity:.8">¿Adivinas cuál?</p>`,
+      <p class="a d2" style="text-align:center">Una emoción ha llevado los mandos casi todo el año.</p><p class="a d4" style="text-align:center;color:color-mix(in srgb,currentColor 80%,transparent)">¿Adivinas cuál?</p>`,
     after:()=>{ let i=0, sp=60; const el=document.getElementById("roul"); const spin=()=>{ if(!el.isConnected) return; const P=["hola","fiesta","calma","guino","carino","dormido","estrellas","triste","enfado"]; el.firstChild.src="mascot/"+P[i++%P.length]+".webp"; sp*=1.07; rouletteT=setTimeout(spin,sp); }; spin(); }});
 
   // 4 · Revelación emoción
@@ -432,7 +432,7 @@ function buildSlides(){
   if(R.pr.length){
     const [pn,po]=R.pr[0]; const pe=emo(Object.entries(po.emos).sort((a,b)=>b[1]-a[1])[0][0]);
     S.push({bg:["#050208","#40124a","#120320","#2a0b3f"], track:"tension", fx:"dust", dur:4200, tease:"¿Quién es?",
-      html:`<div class="silh a"><span>🧍</span><span>🧍‍♀️</span><span>🧍</span></div><div class="big a d1" style="text-align:center;font-size:clamp(2rem,9vw,3rem)">Hay alguien que ha estado ahí más que nadie…</div><p class="a d3" style="text-align:center;opacity:.8">¿Sabes quién es?</p>`});
+      html:`<div class="silh a"><span>🧍</span><span>🧍‍♀️</span><span>🧍</span></div><div class="big a d1" style="text-align:center;font-size:clamp(2rem,9vw,3rem)">Hay alguien que ha estado ahí más que nadie…</div><p class="a d3" style="text-align:center;color:color-mix(in srgb,currentColor 80%,transparent)">¿Sabes quién es?</p>`});
     S.push({bg:["#1a0520","#ff4d8d","#b14dff","#ff9a3c"], track:"euphoric", fx:"none", reveal:true, revealAt:500, revealColor:"#ff4d8d", dur:7500, tease:"Aún queda un dato que no esperas",
       html:`
         <div class="k a">Tu persona del año</div><div class="mega" style="font-size:clamp(3.6rem,18vw,6.5rem)">${slam(pn,350,110)}</div>
@@ -463,7 +463,7 @@ function buildSlides(){
       html:`<div class="k a">Dato que no esperabas</div><div class="big a d1" style="font-size:clamp(2.1rem,9.5vw,3.2rem)">Hay una persona que, sin hacer ruido, te arregla los días</div>
         <p class="a d3">No es con quien más quedas. Pero los días que aparece, algo cambia:</p>
         <div class="cmp a d4" style="--ms:clamp(2.2rem,11vw,3.4rem)"><div><div class="lb">Tu media</div><div class="mega" style="font-size:clamp(2.2rem,11vw,3.4rem)" data-count="${allP}" data-suf="%" data-delay="1900">0%</div></div><div class="ar">→</div><div><div class="lb">Con esa persona</div><div class="mega" style="color:#ffd23f;font-size:clamp(2.2rem,11vw,3.4rem)" data-count="${withP}" data-suf="%" data-delay="2500">0%</div></div></div>
-        <p class="a d6" style="opacity:.8">de días buenos. ¿Se te ocurre quién es?</p>`});
+        <p class="a d6" style="color:color-mix(in srgb,currentColor 80%,transparent)">de días buenos. ¿Se te ocurre quién es?</p>`});
     S.push({bg:["#ffb300","#ffe066","#ff8a00","#fff3b0"], ink:"#2a1500", track:"pop", fx:"none", reveal:true, revealAt:450, revealColor:"#fff3b0", dur:6500, tease:"¿Qué día te sienta mejor?",
       html:`<div class="sun"></div><div class="k a">Tu persona-sol</div><div class="mega" style="font-size:clamp(3.4rem,17vw,6rem)">${slam(sn,300,110)}</div><div class="big a d3" style="font-size:clamp(1.8rem,8vw,2.6rem)">es tu persona-sol 🌞</div><p class="a d5">${R.sunny[1].n} días juntos este año, y casi todos de los buenos. Díselo algún día.</p>`});
   }
@@ -502,7 +502,7 @@ function buildSlides(){
         <div class="polaroid"><div class="ph" style="background:radial-gradient(circle at 35% 30%,#fff9,${E.c} 60%)">${E.f}</div><div class="cap">${cap(fmt(d))}</div></div>
         <div class="big a d4" style="text-align:center;font-size:clamp(2.6rem,12vw,3.6rem)"><span class="ser">¿Te acuerdas?</span></div>
         <p class="a d5" style="text-align:center">Era ${DIAS[d.getDay()]}. Te sentiste ${E.n.toLowerCase()} ${E.f}${who?` y estabas con ${who}`:""}.${r.note?` Escribiste: «${r.note.replace(/</g,"&lt;")}».`:""}</p>
-        <p class="a d6" style="text-align:center;opacity:.8">De todo el año, este día brilla un poco más.</p>`});
+        <p class="a d6" style="text-align:center;color:color-mix(in srgb,currentColor 80%,transparent)">De todo el año, este día brilla un poco más.</p>`});
   }
 
   // 13 · Suspense personalidad

@@ -790,7 +790,7 @@ nav .ndot{top:6px!important;right:calc(50% - 20px)!important}
 .amulet .shine{animation:amSh 3.5s ease-in-out infinite}@keyframes amSh{0%,60%{transform:translateX(-100px)}100%{transform:translateX(120px)}}
 .amulet .tw{animation:amTw 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes amTw{50%{opacity:.35;transform:scale(.7)}}
 .amulet .spin{animation:spin 6s linear infinite;transform-origin:0 0}
-#recap .archlong{font-size:.98rem;line-height:1.45;opacity:.88;max-width:34ch}
+#recap .archlong{font-size:.98rem;line-height:1.45;color:color-mix(in srgb,currentColor 88%,transparent);max-width:34ch}
 .famu{border:0;background:none;padding:0;width:52px;height:64px;flex:none;cursor:pointer;margin:-6px 6px 0 auto}
 .famu svg{width:100%;height:100%;filter:drop-shadow(0 4px 10px #0006)}
 .famutxt{background:var(--surface);border-radius:16px;padding:10px 14px;margin:4px 0 10px;display:flex;flex-direction:column;gap:2px;animation:paneIn .25s ease}
@@ -801,7 +801,7 @@ nav .ndot{top:6px!important;right:calc(50% - 20px)!important}
 #recap .amwrap.big{height:min(52vh,400px);margin:4px 0 0}
 #recap .amwrap.big .amulet{height:100%;animation:amDrop 1.2s cubic-bezier(.2,1.35,.4,1) .15s both,amSway 4s ease-in-out 1.4s infinite}
 #recap .archbig{text-align:center;width:100%;font-size:clamp(2.4rem,11vw,4rem)!important;background:none!important;-webkit-text-fill-color:#fff;color:#fff;text-shadow:0 0 28px var(--c1),0 0 60px var(--c2)}
-#recap .amside{position:absolute;right:18px;top:calc(env(safe-area-inset-top,0px) + 70px);width:86px;height:106px;opacity:.95}
+#recap .amside{position:absolute;right:18px;top:calc(env(safe-area-inset-top,0px) + 70px);width:86px;height:106px}
 #recap .amside .amulet{width:100%;height:100%;transform-origin:50% 4%;animation:amSway 4s ease-in-out infinite}
 .holdtip{position:fixed;z-index:10000;background:var(--fg);color:var(--bg);border-radius:18px;padding:12px 14px;box-shadow:0 14px 40px -8px #0008;display:flex;flex-direction:column;gap:3px;pointer-events:none;opacity:0;transform:translateY(6px) scale(.96);transition:opacity .18s,transform .18s}
 .holdtip.on{opacity:1;transform:none}
@@ -2063,7 +2063,7 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; co
 document.getElementById("installBtn").onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; document.getElementById("installCard").hidden=true; };
 
 // ================= MOODRECAP (en recap.js, se carga aparte) =================
-const APPV="116";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
+const APPV="117";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
 let _recapP=null;
 // qué recap toca: el de tu cuenta (si el desarrollador te ha puesto uno) o el de por defecto
 const wantedRecap=()=>(typeof PROFILE!=="undefined"&&PROFILE&&RECAPS.some(r=>r.f===PROFILE.recap_file))?PROFILE.recap_file:RECAP_FILE;
