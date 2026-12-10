@@ -758,7 +758,7 @@ nav .ndot{top:6px!important;right:calc(50% - 20px)!important}
 .tile .tworb{position:absolute;right:12px;bottom:12px}
 .tile .tf{padding-right:52px}
 .actq{display:block;width:100%;box-sizing:border-box;margin:4px 0 12px;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:var(--sunk);color:var(--fg);font:inherit;font-size:16px}
-.tile.mid{min-height:76px;padding:11px 14px}.tile.mid .tw{display:none}.tile.mid .tworb{bottom:50%;transform:translateY(50%)}
+.fmid{margin-top:0}.tile.mid{min-height:76px;padding:11px 14px}.tile.mid .tw{display:none}.tile.mid .tworb{bottom:50%;transform:translateY(50%)}
 .worb.big{width:64px;height:64px}.worb.big i{filter:blur(7px)}
 .wkline{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:20px;background:var(--surface);margin-top:12px}
 .wkline .label{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--muted)}
@@ -1129,6 +1129,7 @@ nav button.nudge::after{content:"";position:absolute;top:6px;left:50%;margin-lef
     <button class="rxnote" id="rxNote" hidden></button>
     <div class="pulse2" id="pulse2" hidden><div class="pbar" id="pulseBar"></div><p class="ptxt" id="pulseTxt"></p></div>
     <div class="fgrid" id="fgrid"></div>
+    <div class="fgrid fmid" id="fmid" hidden></div>
     <div class="fidle" id="fidle" hidden><div class="fidlel">Sin novedades</div><div class="fpills" id="fpills"></div></div>
     <div class="card invite" id="inviteCard" hidden><h2>Invita a tus amigos</h2>
       <p class="note">Comparte tu enlace de invitación. Cuando alguien entre en Mood con él, os añadiréis como amigos.</p>
@@ -2027,7 +2028,7 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; co
 document.getElementById("installBtn").onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; document.getElementById("installCard").hidden=true; };
 
 // ================= MOODRECAP (en recap.js, se carga aparte) =================
-const APPV="111";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
+const APPV="112";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
 let _recapP=null;
 function loadRecap(){ if(window.openRecapReal) return Promise.resolve();
   return _recapP||(_recapP=new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src="recap.js?v="+APPV; s.onload=ok; s.onerror=()=>{ _recapP=null; s.remove(); ko(); }; document.head.appendChild(s); })); }
@@ -2151,20 +2152,23 @@ function paintSocialLive(){
   // Cuadrícula: primero quien ha actualizado más recientemente
   const order=fr.slice().sort((a,b)=>(b.last_day||"")>(a.last_day||"")?1:(b.last_day||"")<(a.last_day||"")?-1:nmOf(a).localeCompare(nmOf(b)));
   const g=document.getElementById("fgrid");
-  g.classList.toggle("anim",!socAnimated); socAnimated=true;
+  document.getElementById("fmid").classList.toggle("anim",!socAnimated); g.classList.toggle("anim",!socAnimated); socAnimated=true;
   const wk=f=>weekStats(f).tot>0, idle=order.filter(f=>!hasMood(f)&&!wk(f)), act=order.filter(f=>hasMood(f)||wk(f));
   const fi=document.getElementById("fidle"); fi.hidden=!idle.length;
   document.getElementById("fpills").innerHTML=idle.map(f=>`<button class="fpill" data-id="${f.id}">${weekOrb(f,"pworb")}${nmOf(f)}</button>`).join("");
   fi.querySelectorAll(".fpill").forEach(b=>b.onclick=()=>openFriend(fr.find(x=>x.id===b.dataset.id)));
-  g.innerHTML=act.length?"":`<p class="note" style="grid-column:1/-1">Nadie ha contado nada esta semana.</p>`; if(act.length) g.innerHTML=act.map((f,i)=>{ const d=domEmo(f), k=f.id+"|"+f.last_day, mine=RXS.sent[k], stale=!f.last_day||(today-parse(f.last_day))/864e5>1;
+  const big=act.filter(hasMood), mids=act.filter(f=>!hasMood(f)); const tileHTML=(f,i)=>{ const d=domEmo(f), k=f.id+"|"+f.last_day, mine=RXS.sent[k], stale=!f.last_day||(today-parse(f.last_day))/864e5>1;
     const bg=d?gradient(f.last_emos,135):"var(--sunk)", ink=d?inkFor(emo(d).c):"none", sum=rxSummary(k);
     const what=hasMood(f)?Object.entries(f.last_emos).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([id])=>emoNameG(id,f.gender)).join(" + "):(f.last_day?"Sin novedades":"Aún no ha registrado nada");
     return `<div class="tile ink-${ink}${stale?" stale":""}${hasMood(f)?"":" mid"}" role="button" tabindex="0" style="background:${bg};animation-delay:${i*45}ms" data-id="${f.id}">
       ${weekOrb(f,"tworb")}<span class="tn">${nmOf(f)}</span><span class="tw">${esc(what)}</span>
       <span class="tf"><span class="tt">${f.last_day?whenTxt(f.last_day):""}</span>${sum?`<span class="trx">${sum}</span>`:""}</span>
-      ${d&&RXS.ok?`<button class="tplus${mine?" on":""}" aria-label="${mine?"Tu reacción: "+mine+". Cambiar":"Reaccionar"}">${mine||`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>`}</button>`:""}</div>`; }).join("");
-  watchOrbs(g);
-  g.querySelectorAll(".tile").forEach(t=>{ const f=fr.find(x=>x.id===t.dataset.id);
+      ${d&&RXS.ok?`<button class="tplus${mine?" on":""}" aria-label="${mine?"Tu reacción: "+mine+". Cambiar":"Reaccionar"}">${mine||`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>`}</button>`:""}</div>`; };
+  g.innerHTML=big.length?big.map(tileHTML).join(""):`<p class="note" style="grid-column:1/-1">Nadie ha contado nada ${mids.length?"hoy ni ayer":"esta semana"}.</p>`;
+  const gm=document.getElementById("fmid"); gm.innerHTML=mids.map((f,i)=>tileHTML(f,i+big.length)).join(""); gm.hidden=!mids.length;
+
+  watchOrbs(g); watchOrbs(gm);
+  [...g.querySelectorAll(".tile"),...gm.querySelectorAll(".tile")].forEach(t=>{ const f=fr.find(x=>x.id===t.dataset.id);
     t.onclick=()=>openFriend(f); t.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); openFriend(f); } };
     const pb=t.querySelector(".tplus"); if(pb) pb.onclick=e=>{ e.stopPropagation(); openRxPop(f,pb); }; });
 }
