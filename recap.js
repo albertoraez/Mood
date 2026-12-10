@@ -522,7 +522,9 @@ function buildSlides(){
       <div class="a d5" style="display:flex;gap:8px;flex-wrap:wrap">${R.ranked.slice(0,3).map(([id])=>`<span class="glass" style="padding:8px 14px;border-radius:999px;font-weight:900">${emo(id).f} ${emo(id).n}</span>`).join("")}</div>`});
 
   // 14b · Carta
-  { const L=[`Este año te has parado <b>${R.n} veces</b> a preguntarte cómo estabas. Eso ya dice mucho de ti.`];
+  { // aquí cuentan también los días apuntados después del 7 de diciembre, hasta hoy
+    const nHoy=Object.entries(db.days).filter(([k,r])=>{ const d=parse(k); return d>=R.from&&d<=today&&Object.keys(r.emos||{}).length; }).length;
+    const L=[`Este año te has parado <b>${nHoy} ${nHoy===1?"vez":"veces"}</b> a preguntarte cómo estabas. Eso ya dice mucho de ti.`];
     if(R.storm.len>=2) L.push(`Hubo ${R.storm.len} días seguidos en los que todo pesaba. Y saliste de ahí.`);
     if(R.sick>=3) L.push(`Tu cuerpo te pidió parar ${R.sick} días. Gracias por escucharle.`);
     if(R.pr.length) L.push(`${R.pr[0][0]} estuvo a tu lado ${R.pr[0][1].n} días. Quizá hoy sea buen día para decírselo.`);

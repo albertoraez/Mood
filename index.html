@@ -2063,7 +2063,7 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; co
 document.getElementById("installBtn").onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; document.getElementById("installCard").hidden=true; };
 
 // ================= MOODRECAP (en recap.js, se carga aparte) =================
-const APPV="117";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
+const APPV="118";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
 let _recapP=null;
 // qué recap toca: el de tu cuenta (si el desarrollador te ha puesto uno) o el de por defecto
 const wantedRecap=()=>(typeof PROFILE!=="undefined"&&PROFILE&&RECAPS.some(r=>r.f===PROFILE.recap_file))?PROFILE.recap_file:RECAP_FILE;
