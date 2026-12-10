@@ -1494,7 +1494,7 @@ const RECAPS=[{f:"recap.js",n:"Clásico"},{f:"recap-moody.js",n:"Moody v2"}];
 let RECAP_FILE=(()=>{ try{ const f=localStorage.getItem("mood-recap-file"); if(RECAPS.some(r=>r.f===f)) return f; }catch(e){} return "recap.js"; })();
 async function loadRecapFile(){ if(!sb) return; const {data}=await sb.from("app_config").select("value").eq("key","recap_file").maybeSingle();
   const f=data&&data.value&&data.value.file; if(f&&RECAPS.some(r=>r.f===f)){ RECAP_FILE=f; try{ localStorage.setItem("mood-recap-file",f); }catch(e){} } }
-async function loadRecapCfg(){ if(!sb) return; loadRecapFile().catch(()=>{}); const {data}=await sb.from("app_config").select("value").eq("key","recap").maybeSingle();
+async function loadRecapCfg(){ if(!sb) return; _recapFileP=loadRecapFile().catch(()=>{}); const {data}=await sb.from("app_config").select("value").eq("key","recap").maybeSingle();
   if(data&&data.value&&data.value.start){ RECAP_CFG={start:new Date(data.value.start),end:new Date(data.value.end)}; try{ localStorage.setItem("mood-recap-cfg",JSON.stringify(data.value)); }catch(e){} } }
 const RECAP_MIN_DAYS=60;   // más de 2 meses con emociones en el último año
 function recapDays(){ const from=addDays(today,-365); return Object.entries(db.days).filter(([k,r])=>{ const d=parse(k); return d>=from&&d<=today&&r.emos&&Object.keys(r.emos).length; }).length; }
@@ -2057,12 +2057,18 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; co
 document.getElementById("installBtn").onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; document.getElementById("installCard").hidden=true; };
 
 // ================= MOODRECAP (en recap.js, se carga aparte) =================
-const APPV="114";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
+const APPV="115";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
 let _recapP=null;
+// qué recap toca: el de tu cuenta (si el desarrollador te ha puesto uno) o el de por defecto
+const wantedRecap=()=>(typeof PROFILE!=="undefined"&&PROFILE&&RECAPS.some(r=>r.f===PROFILE.recap_file))?PROFILE.recap_file:RECAP_FILE;
+let _recapFileP=null, _recapLoaded=null;
 function loadRecap(){ if(window.openRecapReal) return Promise.resolve();
-  return _recapP||(_recapP=new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src=((typeof PROFILE!=="undefined"&&PROFILE&&RECAPS.some(r=>r.f===PROFILE.recap_file))?PROFILE.recap_file:RECAP_FILE)+"?v="+APPV; s.onload=ok; s.onerror=()=>{ _recapP=null; s.remove(); ko(); }; document.head.appendChild(s); })); }
+  return _recapP||(_recapP=(async()=>{ try{ await Promise.race([_recapFileP||Promise.resolve(),new Promise(r=>setTimeout(r,2500))]); }catch(e){}
+    const f=wantedRecap(); await new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src=f+"?v="+APPV; s.onload=()=>{ _recapLoaded=f; ok(); }; s.onerror=()=>{ _recapP=null; s.remove(); ko(); }; document.head.appendChild(s); }); })()); }
 async function openRecap(){
-  if(window.openRecapReal) return openRecapReal();   // ya cargado: se abre al momento (y la música arranca con el toque)
+  // si ya estaba cargado otro recap (p. ej. se cambió desde desarrollador), se recarga la app y se abre el bueno
+  if(window.openRecapReal&&_recapLoaded&&_recapLoaded!==wantedRecap()){ try{ sessionStorage.setItem("mood-open-recap","1"); }catch(e){} location.reload(); return; }
+  if(window.openRecapReal) return openRecapReal();
   try{ await loadRecap(); }catch(e){ toast("No se ha podido abrir el recap. Revisa tu conexión."); return; }
   openRecapReal(); }
 // se descarga en segundo plano cuando la app ya está tranquila, para que al tocar el recap se abra al instante
@@ -2585,6 +2591,7 @@ async function startWith(user){
   try{ const c=JSON.parse(localStorage.getItem(cacheKey())||"null"); if(c){ db=c.db; PROFILE=c.PROFILE; applyProfile(); } }catch(e){}
   try{ await loadAll(); }catch(e){ if(!PROFILE) toast("Sin conexión: te enseño lo último guardado","triste"); }
   try{ listenDevPings(); }catch(e){}
+  try{ if(sessionStorage.getItem("mood-open-recap")){ sessionStorage.removeItem("mood-open-recap"); setTimeout(()=>openRecap(),600); } }catch(e){}
   await splashMin; hideSplash();
   if(!PROFILE||!PROFILE.name) showOnboarding(); else enterApp();
 }
