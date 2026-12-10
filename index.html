@@ -395,6 +395,9 @@ cite{font-style:normal;font-weight:900;font-size:.9rem;opacity:.85;letter-spacin
 @keyframes fin{to{opacity:1}}
 .chart text{fill:#fff;font:800 13px var(--body);opacity:.75}
 .chart .mk{opacity:0;animation:fin .5s forwards}
+.dstack{display:flex;height:42px;border-radius:14px;overflow:hidden;gap:2px}.dstack i{display:block;height:100%;transform-origin:left;transform:scaleX(0);animation:grow 1s cubic-bezier(.2,.9,.3,1) forwards}
+.dlist{display:flex;flex-direction:column;gap:10px}.dlist div{display:grid;grid-template-columns:14px 1fr auto;align-items:center;gap:10px;font-weight:700}.dlist i{width:12px;height:12px;border-radius:50%}.dlist b{font-size:1.15rem}
+.slide.peek .dstack i{transform:none!important}
 .week{display:flex;align-items:flex-end;gap:8px;height:200px}
 .week div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;font-weight:900;font-size:.8rem}
 .week b{display:block;width:100%;border-radius:12px 12px 6px 6px;background:#ffffff40;transform-origin:bottom;transform:scaleY(0);animation:growy .9s cubic-bezier(.2,.9,.3,1.2) forwards}
@@ -421,6 +424,7 @@ cite{font-style:normal;font-weight:900;font-size:.9rem;opacity:.85;letter-spacin
 @keyframes mL{0%{transform:translate(-130%,-50%)}100%{transform:translate(-78%,-50%)}}
 @keyframes mR{0%{transform:translate(30%,-50%)}100%{transform:translate(-22%,-50%)}}
 .pix{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-auto-columns:1fr;gap:2px}
+.pix.pixbig{grid-template-columns:repeat(21,1fr);grid-template-rows:none;grid-auto-flow:row;grid-auto-columns:auto;gap:3px;width:100%}.pix.pixbig span{border-radius:4px}
 .pix span{aspect-ratio:1;border-radius:2px;background:#ffffff12;transform:scale(0);animation:pop .4s cubic-bezier(.3,1.8,.5,1) forwards}
 @keyframes pop{to{transform:scale(1)}}
 .arch{font-family:var(--display);font-weight:900;font-size:clamp(2.6rem,12vw,4.4rem);line-height:.92;background:linear-gradient(100deg,var(--c1),#fff,var(--c2));-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200%;animation:sheen 3s linear infinite}
@@ -530,7 +534,7 @@ cite{font-style:normal;font-weight:900;font-size:.9rem;opacity:.85;letter-spacin
 .week .worst b{background:#ff6b6b;box-shadow:0 0 30px #ff6b6b99}
 /* ===== revelaciones ===== */
 .flood{position:absolute;left:50%;top:42%;width:240vmax;height:240vmax;margin:-120vmax;border-radius:50%;z-index:4;pointer-events:none;opacity:0;transform:scale(0);will-change:transform,opacity;background:radial-gradient(circle,var(--fc) 0,color-mix(in srgb,var(--fc) 55%,transparent) 22%,transparent 45%)}
-.flood.go{animation:flood 1.4s cubic-bezier(.2,.8,.2,1)}
+.flood.go{animation:flood 1.4s cubic-bezier(.2,.8,.2,1)}.flood.soft.go{animation:bloom 1.8s ease-out}@keyframes bloom{0%{opacity:0;transform:scale(.15)}30%{opacity:.32}100%{opacity:0;transform:scale(1)}}
 @keyframes flood{0%{opacity:1;transform:scale(0)}30%{opacity:.85;transform:scale(.6)}100%{opacity:0;transform:scale(1)}}
 .waves{position:absolute;left:50%;top:42%;z-index:4;pointer-events:none}
 .waves i{will-change:transform,opacity;position:absolute;left:-12px;top:-12px;width:24px;height:24px;border-radius:50%;border:4px solid var(--fc);opacity:0}
@@ -1497,7 +1501,9 @@ async function loadRecapFile(){ if(!sb) return; const {data}=await sb.from("app_
 async function loadRecapCfg(){ if(!sb) return; _recapFileP=loadRecapFile().catch(()=>{}); const {data}=await sb.from("app_config").select("value").eq("key","recap").maybeSingle();
   if(data&&data.value&&data.value.start){ RECAP_CFG={start:new Date(data.value.start),end:new Date(data.value.end)}; try{ localStorage.setItem("mood-recap-cfg",JSON.stringify(data.value)); }catch(e){} } }
 const RECAP_MIN_DAYS=60;   // más de 2 meses con emociones en el último año
-function recapDays(){ const from=addDays(today,-365); return Object.entries(db.days).filter(([k,r])=>{ const d=parse(k); return d>=from&&d<=today&&r.emos&&Object.keys(r.emos).length; }).length; }
+// El recap cubre del 8 de diciembre del año anterior al 7 de diciembre (lo apuntado después no cuenta)
+function recapRange(){ const Y=(RECAP_CFG&&RECAP_CFG.start?RECAP_CFG.start:today).getFullYear(), end=new Date(Y,11,7); return {Y, from:new Date(Y-1,11,8), end, to:today<end?today:end}; }
+function recapDays(){ const {from,to}=recapRange(); return Object.entries(db.days).filter(([k,r])=>{ const d=parse(k); return d>=from&&d<=to&&r.emos&&Object.keys(r.emos).length; }).length; }
 const hhmm=d=>String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
 const dayMes=d=>d.getDate()+" de "+MESES[d.getMonth()];
 function recapWindow(){
@@ -2057,7 +2063,7 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; co
 document.getElementById("installBtn").onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; document.getElementById("installCard").hidden=true; };
 
 // ================= MOODRECAP (en recap.js, se carga aparte) =================
-const APPV="115";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
+const APPV="116";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
 let _recapP=null;
 // qué recap toca: el de tu cuenta (si el desarrollador te ha puesto uno) o el de por defecto
 const wantedRecap=()=>(typeof PROFILE!=="undefined"&&PROFILE&&RECAPS.some(r=>r.f===PROFILE.recap_file))?PROFILE.recap_file:RECAP_FILE;

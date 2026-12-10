@@ -128,9 +128,12 @@ const AMU=(()=>{
 })();
 // nombre, frase corta y frase larga de un tipo, con el género de quien lo tiene
 function archInfo(key,gen){ const g=GEN; if(gen) GEN=gen; try{ const t=TYPES[key]||TYPES.GG; return [gx(t[0]),gx(t[1]),gx(t[2]||"")]; } finally{ GEN=g; } }
+// Moody pone la cara de cada emoción
+const POSE={genial:"estrellas",feliz:"fiesta",orgullosa:"estrellas",querida:"carino",tranquila:"calma",normal:"hola",aburrida:"dormido",rara:"guino",ansiosa:"triste",estresada:"enfado",frustrada:"enfado",enfadada:"enfado",triste:"triste",mierda:"triste"};
+const poseOf=id=>POSE[id]||"hola";
 function computeRecap(){
-  const from=addDays(today,-365);
-  const entries = Object.entries(db.days).filter(([k,r])=>{ const d=parse(k); return d>=from && d<=today && Object.keys(r.emos).length; }).sort((a,b)=>a[0]<b[0]?-1:1);
+  const RG=recapRange(), from=RG.from, to=RG.to;
+  const entries = Object.entries(db.days).filter(([k,r])=>{ const d=parse(k); return d>=from && d<=to && Object.keys(r.emos).length; }).sort((a,b)=>a[0]<b[0]?-1:1);
   const tot={}, month={}, wday={}, ppl={}, combos={}; let allW=0, posW=0, tired=0, quedadas=0, streak=0, best=0, prev=null;
   entries.forEach(([k,r])=>{
     const d=parse(k);
@@ -146,7 +149,7 @@ function computeRecap(){
     if(r.phys.includes("cansada")) tired++;
   });
   // ---- extra: cuerpo, rachas, compañía, punto de inflexión
-  const win=Object.entries(db.days).filter(([k])=>{const d=parse(k);return d>=from&&d<=today;}).sort((a,b)=>a[0]<b[0]?-1:1);
+  const win=Object.entries(db.days).filter(([k])=>{const d=parse(k);return d>=from&&d<=to;}).sort((a,b)=>a[0]<b[0]?-1:1);
   let sick=0,tiredAll=0,sr=0,sickBest={len:0},ps=null;
   win.forEach(([k,r])=>{ const d=parse(k); if(r.phys.includes("cansada")) tiredAll++; if(r.phys.includes("enferma")){ sick++; sr=ps&&Math.round((d-ps)/864e5)===1?sr+1:1; ps=d; if(sr>sickBest.len) sickBest={len:sr,end:d}; } });
   const dom=r=>Object.entries(r.emos).sort((a,b)=>b[1]-a[1])[0][0];
@@ -167,22 +170,22 @@ function computeRecap(){
   const rarest=Object.keys(emoDays).length>=4?Object.entries(emoDays).sort((a,b)=>a[1]-b[1])[0]:null;
   const ranked=Object.entries(tot).sort((a,b)=>b[1]-a[1]);
   const chrono=Object.values(month).sort((a,b)=>a.k-b.k).map(m=>({...m,avg:m.s/m.n}));
-  const months=chrono.filter(m=>m.n>=5).slice().sort((a,b)=>b.avg-a.avg);
+  const fullM=m=>{ const y=Math.floor(m.k/12), a=new Date(y,m.m,1), z=new Date(y,m.m+1,0); return a>=from && z<=to; };   // mes entero dentro del recap y ya terminado
+  let months=chrono.filter(m=>m.n>=5&&fullM(m)); if(months.length<2) months=chrono.filter(m=>m.n>=5); months=months.slice().sort((a,b)=>b.avg-a.avg);
   const wds=[1,2,3,4,5,6,0].map(d=>({d,avg:wday[d]?wday[d].s/wday[d].n:0}));
   const pr=Object.entries(ppl).sort((a,b)=>b[1].n-a[1].n);
   const sunny=Object.entries(ppl).filter(([,o])=>o.n>=4).sort((a,b)=>b[1].s/b[1].n-a[1].s/a[1].n)[0];
   const combo=Object.entries(combos).sort((a,b)=>b[1]-a[1])[0];
-  return {n:entries.length, entries, best, ranked, allW, posPct:allW?Math.round(posW/allW*100):0, chrono, months, wds, pr, sunny, combo, tired:tiredAll, quedadas, sick, sickBest, memory, estreak, storm, turn, rarest, withN:wN, aloneN:aN, withPct:wN?Math.round(wP/wN*100):0, alonePct:aN?Math.round(aP/aN*100):0, year:today.getFullYear()};
+  return {n:entries.length, entries, best, ranked, allW, posPct:allW?Math.round(posW/allW*100):0, chrono, months, wds, pr, sunny, combo, tired:tiredAll, quedadas, sick, sickBest, memory, estreak, storm, turn, rarest, withN:wN, aloneN:aN, withPct:wN?Math.round(wP/wN*100):0, alonePct:aN?Math.round(aP/aN*100):0, year:RG.Y, from, end:RG.end};
 }
 
 // letras que entran una a una
 // Golpe de revelación: el color inunda la pantalla desde el centro, ondas expansivas, temblor, vibración y sonido
+// Revelación suave: un brillo del color que se abre y se apaga, y unas campanitas (sin golpe, temblor ni vibración)
 function revealFX(col,at){ const id=si; setTimeout(()=>{ if(si!==id) return;
-  const st=document.getElementById("story"), fl=document.getElementById("flood"), w=document.getElementById("waves"); if(!st) return;
-  [fl,w].forEach(e=>{ e.style.setProperty("--fc",col); e.classList.remove("go"); void e.offsetWidth; e.classList.add("go"); });
-  const sl=document.getElementById("slide"); sl.classList.remove("shake"); void sl.offsetWidth; sl.classList.add("shake");
-  try{ if(navigator.vibrate) navigator.vibrate([18,40,70]); }catch(e){}
-  sfxImpact(); },at); }
+  const fl=document.getElementById("flood"); if(!fl) return;
+  fl.style.setProperty("--fc",col); fl.classList.add("soft"); fl.classList.remove("go"); void fl.offsetWidth; fl.classList.add("go");
+  sfxReveal(); },at); }
 // Letras que se estampan una a una
 const slam=(t,d0=0,step=85)=>[...t].map((c,i)=>c===" "?" ":`<span class="sl" style="animation-delay:${d0+i*step}ms">${c}</span>`).join("");
 const kin=(t,d0=0,step=70)=>[...t].map((c,i)=>c===" "?" ":`<span class="ch" style="animation-delay:${d0+i*step}ms">${c}</span>`).join("");
@@ -314,9 +317,9 @@ function buildSlides(){
 
   // 3 · Suspense emoción
   S.push({bg:["#050208","#3a0f55","#14051f","#5a1440"], track:"tension", fx:"dust", dur:4200, tease:"Revélalo",
-    html:`<div class="k a" style="text-align:center">Redoble, por favor…</div><div class="roul" id="roul">😊</div>
+    html:`<div class="k a" style="text-align:center">Redoble, por favor…</div><div class="roul" id="roul"><img src="mascot/hola.webp" alt="" style="width:min(46vw,190px);filter:drop-shadow(0 14px 30px #0008)"></div>
       <p class="a d2" style="text-align:center">Una emoción ha llevado los mandos casi todo el año.</p><p class="a d4" style="text-align:center;opacity:.8">¿Adivinas cuál?</p>`,
-    after:()=>{ let i=0, sp=60; const el=document.getElementById("roul"); const spin=()=>{ if(!el.isConnected) return; el.textContent=EMOS[i++%EMOS.length].f; sp*=1.07; rouletteT=setTimeout(spin,sp); }; spin(); }});
+    after:()=>{ let i=0, sp=60; const el=document.getElementById("roul"); const spin=()=>{ if(!el.isConnected) return; const P=["hola","fiesta","calma","guino","carino","dormido","estrellas","triste","enfado"]; el.firstChild.src="mascot/"+P[i++%P.length]+".webp"; sp*=1.07; rouletteT=setTimeout(spin,sp); }; spin(); }});
 
   // 4 · Revelación emoción
   S.push({bg:["#0d0716",T.c,sec.c,T.c], track:"euphoric", fx:"none", reveal:true, revealAt:2050, revealColor:T.c, dur:7000, tease:"Hay una frase para ti",
@@ -324,7 +327,7 @@ function buildSlides(){
       <div class="gstage" style="--c:${T.c};--c2:${sec.c}">
         <div class="rays"></div>
         <div class="gift"><div class="glid"><i class="bow l"></i><i class="bow r"></i></div><div class="gbody"></div></div>
-        <div class="gout"><div class="bigorb" style="--glow:${T.c}">${orbHTML({[top]:5,[sec.id]:2})}<div class="em">${T.f}</div></div></div>
+        <div class="gout"><div class="bigorb" style="--glow:${T.c}">${orbHTML({[top]:5,[sec.id]:2})}<div class="em"><img src="mascot/${poseOf(top)}.webp" alt="" style="width:92%;filter:drop-shadow(0 10px 24px #0007)"></div></div></div>
       </div>
       <div class="big" style="text-align:center;color:#fff;text-shadow:0 4px 40px ${T.c}">${slam(T.n,2500,90)}</div>
       <p class="a" style="--dl:${2.9+T.n.length*.09}s;text-align:center">${TAGLINE[top]}</p>`});
@@ -335,11 +338,13 @@ function buildSlides(){
     html:`<div class="k a">Alguien lo dijo mejor</div><div class="glass a d1"><blockquote><span id="tw"></span><span class="cur"></span></blockquote></div><cite class="a d6">— ${q[1]}</cite>`,
     after:()=>{ const txt="«"+gx(q[0])+"»"; let i=0; const el=document.getElementById("tw"); const w=()=>{ if(!el.isConnected) return; el.textContent=txt.slice(0,++i); if(i<txt.length) setTimeout(w,38); }; setTimeout(w,700); }});
 
-  // 6 · Top 5
-  const mx=R.ranked[0][1];
-  S.push({bg:["#06141c","#00b39b","#0057ff","#00e0ff"], track:"pop", fx:"bubbles", dur:7500, tease:"Sigue, que hay curvas",
-    html:`<div class="k a">Ranking oficial</div><div class="big a d1" style="font-size:clamp(2.1rem,9vw,3.2rem)">Tu top 5 de emociones</div>
-      <div class="race">${R.ranked.slice(0,5).map(([id,v],i)=>`<div class="rrow a" style="animation-delay:${.6+i*.18}s;--c:${emo(id).c}"><span class="em2">${emo(id).f}</span><div class="rbar" style="width:${38+v/mx*62}%;animation-delay:${.8+i*.18}s"><span>${i+1}. ${emo(id).n}</span><span class="pc">${Math.round(v/R.allW*100)}%</span></div></div>`).join("")}</div>`});
+  // 6 · Cuántos días de cada tipo (una barra con todo el año + lista)
+  { const dd={}; R.entries.forEach(([,r])=>{ const id=Object.entries(r.emos).sort((a,b)=>b[1]-a[1])[0][0]; if(emo(id)) dd[id]=(dd[id]||0)+1; });
+    const rk=Object.entries(dd).sort((a,b)=>b[1]-a[1]), shown=rk.slice(0,6), rest=R.n-shown.reduce((a,[,v])=>a+v,0);
+    S.push({bg:["#06141c","#00b39b","#0057ff","#00e0ff"], track:"pop", fx:"bubbles", dur:7500, tease:"Sigue, que hay curvas",
+      html:`<div class="k a">Ranking oficial</div><div class="big a d1" style="font-size:clamp(2.1rem,9vw,3.2rem)">Así se reparten tus días</div>
+        <div class="dstack a d2">${shown.map(([id,v],i)=>`<i style="flex:${v};background:${emo(id).c};animation-delay:${.6+i*.15}s"></i>`).join("")}${rest>0?`<i style="flex:${rest};background:#ffffff33;animation-delay:1.5s"></i>`:""}</div>
+        <div class="dlist a d3">${shown.map(([id,v])=>`<div><i style="background:${emo(id).c}"></i><span>${emo(id).n}</span><b>${v} ${v===1?"día":"días"}</b></div>`).join("")}</div>`}); }
 
   // 6b · Racha de una emoción
   if(R.estreak.len>=3){ const E=emo(R.estreak.id);
@@ -408,7 +413,7 @@ function buildSlides(){
 
   // 7b · Tormenta y arcoíris
   if(R.storm.len>=2){ const myI=S.length, A=R.storm.after?emo(R.storm.after):null;
-    S.push({bg:["#05070f","#3a4a7a","#141a33","#5a5e90"], track:"dream", fx:"rain", fxColors:["#9fb4ff"], dur:7000, tease:R.sick>=3?"Y tu cuerpo también…":"Esto se pone personal…",
+    S.push({bg:["#05070f","#3a4a7a","#141a33","#5a5e90"], track:"lluvia", fx:"rain", fxColors:["#9fb4ff"], dur:7000, tease:R.sick>=3?"Y tu cuerpo también…":"Esto se pone personal…",
       html:`<img class="rmascot rain" src="mascot/triste.webp" alt=""><div class="k a">La tormenta</div><div class="mega a d1" data-count="${R.storm.len}" data-delay="300">0</div>
         <div class="big a d2" style="font-size:clamp(2rem,9vw,3rem)">días seguidos de nubes 🌧️</div><p class="a d3">Del ${fmt(R.storm.start)} al ${fmt(R.storm.end)}. Tu racha más gris del año.</p>
         ${A?`<div class="glass a d6"><p>¿Y al día siguiente? ${A.f} <b>${A.n}</b>. Siempre escampa. 🌈</p></div>`:`<p class="a d6">Pero pasó. Siempre pasa. 🌈</p>`}`,
@@ -417,7 +422,7 @@ function buildSlides(){
 
   // 10b · El cuerpo
   if(R.sick>=3){
-    S.push({bg:["#071a1a","#2ec4b6","#0b3d3a","#cbf3f0"], track:"groove", fx:"bubbles", dur:6500, tease:"Esto se pone personal…",
+    S.push({bg:["#071a1a","#2ec4b6","#0b3d3a","#cbf3f0"], track:"lluvia", fx:"bubbles", dur:6500, tease:"Esto se pone personal…",
       html:`<div class="k a">Tu cuerpo también habla</div><div class="mega zoom" data-count="${R.sick}">0</div><div class="big a d2" style="font-size:clamp(2rem,9vw,3rem)">días enferm{a} 🤒</div>
         <p class="a d3">La peor tanda: <b>${R.sickBest.len} días seguidos</b>, hasta el ${fmt(R.sickBest.end)}.${R.tired?` Y <b>${R.tired} días</b> de cansancio. 😴`:""}</p>
         <p class="a d5">Para el año que viene: más mantita, más caldo y más cuidarte. Te lo has ganado.</p>`});
@@ -468,15 +473,11 @@ function buildSlides(){
   if(wk.length>=5){
     const byG=wk.slice().sort((a,b)=>b.g-a.g||b.avg-a.avg), bw=byG[0], ww=byG.at(-1), mn=Math.min(...wk.map(w=>w.g)), mxw=Math.max(...wk.map(w=>w.g));
     const dn=d=>DIAS[d].replace(/s$/,"")+"s", bars=hl=>`<div class="week a d2">${R.wds.map((w,i)=>{ const x=wk.find(z=>z.d===w.d); return `<div class="${hl(w.d)}"><b style="height:${x?20+(x.g-mn)/((mxw-mn)||1)*80:6}%;animation-delay:${.9+i*.1}s"></b>${"LMXJVSD"[i]}</div>`; }).join("")}</div>`;
-    S.push({bg:["#0d0a1f","#3b3f8f","#16163a","#6a4c93"], track:"lofi", fx:"none", dur:6500, tease:"¿Y tu día favorito?",
-      html:`<div class="k a">Tu semana</div><div class="big a d1" style="font-size:clamp(2rem,9vw,3rem)">Los ${dn(ww.d)} se te hacen cuesta arriba</div>
-        ${bars(d=>d===ww.d?"worst":"")}
-        <p class="a d5">Solo <b><span data-count="${ww.g}" data-suf="%" data-delay="2000">0%</span></b> de tus ${dn(ww.d)} fueron buenos, frente al <b>${bw.g}%</b> de tu mejor día.</p>
+    S.push({bg:["#15101f","#8f5bff","#4aa8ff","#8f5bff"], track:"lofi", fx:"none", dur:7000, tease:"Sigue mirando",
+      html:`<div class="k a">Tu semana</div><div class="big a d1" style="font-size:clamp(2rem,9vw,3rem)">Los ${dn(bw.d).toLowerCase()} te sientan mejor</div>
+        ${bars(d=>d===bw.d?"best":d===ww.d?"worst":"")}
+        <p class="a d5"><b><span data-count="${bw.g}" data-suf="%" data-delay="2000">0%</span></b> de tus ${dn(bw.d).toLowerCase()} fueron buenos. Los ${dn(ww.d).toLowerCase()} se te hacen más cuesta arriba: <b>${ww.g}%</b>.</p>
         ${R.tired&&R.sick<3?`<p class="a d6">Y estuviste cansad{a} <b>${R.tired} días</b>. Tu cama lo sabe. 😴</p>`:""}`});
-    S.push({bg:["#031a12","#11998e","#38ef7d","#0b6e4f"], track:"groove", fx:"none", reveal:true, revealAt:500, revealColor:"#38ef7d", dur:6500, tease:"Sigue mirando",
-      html:`<div class="k a">Tu día favorito</div><div class="mega" style="font-size:clamp(3.6rem,19vw,6.8rem)">${slam(cap(DIAS[bw.d]),350,95)}</div>
-        ${bars(d=>d===bw.d?"best":"")}
-        <p class="a d5"><b><span data-count="${bw.g}" data-suf="%" data-delay="2000">0%</span></b> de tus ${dn(bw.d)} fueron días buenos. Es el día que mejor te sienta.</p>`});
   }
 
   // 11 · Mezcla
@@ -488,9 +489,9 @@ function buildSlides(){
   }
 
   // 12 · Píxeles
-  S.push({bg:["#07050d","#2a1a55","#0a0614","#3a1036"], track:"lofi", fx:"stars", dur:7500, tease:"Uno de estos días brilla más…",
-    html:`<div class="k a">Tu año en píxeles</div><div class="pix" id="pix"></div><div class="glass a d4" style="display:flex;align-items:center;gap:14px"><div class="mega" style="font-size:3.4rem" data-count="${R.posPct}" data-suf="%" data-delay="1400">0%</div><p>de lo que sentiste fueron emociones buenas.</p></div>`,
-    after:()=>{ const map=Object.fromEntries(R.entries); let h=""; for(let i=364;i>=0;i--){ const k=iso(addDays(today,-i)), r=map[k], idx=364-i; h+=`<span style="${r?`background:${gradient(r.emos)};`:""}animation-delay:${Math.floor(idx/7)*28+(idx%7)*20}ms"></span>`; } document.getElementById("pix").innerHTML=h; }});
+  S.push({bg:["#07050d","#2a1a55","#0a0614","#3a1036"], track:"lofi", fx:"stars", dur:7500, tease:"Sigue mirando",
+    html:`<div class="k a">Tu año en píxeles</div><div class="big a d1" style="font-size:clamp(2rem,9vw,3rem)">Cada cuadrado, un día tuyo</div><div class="pix pixbig a d2" id="pix"></div><div class="glass a d4" style="display:flex;align-items:center;gap:14px"><div class="mega" style="font-size:3.4rem" data-count="${R.posPct}" data-suf="%" data-delay="1400">0%</div><p>de lo que sentiste fueron emociones buenas.</p></div>`,
+    after:()=>{ const map=Object.fromEntries(R.entries); let h=""; for(let i=364;i>=0;i--){ const k=iso(addDays(R.end,-i)), r=map[k], idx=364-i; h+=`<span style="${r?`background:${gradient(r.emos)};`:""}animation-delay:${idx*5}ms"></span>`; } document.getElementById("pix").innerHTML=h; }});
 
   // 12b · Un recuerdo
   if(R.memory){ const {k,r}=R.memory, d=parse(k), E=emo(Object.entries(r.emos).sort((a,b)=>b[1]-a[1])[0][0]);
@@ -660,7 +661,7 @@ async function drawCard(){
   const stats=[[R.n,"días registrados"],[R.posPct+"%","emociones buenas"],[R.pr[0]?R.pr[0][0]:"—","persona del año"],[R.months[0]?cap(MESES[R.months[0].m]):"—","mejor mes"]];
   stats.forEach(([v,l],i)=>{ const cx=90+(i%2)*470, cy=1320+Math.floor(i/2)*170; x.font=`400 76px ${disp}`; x.fillText(String(v),cx,cy); x.font=`700 34px ${body}`; x.globalAlpha=.8; x.fillText(l,cx,cy+50); x.globalAlpha=1; });
   const map=Object.fromEntries(R.entries), sx=90, sy=1680, cw=(W-180)/53;
-  for(let i=364;i>=0;i--){ const r=map[iso(addDays(today,-i))], idx=364-i; x.fillStyle=r?emo(Object.entries(r.emos).sort((a,b)=>b[1]-a[1])[0][0]).c:"#ffffff18"; x.beginPath(); x.roundRect?x.roundRect(sx+Math.floor(idx/7)*cw, sy+(idx%7)*cw, cw-3, cw-3, 3):x.rect(sx+Math.floor(idx/7)*cw, sy+(idx%7)*cw, cw-3, cw-3); x.fill(); }
+  for(let i=364;i>=0;i--){ const r=map[iso(addDays(R.end,-i))], idx=364-i; x.fillStyle=r?emo(Object.entries(r.emos).sort((a,b)=>b[1]-a[1])[0][0]).c:"#ffffff18"; x.beginPath(); x.roundRect?x.roundRect(sx+Math.floor(idx/7)*cw, sy+(idx%7)*cw, cw-3, cw-3, 3):x.rect(sx+Math.floor(idx/7)*cw, sy+(idx%7)*cw, cw-3, cw-3); x.fill(); }
   return c.toDataURL("image/png");
 }
 
@@ -703,7 +704,7 @@ async function drawPixCard(){
   const {c,x,W}=await cardBase(R.ranked.slice(0,3).map(([id])=>emo(id).c));
   x.font=`400 116px ${DISP}`; x.fillText("Mi año en",90,300); x.fillText("píxeles",90,420);
   const map=Object.fromEntries(R.entries), cols=19, cw=(W-180)/cols, y0=520;
-  for(let i=364;i>=0;i--){ const r=map[iso(addDays(today,-i))], idx=364-i;
+  for(let i=364;i>=0;i--){ const r=map[iso(addDays(R.end,-i))], idx=364-i;
     x.fillStyle=r?emo(Object.entries(r.emos).sort((a,b)=>b[1]-a[1])[0][0]).c:"#ffffff18"; rr(x,90+(idx%cols)*cw,y0+Math.floor(idx/cols)*cw,cw-6,cw-6,8); x.fill(); }
   x.fillStyle="#fff"; x.font=`400 150px ${DISP}`; x.fillText(R.posPct+"%",90,1690); x.font=`800 46px ${BODY}`; x.globalAlpha=.85; x.fillText("de mis emociones fueron buenas",90,1770); x.globalAlpha=1;
   return c.toDataURL("image/png");
@@ -812,6 +813,15 @@ function RISER(t,d,v){ const g=voice(t,d,v,{a:d,rel:.25,send:.45}); const f=AC.c
 // ---------- pistas ----------
 const M=a=>{ const m={}; a.forEach(([b,s,n,l])=>(m[b*16+s]=m[b*16+s]||[]).push([n,l])); return m; };
 const TRACKS={
+  // Lluvia (del recap v2): sin batería, piano lento y pad oscuro. Para los días grises y el cuerpo
+  lluvia:{gain:2.5, bpm:58, melFrom:1, ch:[{r:33,v:[57,60,64,67]},{r:41,v:[53,57,60,64]},{r:38,v:[53,57,60,62]},{r:40,v:[52,56,59,62]}],
+    mel:M([[0,0,72,6],[0,8,71,4],[1,0,69,8],[2,0,67,6],[2,8,69,4],[3,0,64,10]]),
+    lead:(n,t,d)=>{ EP(n,t,d,.06,.1,.55); },
+    play:(t,s,c,S)=>{
+      if(s===0){ PAD(c.v,t,S*16,.006,800,1.3); BASS(c.r,t,S*15,.1,200); }
+      if([0,6,10].includes(s)) EP(c.v[[0,2,1][[0,6,10].indexOf(s)]]+12,t,S*5,hv(.04),s===6?.3:-.3,.5);
+    }},
+
   // Ensoñación: pads amplios + Rhodes arpegiado + campanas
   dream:{gain:2.4, bpm:76, ch:[{r:38,v:[62,66,69,73]},{r:35,v:[62,66,69,74]},{r:31,v:[59,62,66,71]},{r:33,v:[61,64,69,73]}],
     play:(t,s,c,S,bar)=>{
@@ -896,6 +906,10 @@ function schedule(){
     nextT+=S; step++;
   }
 }
+function sfxReveal(){
+  if(!AC||!B) return; const t=AC.currentTime+.02;
+  [72,76,79,84].forEach((n,i)=>BELL(n,t+i*.09,.045-i*.006,(i%2?.25:-.25)));
+  PAD([60,67,72],t,1.6,.004,1800,.5); }
 function sfxImpact(){
   if(!AC||!B) return; const t=AC.currentTime+.02; KICK(t,1.1);
   const g=voice(t,.01,.22,{a:.001,rel:1.8,send:.5}); const f=AC.createBiquadFilter(); f.type="highpass"; f.frequency.value=3500; f.connect(g); nz(t,.5,f);
