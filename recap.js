@@ -490,8 +490,8 @@ function buildSlides(){
 
   // 12 · Píxeles
   S.push({bg:["#07050d","#2a1a55","#0a0614","#3a1036"], track:"lofi", fx:"stars", dur:7500, tease:"Sigue mirando",
-    html:`<div class="k a">Tu año en píxeles</div><div class="big a d1" style="font-size:clamp(2rem,9vw,3rem)">Cada cuadrado, un día tuyo</div><div class="pix pixbig a d2" id="pix"></div><div class="glass a d4" style="display:flex;align-items:center;gap:14px"><div class="mega" style="font-size:3.4rem" data-count="${R.posPct}" data-suf="%" data-delay="1400">0%</div><p>de lo que sentiste fueron emociones buenas.</p></div>`,
-    after:()=>{ const map=Object.fromEntries(R.entries); let h=""; for(let i=364;i>=0;i--){ const k=iso(addDays(R.end,-i)), r=map[k], idx=364-i; h+=`<span style="${r?`background:${gradient(r.emos)};`:""}animation-delay:${idx*5}ms"></span>`; } document.getElementById("pix").innerHTML=h; }});
+    html:`<div class="k a">Tu año en píxeles</div><div class="big a d1" style="font-size:clamp(2rem,9vw,3rem)">Cada cuadrado, un día tuyo</div><p class="a d1" style="margin:-6px 0 0;font-size:.95rem">Del 7 de diciembre de ${R.year-1} al 7 de diciembre de ${R.year}</p><div class="pix pixbig a d2" id="pix"></div><div class="glass a d4" style="display:flex;align-items:center;gap:14px"><div class="mega" style="font-size:3.4rem" data-count="${R.posPct}" data-suf="%" data-delay="1400">0%</div><p>de lo que sentiste fueron emociones buenas.</p></div>`,
+    after:()=>{ const map=Object.fromEntries(R.entries); let h=""; for(let i=365;i>=0;i--){ const k=iso(addDays(R.end,-i)), r=map[k], idx=365-i; h+=`<span style="${r?`background:${gradient(r.emos)};`:""}animation-delay:${idx*5}ms"></span>`; } document.getElementById("pix").innerHTML=h; }});
 
   // 12b · Un recuerdo
   if(R.memory){ const {k,r}=R.memory, d=parse(k), E=emo(Object.entries(r.emos).sort((a,b)=>b[1]-a[1])[0][0]);
@@ -522,8 +522,8 @@ function buildSlides(){
       <div class="a d5" style="display:flex;gap:8px;flex-wrap:wrap">${R.ranked.slice(0,3).map(([id])=>`<span class="glass" style="padding:8px 14px;border-radius:999px;font-weight:900">${emo(id).f} ${emo(id).n}</span>`).join("")}</div>`});
 
   // 14b · Carta
-  { // aquí cuentan también los días apuntados después del 7 de diciembre, hasta hoy
-    const nHoy=Object.entries(db.days).filter(([k,r])=>{ const d=parse(k); return d>=R.from&&d<=today&&Object.keys(r.emos||{}).length; }).length;
+  { // aquí cuentan los días apuntados desde el 1 de enero hasta hoy (también después del 7 de diciembre)
+    const nHoy=Object.entries(db.days).filter(([k,r])=>{ const d=parse(k); return d>=new Date(R.year,0,1)&&d<=today&&Object.keys(r.emos||{}).length; }).length;
     const L=[`Este año te has parado <b>${nHoy} ${nHoy===1?"vez":"veces"}</b> a preguntarte cómo estabas. Eso ya dice mucho de ti.`];
     if(R.storm.len>=2) L.push(`Hubo ${R.storm.len} días seguidos en los que todo pesaba. Y saliste de ahí.`);
     if(R.sick>=3) L.push(`Tu cuerpo te pidió parar ${R.sick} días. Gracias por escucharle.`);
@@ -663,7 +663,7 @@ async function drawCard(){
   const stats=[[R.n,"días registrados"],[R.posPct+"%","emociones buenas"],[R.pr[0]?R.pr[0][0]:"—","persona del año"],[R.months[0]?cap(MESES[R.months[0].m]):"—","mejor mes"]];
   stats.forEach(([v,l],i)=>{ const cx=90+(i%2)*470, cy=1320+Math.floor(i/2)*170; x.font=`400 76px ${disp}`; x.fillText(String(v),cx,cy); x.font=`700 34px ${body}`; x.globalAlpha=.8; x.fillText(l,cx,cy+50); x.globalAlpha=1; });
   const map=Object.fromEntries(R.entries), sx=90, sy=1680, cw=(W-180)/53;
-  for(let i=364;i>=0;i--){ const r=map[iso(addDays(R.end,-i))], idx=364-i; x.fillStyle=r?emo(Object.entries(r.emos).sort((a,b)=>b[1]-a[1])[0][0]).c:"#ffffff18"; x.beginPath(); x.roundRect?x.roundRect(sx+Math.floor(idx/7)*cw, sy+(idx%7)*cw, cw-3, cw-3, 3):x.rect(sx+Math.floor(idx/7)*cw, sy+(idx%7)*cw, cw-3, cw-3); x.fill(); }
+  for(let i=365;i>=0;i--){ const r=map[iso(addDays(R.end,-i))], idx=365-i; x.fillStyle=r?emo(Object.entries(r.emos).sort((a,b)=>b[1]-a[1])[0][0]).c:"#ffffff18"; x.beginPath(); x.roundRect?x.roundRect(sx+Math.floor(idx/7)*cw, sy+(idx%7)*cw, cw-3, cw-3, 3):x.rect(sx+Math.floor(idx/7)*cw, sy+(idx%7)*cw, cw-3, cw-3); x.fill(); }
   return c.toDataURL("image/png");
 }
 
@@ -706,7 +706,7 @@ async function drawPixCard(){
   const {c,x,W}=await cardBase(R.ranked.slice(0,3).map(([id])=>emo(id).c));
   x.font=`400 116px ${DISP}`; x.fillText("Mi año en",90,300); x.fillText("píxeles",90,420);
   const map=Object.fromEntries(R.entries), cols=19, cw=(W-180)/cols, y0=520;
-  for(let i=364;i>=0;i--){ const r=map[iso(addDays(R.end,-i))], idx=364-i;
+  for(let i=365;i>=0;i--){ const r=map[iso(addDays(R.end,-i))], idx=365-i;
     x.fillStyle=r?emo(Object.entries(r.emos).sort((a,b)=>b[1]-a[1])[0][0]).c:"#ffffff18"; rr(x,90+(idx%cols)*cw,y0+Math.floor(idx/cols)*cw,cw-6,cw-6,8); x.fill(); }
   x.fillStyle="#fff"; x.font=`400 150px ${DISP}`; x.fillText(R.posPct+"%",90,1690); x.font=`800 46px ${BODY}`; x.globalAlpha=.85; x.fillText("de mis emociones fueron buenas",90,1770); x.globalAlpha=1;
   return c.toDataURL("image/png");
