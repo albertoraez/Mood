@@ -1522,7 +1522,7 @@ let calTarget=null; // si no es null, se pinta ahí (vista previa del mes/año v
 function streakInfo(extra){
   // solo cuentan los días rellenados a tiempo: ese mismo día o al siguiente (rellenar días antiguos no sube la racha)
   const onTime=(k,r)=>{ if(!r.filled_at) return true; const f=new Date(r.filled_at); f.setHours(0,0,0,0); return (f-parse(k))/864e5<=1; };
-  const has=k=>{ if(extra===k) return true; const r=db.days[k]; return r&&((r.emos&&Object.keys(r.emos).length)||(r.phys&&r.phys.length))&&onTime(k,r); };
+  const has=k=>{ if(extra===k) return true; const r=db.days[k]; return r&&!r.demo&&((r.emos&&Object.keys(r.emos).length)||(r.phys&&r.phys.length))&&onTime(k,r); };   // los días importados no cuentan
   let d=has(iso(today))?new Date(today):addDays(today,-1), n=0, free=[];
   while(true){ const k=iso(d);
     if(has(k)){ n++; }
@@ -2032,7 +2032,7 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; co
 document.getElementById("installBtn").onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; document.getElementById("installCard").hidden=true; };
 
 // ================= MOODRECAP (en recap.js, se carga aparte) =================
-const APPV="109";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
+const APPV="110";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
 let _recapP=null;
 function loadRecap(){ if(window.openRecapReal) return Promise.resolve();
   return _recapP||(_recapP=new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src="recap.js?v="+APPV; s.onload=ok; s.onerror=()=>{ _recapP=null; s.remove(); ko(); }; document.head.appendChild(s); })); }
