@@ -1263,7 +1263,7 @@ const EMOS = [
   {id:"orgullosa",n:"Orgullos{a}",c:"#ffa24c",f:"😎",pos:1},
   {id:"querida",n:"Querid{a}",c:"#ff8db0",f:"🥰",pos:1},
   {id:"tranquila",n:"Tranquil{a}",c:"#86e0b0",f:"😌",pos:1},
-  {id:"normal",n:"Normal",c:"#a9b8a5",f:"🙂",pos:0},
+  {id:"normal",n:"Normal",c:"#a4bd6e",f:"🙂",pos:0},
   {id:"aburrida",n:"Aburrid{a}",c:"#b9b2a6",f:"🥱",pos:0},
   {id:"rara",n:"Rar{a}",c:"#c3a2ff",f:"🤨",pos:0},
   {id:"ansiosa",n:"Ansios{a}",c:"#ff955a",f:"😬",pos:-1},
@@ -1308,7 +1308,7 @@ const DIAS = ["domingo","lunes","martes","miércoles","jueves","viernes","sábad
 // emociones que ya no existen (p. ej. «De cumple») se muestran como su equivalente, para que nada se rompa
 const EMO_ALIAS={cumple:"genial",cansada:"normal",enferma:"normal"};
 const emoVal=id=>{ const e=emo(id); return e?e.pos*(e.w||1):0; };
-const EMO_OTHER={id:"otra",n:"Otra",c:"#a9b8a5",f:"🙂",pos:0};
+const EMO_OTHER={id:"otra",n:"Otra",c:"#a4bd6e",f:"🙂",pos:0};
 const emo = id => EMOS.find(e=>e.id===id) || (EMO_ALIAS[id] && EMOS.find(e=>e.id===EMO_ALIAS[id])) || (id?EMO_OTHER:undefined);
 const iso = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const parse = k => { const [y,m,d]=k.split("-").map(Number); return new Date(y,m-1,d); };
@@ -2020,7 +2020,7 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; co
 document.getElementById("installBtn").onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; document.getElementById("installCard").hidden=true; };
 
 // ================= MOODRECAP (en recap.js, se carga aparte) =================
-const APPV="103";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
+const APPV="104";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
 let _recapP=null;
 function loadRecap(){ if(window.openRecapReal) return Promise.resolve();
   return _recapP||(_recapP=new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src="recap.js?v="+APPV; s.onload=ok; s.onerror=()=>{ _recapP=null; s.remove(); ko(); }; document.head.appendChild(s); })); }
