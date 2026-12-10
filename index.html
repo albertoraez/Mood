@@ -1161,6 +1161,7 @@ nav button.nudge::after{content:"";position:absolute;top:6px;left:50%;margin-lef
     </div>
     <button class="logout" id="logout">Cerrar sesión</button>
     <p class="note legal"><a href="privacy.html">Política de privacidad</a> · <a href="terms.html">Condiciones del servicio</a> · <a href="mailto:soportemoodapp@gmail.com">Contacto</a></p>
+    <p class="note legal" id="appVer" style="margin-top:2px;opacity:.6"></p>
   </div>
   <div class="apane" data-pane="cuenta" hidden>
     <button class="aback" aria-label="Volver a Ajustes">‹ Ajustes</button><h1>Tu cuenta</h1>
@@ -2031,7 +2032,7 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; co
 document.getElementById("installBtn").onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; document.getElementById("installCard").hidden=true; };
 
 // ================= MOODRECAP (en recap.js, se carga aparte) =================
-const APPV="108";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
+const APPV="109";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
 let _recapP=null;
 function loadRecap(){ if(window.openRecapReal) return Promise.resolve();
   return _recapP||(_recapP=new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src="recap.js?v="+APPV; s.onload=ok; s.onerror=()=>{ _recapP=null; s.remove(); ko(); }; document.head.appendChild(s); })); }
@@ -2544,6 +2545,7 @@ document.addEventListener("visibilitychange",async()=>{ if(document.hidden||!USE
   if(!document.getElementById("recap")?.hidden) return;
   try{ await loadAll(); if(typeof view!=="undefined"&&view!=="hoy") show(view); else if(typeof renderCal==="function") renderCal(); }catch(e){} });
 // Cuando el desarrollador cambia datos de esta cuenta (p. ej. asigna los de Paula), se recarga al momento
+document.getElementById("appVer").textContent="Versión "+(+APPV/100).toFixed(2);
 let pingCh=null, pingT=null;
 function listenDevPings(){ if(!sb||!USER||pingCh) return;
   pingCh=sb.channel("ping-"+USER.id).on("postgres_changes",{event:"*",schema:"public",table:"dev_pings",filter:"user_id=eq."+USER.id},()=>{
