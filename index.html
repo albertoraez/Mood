@@ -1914,15 +1914,10 @@ document.getElementById("importDemo").onclick=async()=>{ const id=document.getEl
   const rows=ys.flatMap(y=>Object.entries(PAULA[y]).map(([k,r])=>({day:k,...r})));
   toast("Asignando…"); const {data,error}=await sb.rpc("dev_assign_demo",{target:id,rows,ppl:PAULA_PPL});
   if(error){ toast("Error: "+error.message); return; }
-  const amY=ys.filter(y=>y!==2026&&Object.keys(PAULA[y]).length>=60);
-  if(amY.length){ await loadRecap(); for(const y of amY){ const tot={}; Object.values(PAULA[y]).forEach(r=>Object.entries(r.emos).forEach(([k,v])=>tot[k]=(tot[k]||0)+v));
-    const a=archOf({ranked:Object.entries(tot).sort((x,z)=>z[1]-x[1])}); const fix=y===2025?["LL","#2f9e63","#ffc53d"]:[a[4],a[2],a[3]]; /* 2025 → Sol con Patas, para no repetir con 2023 */
-    await sb.rpc("dev_add_amulet",{target:id,p_year:y,p_key:fix[0],p_c1:fix[1],p_c2:fix[2]}); } }
   toast(`${data} días de Paula (${ys.join(", ")}) asignados a ${u.name||u.email}`); if(id===USER.id) await loadAll(); loadDevUsers(); };
 document.getElementById("clearDemo").onclick=async()=>{ const id=document.getElementById("devUser").value, u=devUsers.find(x=>x.id===id); if(!u) return;
   const ys=paulaSel(); if(!ys.length){ toast("Elige al menos un año"); return; }
   const {data,error}=await sb.rpc("dev_clear_demo_years",{target:id,years:ys}); if(error){ toast("Error: "+error.message); return; }
-  const amY=ys.filter(y=>y!==2026); if(amY.length) await sb.rpc("dev_delete_amulets",{target:id,years:amY});
   toast(`${data} días de Paula quitados a ${u.name||u.email}`); if(id===USER.id) await loadAll(); loadDevUsers(); };
 // --- Desarrollador: datos de prueba en tu propia cuenta ---
 document.getElementById("devRandom").onclick=async()=>{
@@ -2032,7 +2027,7 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; co
 document.getElementById("installBtn").onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; document.getElementById("installCard").hidden=true; };
 
 // ================= MOODRECAP (en recap.js, se carga aparte) =================
-const APPV="110";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
+const APPV="111";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
 let _recapP=null;
 function loadRecap(){ if(window.openRecapReal) return Promise.resolve();
   return _recapP||(_recapP=new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src="recap.js?v="+APPV; s.onload=ok; s.onerror=()=>{ _recapP=null; s.remove(); ko(); }; document.head.appendChild(s); })); }
