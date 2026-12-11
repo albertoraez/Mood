@@ -752,7 +752,7 @@ nav .ndot{top:6px!important;right:calc(50% - 20px)!important}
 .fidle{margin-top:18px}.fidlel{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 2px 8px}.fpills{display:flex;flex-wrap:wrap;gap:7px}.fpill{display:flex;align-items:center;gap:7px;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 4px;font:inherit;font-size:13px;cursor:pointer}.fpill .worb.pworb{width:22px;height:22px;flex:none;position:relative}
 .tile .tf{padding-right:0}
 .wbar{display:block;width:100%;height:9px;border-radius:99px;overflow:hidden;box-shadow:0 0 0 1.5px #ffffff8c;background:#ffffff59;flex:none}
-.wbar i{display:block;height:100%;margin:0 -8px;filter:blur(3px)}
+.wbar i{display:block;height:100%;margin-left:-8px;filter:blur(3px);-webkit-mask:linear-gradient(90deg,#000 calc(100% - 10px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 10px),transparent)}
 .wbar.off i{background:none}
 .tile .twbar{margin-top:8px}
 .wbar.big{height:16px;margin:6px 0 8px;box-shadow:none}.wbar.big i{filter:blur(5px)}

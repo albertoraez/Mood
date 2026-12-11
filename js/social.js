@@ -88,7 +88,9 @@ function weekBar(f,cls=""){ const w=weekStats(f);
   let acc=0; const st=w.e.slice(0,6), T=st.reduce((a,[,v])=>a+v,0);
   const stops=st.map(([id,v])=>{ const mid=(acc+v/2)/T*100; acc+=v; return `${emo(id).c} ${mid.toFixed(0)}%`; });
   const bg=stops.length>1?`linear-gradient(90deg,${stops.join(",")})`:emo(st[0][0]).c;
-  return `<span class="wbar ${cls}" aria-hidden="true" title="Sus últimos 7 días"><i style="background:${bg}"></i></span>`; }
+  // el color ocupa la parte de la semana que ha apuntado (5 de 7 días → 5/7 de la barra); el resto queda vacío
+  const fill=Math.max(1,Math.min(7,w.n||7))/7*100;
+  return `<span class="wbar ${cls}" aria-hidden="true" title="Ha apuntado ${w.n||"algunos"} de los últimos 7 días"><i style="background:${bg};width:${fill.toFixed(1)}%"></i></span>`; }
 function weekLine(f){ const w=weekStats(f);
   if(!w.tot) return "Esta semana aún no ha apuntado nada.";
   const few=w.n<=2?"Ha apuntado poco, pero ":"";
