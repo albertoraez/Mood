@@ -1619,7 +1619,7 @@ function renderCal(){
         const r=db.days[iso(new Date(y,m,d))];
         if(r && Object.keys(r.emos).length){
           count++; Object.entries(r.emos).filter(([id])=>emo(id)).forEach(([id,v])=>{ tot[id]=(tot[id]||0)+v; mt[id]=(mt[id]||0)+v; allW+=v; if(emo(id).pos>0) posW+=v; });
-          h += `<span class="${isBday(new Date(y,m,d))?"bd":""}" style="background:${mainColor(r.emos)}"></span>`;
+          h += `<span class="${isBday(new Date(y,m,d))?"bd":""}" style="background:${watercolor(r.emos)}"></span>`;
         } else h += `<span class="${isBday(new Date(y,m,d))?"bd":""}"></span>`;
       }
       h += `</div></button>`;
@@ -2066,7 +2066,7 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e;
 document.getElementById("installCard").onclick=()=>maybeAskInstall(true);
 
 // ================= MOODRECAP (en recap.js, se carga aparte) =================
-const APPV="123";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
+const APPV="124";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
 let _recapP=null;
 // qué recap toca: el de tu cuenta (si el desarrollador te ha puesto uno) o el de por defecto
 const wantedRecap=()=>(typeof PROFILE!=="undefined"&&PROFILE&&RECAPS.some(r=>r.f===PROFILE.recap_file))?PROFILE.recap_file:RECAP_FILE;
