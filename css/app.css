@@ -1068,3 +1068,4 @@ nav button.nudge::after{content:"";position:absolute;top:6px;left:50%;margin-lef
 /* Dedicatoria del recap: una hoja escrita a mano */
 #recap .dedic{width:min(84vw,340px);box-sizing:border-box;text-shadow:none!important;background:#fbf6ec;color:#3a2a20;border-radius:6px;padding:26px 22px 22px;box-shadow:0 30px 60px -18px #000c;transform:rotate(-1.2deg);font:italic 500 1.12rem/1.55 "Fraunces",Georgia,serif;text-align:left;max-width:34ch;align-self:center}
 #recap .dedic p{margin:0 0 .7em;text-shadow:none!important}#recap .dedic p:last-child{margin:0;text-align:right}
+#recap .dedic .dr{color:transparent}

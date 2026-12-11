@@ -134,7 +134,9 @@ const poseOf=id=>POSE[id]||"hola";
 // El tiempo que hizo en un mes según lo bueno o malo que fue (media de -1 a 1)
 // nombre del mes; si es de otro año que el del recap, se dice (p. ej. «diciembre de 2025»)
 const mY=m=>MESES[m.m]+(Math.floor(m.k/12)!==R.year?" de "+Math.floor(m.k/12):"");
-const wx=a=>a>=.5?"☀️":a>=.2?"🌤️":a>=-.1?"⛅":a>=-.4?"☁️":"🌧️";
+// puntuación del mes de 0 a 100 (la media va de -1 a 1) y su tiempo: del sol a la tormenta
+const wxScore=a=>Math.round((Math.max(-1,Math.min(1,a))+1)*50);
+const wx=a=>{ const p=wxScore(a); return p>=85?"☀️":p>=70?"🌤️":p>=58?"⛅":p>=46?"🌥️":p>=34?"☁️":p>=20?"🌧️":"🌩️"; };
 function computeRecap(){
   const RG=recapRange(), from=RG.from, to=RG.to;
   const entries = Object.entries(db.days).filter(([k,r])=>{ const d=parse(k); return d>=from && d<=to && Object.keys(r.emos).length; }).sort((a,b)=>a[0]<b[0]?-1:1);
@@ -413,7 +415,7 @@ function buildSlides(){
           ${bi>=0?`<g class="mk" style="animation-delay:2.4s"><circle cx="${pts[bi][0]}" cy="${pts[bi][1]}" r="9" fill="#fff"/><text x="${pts[bi][0]}" y="${pts[bi][1]-16}" text-anchor="middle" style="opacity:1;font-size:15px">${wx(R.chrono[bi].avg)} ${MESES[R.chrono[bi].m].slice(0,3)}</text></g>`:""}
           ${wi>=0?`<g class="mk" style="animation-delay:2.8s"><circle cx="${pts[wi][0]}" cy="${pts[wi][1]}" r="9" fill="#2a0f00" stroke="#fff" stroke-width="3"/><text x="${pts[wi][0]}" y="${pts[wi][1]+28}" text-anchor="middle" style="opacity:1;font-size:15px">${wx(R.chrono[wi].avg)} ${MESES[R.chrono[wi].m].slice(0,3)}</text></g>`:""}
           ${R.chrono.map((m,i)=>`<text x="${pts[i][0]}" y="${H+22}" text-anchor="middle">${MESES[m.m][0].toUpperCase()}</text>`).join("")}</svg></div>
-        <p class="a d5">Tu cima fue <b>${mY(R.chrono[bi])}</b>. ${R.chrono[wi].avg>=.2?`Tu mes más flojo, <b>${mY(R.chrono[wi])}</b>, y aun así fue bueno.`:R.chrono[wi].avg>=-.1?`El más flojo, <b>${mY(R.chrono[wi])}</b>: ni bueno ni malo.`:`Tu valle, <b>${mY(R.chrono[wi])}</b>. Sobreviviste a los dos.`}</p>`});
+        <p class="a d5">Tu cima fue <b>${mY(R.chrono[bi])}</b>. ${wxScore(R.chrono[wi].avg)>=70?`Tu mes más flojo, <b>${mY(R.chrono[wi])}</b>, y aun así fue bueno.`:wxScore(R.chrono[wi].avg)>=46?`El más flojo, <b>${mY(R.chrono[wi])}</b>: ni bueno ni malo.`:`Tu valle, <b>${mY(R.chrono[wi])}</b>. Sobreviviste a los dos.`}</p>`});
   }
 
   // 7b · Tormenta y arcoíris
@@ -561,14 +563,15 @@ function buildSlides(){
       // se escribe sola, letra a letra, igual que la carta de Moody
       const typeMs=1200+lines.join("").split("").reduce((a,c)=>a+(".,:".includes(c)?320:c===" "?30:42),0)+lines.length*650+1500;
       S.push({bg:["#1c120e","#ffb38a","#6b3c7a","#ffd6a8"], track:"piano", fx:"dust", dur:Math.round(typeMs/.8), tease:"Llévatelo contigo", letter:true, quiz:true,
-        html:`<div class="lglow"></div><div class="k a" style="text-align:center">Una nota para ti</div><div class="dedic a d1" id="dedic">${lines.map(t=>`<p data-t="${esc(t)}"></p>`).join("")}</div>`,
+        html:`<div class="lglow"></div><div class="k a" style="text-align:center">Una nota para ti</div><div class="dedic a d1" id="dedic">${lines.map(t=>`<p data-t="${esc(t)}"><span class="dv"></span><span class="dr">${esc(t)}</span></p>`).join("")}</div>`,
         after:()=>{ const box=document.getElementById("dedic"); if(!box) return; const myI=si;
           const ps=[...box.querySelectorAll("p")], caret=document.createElement("span"); caret.className="caret";
           const wait=ms=>new Promise(r=>setTimeout(r,ms)), alive=()=>si===myI&&box.isConnected;
           const waitPlay=async ms=>{ let t=0; while(t<ms){ await wait(60); if(!paused) t+=60; if(!alive()) return false; } return true; };
           (async()=>{ if(!await waitPlay(1200)) return;
-            for(const p of ps){ const txt=p.dataset.t; p.textContent=""; p.appendChild(caret);
-              for(let i=0;i<txt.length;i++){ caret.before(txt[i]); const c=txt[i]; if(!await waitPlay(".,:".includes(c)?320:c===" "?30:42)) return; }
+            // el texto ya ocupa su sitio (invisible) desde el principio: el papel no crece mientras se escribe
+            for(const p of ps){ const txt=p.dataset.t, dv=p.querySelector(".dv"), dr=p.querySelector(".dr"); dv.after(caret);
+              for(let i=0;i<txt.length;i++){ dv.textContent=txt.slice(0,i+1); dr.textContent=txt.slice(i+1); const c=txt[i]; if(!await waitPlay(".,:".includes(c)?320:c===" "?30:42)) return; }
               if(!await waitPlay(650)) return; }
             caret.remove(); await waitPlay(1200); quizDone=true; })(); } }); } }
 
