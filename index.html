@@ -1152,7 +1152,7 @@ nav button.nudge::after{content:"";position:absolute;top:6px;left:50%;margin-lef
   <section id="v-ajustes" hidden>
   <div class="amain">
     <h1>Ajustes</h1>
-    <div class="card" id="installCard" hidden><h2>Instalar la app</h2><p class="note">Añade Mood a tu pantalla de inicio y ábrela como una app.</p><button class="btn" id="installBtn">Instalar</button></div>
+    <div class="card" id="installCard" hidden><h2>Instalar la app</h2><p class="note">Ten Mood en tu pantalla de inicio y ábrela de un toque como cualquier app.</p><button class="btn" id="installBtn">Instalar Mood</button></div>
     <div class="agroup">
     <button class="arow" data-sub="cuenta"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span><b>Tu cuenta</b><small>Nombre y cómo te habla la app</small></span><i aria-hidden="true">›</i></button>
     <button class="arow" data-sub="tema"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16"/></svg><span><b>Apariencia</b><small>Tema de colores</small></span><i aria-hidden="true">›</i></button>
@@ -2059,13 +2059,14 @@ document.getElementById("remindTest").onclick=async()=>{ const {data:{session}}=
   try{ const r=await fetch(SB_URL+"/functions/v1/send-reminders",{method:"POST",headers:{Authorization:"Bearer "+session.access_token,apikey:SB_KEY,"Content-Type":"application/json"},body:"{}"}); const j=await r.json();
     toast(j.sent?"Notificación enviada":"No hay ningún dispositivo con el aviso activado"); }catch(e){ toast("No se ha podido enviar"); } };
 let installEvt=null;
-addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; const c=document.getElementById("installCard"); if(c) c.hidden=false;
+addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e;
   // si la pantalla de instalar ya está abierta, se quitan las instrucciones: con «Instalar» basta
   const h=document.querySelector("#installHost .ihow"); if(h) h.remove(); const b=document.getElementById("instOk"); if(b) b.textContent="Instalar"; });
-document.getElementById("installBtn").onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; document.getElementById("installCard").hidden=true; };
+// Ajustes → «Instalar la app»: siempre visible si no la tienes instalada; abre la misma pantalla de instalar
+document.getElementById("installBtn").onclick=()=>maybeAskInstall(true);
 
 // ================= MOODRECAP (en recap.js, se carga aparte) =================
-const APPV="121";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
+const APPV="122";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
 let _recapP=null;
 // qué recap toca: el de tu cuenta (si el desarrollador te ha puesto uno) o el de por defecto
 const wantedRecap=()=>(typeof PROFILE!=="undefined"&&PROFILE&&RECAPS.some(r=>r.f===PROFILE.recap_file))?PROFILE.recap_file:RECAP_FILE;
@@ -2437,13 +2438,14 @@ function openFriend(f){ if(!f) return;
 }
 // --- Instalar la app: se ofrece al entrar; «Recuérdamelo más tarde» = como mucho una vez al día ---
 const IS_STANDALONE=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
-async function maybeAskInstall(){
+document.getElementById("installCard").hidden=IS_STANDALONE;
+async function maybeAskInstall(force){
   if(IS_STANDALONE) return;
   let st={}; try{ st=JSON.parse(localStorage.getItem("mood-install")||"{}"); }catch(e){}
-  if(st.done||st.snooze===iso(today)) return;
+  if(!force&&(st.done||st.snooze===iso(today)||(PROFILE&&PROFILE.install_no))) return;
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
   // en Android/Chrome el navegador tarda un poco en ofrecer la instalación directa: se espera hasta 4 s
-  if(!ios&&!installEvt) for(let t=0;t<20&&!installEvt;t++) await new Promise(r=>setTimeout(r,200));
+  if(!ios&&!installEvt&&!force) for(let t=0;t<20&&!installEvt;t++) await new Promise(r=>setTimeout(r,200));
   const how = ios ? `<ol class="ihow"><li>Pulsa <b>Compartir</b> <span class="ik">⬆︎</span> abajo en Safari.</li><li>Elige <b>Añadir a pantalla de inicio</b>.</li><li>Pulsa <b>Añadir</b>.</li></ol>`
     : (installEvt ? "" : `<ol class="ihow"><li>Abre el menú del navegador <span class="ik">⋮</span>.</li><li>Pulsa <b>Instalar aplicación</b> o <b>Añadir a pantalla de inicio</b>.</li></ol>`);
   const host=document.getElementById("installHost");
@@ -2456,8 +2458,10 @@ async function maybeAskInstall(){
     <button class="btn ghost wide" id="instLater">Recuérdamelo más tarde</button>
     <button class="btn ghost wide" id="instNo" style="opacity:.7">No, gracias</button></div></div>`;
   const close=()=>host.innerHTML="";
-  document.getElementById("instNo").onclick=()=>{ try{ localStorage.setItem("mood-install",JSON.stringify({done:true})); }catch(e){} close(); };
-  document.getElementById("instLater").onclick=()=>{ try{ localStorage.setItem("mood-install",JSON.stringify({snooze:iso(today)})); }catch(e){} close(); };
+  // «No, gracias»: no se vuelve a preguntar con esta cuenta (en ningún dispositivo). Desde Ajustes se puede instalar igual
+  if(force){ document.getElementById("instNo").remove(); document.getElementById("instLater").textContent="Ahora no"; }
+  document.getElementById("instNo")&&(document.getElementById("instNo").onclick=()=>{ if(USER){ PROFILE={...(PROFILE||{}),install_no:true}; if(sb) sb.from("profiles").update({install_no:true}).eq("id",USER.id).then(()=>{}); } close(); });
+  document.getElementById("instLater").onclick=()=>{ if(force){ close(); return; } try{ localStorage.setItem("mood-install",JSON.stringify({snooze:iso(today)})); }catch(e){} close(); };
   document.getElementById("instOk").onclick=async()=>{
     if(installEvt){ installEvt.prompt(); const r=await installEvt.userChoice; installEvt=null;
       try{ localStorage.setItem("mood-install",JSON.stringify(r.outcome==="accepted"?{done:true}:{snooze:iso(today)})); }catch(e){} }
