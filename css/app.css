@@ -750,10 +750,17 @@ nav .ndot{top:6px!important;right:calc(50% - 20px)!important}
 .worb.off{background:var(--sunk);box-shadow:0 0 0 2px #ffffff80}
 @keyframes wlava{0%{transform:translate(0,0) scale(1)}33%{transform:translate(var(--mx),calc(var(--my)*-1)) scale(1.15,.9)}66%{transform:translate(calc(var(--mx)*-.6),var(--my)) scale(.9,1.15)}100%{transform:translate(calc(var(--mx)*.4),calc(var(--my)*-.5)) scale(1.05)}}
 .fidle{margin-top:18px}.fidlel{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 2px 8px}.fpills{display:flex;flex-wrap:wrap;gap:7px}.fpill{display:flex;align-items:center;gap:7px;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 4px;font:inherit;font-size:13px;cursor:pointer}.fpill .worb.pworb{width:22px;height:22px;flex:none;position:relative}
-.tile .tworb{position:absolute;right:12px;bottom:12px}
-.tile .tf{padding-right:52px}
+.tile .tf{padding-right:0}
+.wbar{display:block;width:100%;height:9px;border-radius:99px;overflow:hidden;box-shadow:0 0 0 1.5px #ffffff8c;background:#ffffff59;flex:none}
+.wbar i{display:block;height:100%;margin:0 -8px;filter:blur(3px)}
+.wbar.off i{background:none}
+.tile .twbar{margin-top:8px}
+.wbar.big{height:16px;margin:6px 0 8px;box-shadow:none}.wbar.big i{filter:blur(5px)}
+.wkline.wkcol{display:block}
+.hburst{position:absolute;left:50%;top:45%;font-size:46px;transform:translate(-50%,-50%) scale(.3);animation:hb .75s cubic-bezier(.2,1.4,.4,1) forwards;pointer-events:none;z-index:3}
+@keyframes hb{50%{transform:translate(-50%,-50%) scale(1.15);opacity:1}100%{transform:translate(-50%,-70%) scale(1);opacity:0}}
 .actq{display:block;width:100%;box-sizing:border-box;margin:4px 0 12px;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:var(--sunk);color:var(--fg);font:inherit;font-size:16px}
-.fmid{margin-top:0}.tile.mid{min-height:76px;padding:11px 14px}.tile.mid .tw{display:none}.tile.mid .tworb{bottom:50%;transform:translateY(50%)}
+.fmid{margin-top:0}.tile.mid{min-height:76px;padding:11px 14px}.tile.mid .tw{display:none}.tile.mid .twbar{margin-top:6px}
 .worb.big{width:64px;height:64px}.worb.big i{filter:blur(7px)}
 .wkline{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:20px;background:var(--surface);margin-top:12px}
 .wkline .label{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--muted)}

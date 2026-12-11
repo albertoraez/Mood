@@ -82,6 +82,13 @@ function weekOrb(f,cls=""){ const w=weekStats(f);
   const bl=w.e.slice(0,6).map(([id,v],i)=>{ const sz=Math.round(38+Math.sqrt(v/w.tot)*70), [x,y]=P[i], d=(11*sp+i*.9).toFixed(1);
     return `<i style="--c:${emo(id).c};--w:${sz}%;--x:${x}%;--y:${y}%;--d:${d}s;--dl:-${(i*1.7).toFixed(1)}s;--mx:${(i%2?-1:1)*(14+i*3)}%;--my:${16+i*2}%"></i>`; }).join("");
   return `<span class="worb ${cls}" style="--base:${emo(w.e[0][0]).c}" aria-hidden="true">${bl}</span>`; }
+// Barra difuminada con los colores de sus últimos 7 días (solo cuánto pesó cada emoción, sin decir qué día fue cada una)
+function weekBar(f,cls=""){ const w=weekStats(f);
+  if(!w.tot) return `<span class="wbar off ${cls}" aria-hidden="true"><i></i></span>`;
+  let acc=0; const st=w.e.slice(0,6), T=st.reduce((a,[,v])=>a+v,0);
+  const stops=st.map(([id,v])=>{ const mid=(acc+v/2)/T*100; acc+=v; return `${emo(id).c} ${mid.toFixed(0)}%`; });
+  const bg=stops.length>1?`linear-gradient(90deg,${stops.join(",")})`:emo(st[0][0]).c;
+  return `<span class="wbar ${cls}" aria-hidden="true" title="Sus últimos 7 días"><i style="background:${bg}"></i></span>`; }
 function weekLine(f){ const w=weekStats(f);
   if(!w.tot) return "Esta semana aún no ha apuntado nada.";
   const few=w.n<=2?"Ha apuntado poco, pero ":"";
@@ -120,20 +127,26 @@ function paintSocialLive(){
   document.getElementById("fpills").innerHTML=idle.map(f=>`<button class="fpill" data-id="${f.id}">${weekOrb(f,"pworb")}${nmOf(f)}</button>`).join("");
   fi.querySelectorAll(".fpill").forEach(b=>b.onclick=()=>openFriend(fr.find(x=>x.id===b.dataset.id)));
   const big=act.filter(hasMood), mids=act.filter(f=>!hasMood(f)); const tileHTML=(f,i)=>{ const d=domEmo(f), k=f.id+"|"+f.last_day, mine=RXS.sent[k], stale=!f.last_day||(today-parse(f.last_day))/864e5>1;
-    const bg=d?gradient(f.last_emos,135):"var(--sunk)", ink=d?inkFor(emo(d).c):"none", sum=rxSummary(k);
+    const bg=d?watercolor(f.last_emos):"var(--sunk)", ink=d?inkFor(emo(d).c):"none", sum=rxSummary(k);
     const what=hasMood(f)?Object.entries(f.last_emos).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([id])=>emoNameG(id,f.gender)).join(" + "):(f.last_day?"Sin novedades":"Aún no ha registrado nada");
     return `<div class="tile ink-${ink}${stale?" stale":""}${hasMood(f)?"":" mid"}" role="button" tabindex="0" style="background:${bg};animation-delay:${i*45}ms" data-id="${f.id}">
-      ${weekOrb(f,"tworb")}<span class="tn">${nmOf(f)}</span><span class="tw">${esc(what)}</span>
+      <span class="tn">${nmOf(f)}</span><span class="tw">${esc(what)}</span>
       <span class="tf"><span class="tt">${f.last_day?whenTxt(f.last_day):""}</span>${sum?`<span class="trx">${sum}</span>`:""}</span>
+      ${weekBar(f,"twbar")}
       ${d&&RXS.ok?`<button class="tplus${mine?" on":""}" aria-label="${mine?"Tu reacción: "+mine+". Cambiar":"Reaccionar"}">${mine||`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>`}</button>`:""}</div>`; };
   g.innerHTML=big.length?big.map(tileHTML).join(""):`<p class="note" style="grid-column:1/-1">Nadie ha contado nada ${mids.length?"hoy ni ayer":"esta semana"}.</p>`;
   const gm=document.getElementById("fmid"); gm.innerHTML=mids.map((f,i)=>tileHTML(f,i+big.length)).join(""); gm.hidden=!mids.length;
 
   watchOrbs(g); watchOrbs(gm);
   [...g.querySelectorAll(".tile"),...gm.querySelectorAll(".tile")].forEach(t=>{ const f=fr.find(x=>x.id===t.dataset.id);
-    t.onclick=()=>openFriend(f); t.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); openFriend(f); } };
+    // un toque abre su ficha; dos toques seguidos le mandan un ❤️ (como en Instagram)
+    let tapT=null; t.onclick=e=>{ if(e.target.closest(".tplus")) return;
+      if(tapT){ clearTimeout(tapT); tapT=null; if(RXS.ok&&hasMood(f)&&RXS.sent[f.id+"|"+f.last_day]!=="❤️"){ reactTo(f,"❤️"); heartBurst(t); } return; }
+      tapT=setTimeout(()=>{ tapT=null; openFriend(f); },260); };
+    t.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); openFriend(f); } };
     const pb=t.querySelector(".tplus"); if(pb) pb.onclick=e=>{ e.stopPropagation(); openRxPop(f,pb); }; });
 }
+function heartBurst(el){ const h=document.createElement("span"); h.className="hburst"; h.textContent="❤️"; el.appendChild(h); setTimeout(()=>h.remove(),800); try{ navigator.vibrate&&navigator.vibrate(12); }catch(e){} }
 // --- Bocadillo de reacciones sobre cada casilla ---
 async function reactTo(f,e){
   const k=f.id+"|"+f.last_day, was=RXS.sent[k];
@@ -316,7 +329,7 @@ function openFriend(f){ if(!f) return;
       <div class="aliasbox" id="aliasBox" hidden><input type="text" id="aliasIn" maxlength="30" value="${esc(f.alias||"")}" placeholder="Alias para ${esc(f.name)}"><button class="btn" id="aliasSave">Guardar</button>${f.alias?`<button class="aliasclr" id="aliasClr">Quitar alias</button>`:""}<p class="note">Solo lo ves tú.</p></div></div>
       ${f.amu?`<button class="famu" id="fAmu" aria-label="Ver su amuleto"></button>`:""}<button class="iconbtn" id="closeSheet" aria-label="Cerrar">✕</button></div>
     <div class="fhero${hasMood(f)?"":" empty"}" style="background:${hasMood(f)?gradient(f.last_emos,135):"var(--sunk)"}"><div class="label">${hasMood(f)?`Su última emoción · ${whenTxt(f.last_day)}`:"Su última emoción"}</div><div class="orbtxt">${esc(hasMood(f)?Object.entries(f.last_emos).sort((a,b)=>b[1]-a[1]).map(([id])=>emoNameG(id,f.gender)).join(" + "):(f.last_day?"Sin novedades":"Aún no ha registrado nada"))}</div></div>
-    <div class="wkline">${weekOrb(f,"big")}<div><div class="label">Sus últimos 7 días</div><p>${esc(weekLine(f))}</p></div></div>
+    <div class="wkline wkcol"><div><div class="label">Sus últimos 7 días</div>${weekBar(f,"big")}<p>${esc(weekLine(f))}</p></div></div>
     ${hasMood(f)&&RXS.ok?`<div class="card"><h2>Reacciona</h2><div class="rx" id="fRx">${rxPills(f.id+"|"+f.last_day,RXS.sent[f.id+"|"+f.last_day])}</div><div class="rxtot" id="fRxTot" ${rxTotal(f.id+"|"+f.last_day)?"":"hidden"}>${pplTxt(rxTotal(f.id+"|"+f.last_day))}</div></div>`:""}
     <div id="linkCard">${linkCardHTML(f)}</div>
     <button class="btn ghost wide" id="unfriend">Quitar de amigos</button></div></div>`;
