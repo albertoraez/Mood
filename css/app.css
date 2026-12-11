@@ -757,8 +757,20 @@ nav .ndot{top:6px!important;right:calc(50% - 20px)!important}
 .tile .twbar{margin-top:8px}
 .wbar.big{height:16px;margin:6px 0 8px;box-shadow:none}.wbar.big i{filter:blur(5px)}
 .wkline.wkcol{display:block}
-.hburst{position:absolute;left:50%;top:45%;font-size:46px;transform:translate(-50%,-50%) scale(.3);animation:hb .75s cubic-bezier(.2,1.4,.4,1) forwards;pointer-events:none;z-index:3}
-@keyframes hb{50%{transform:translate(-50%,-50%) scale(1.15);opacity:1}100%{transform:translate(-50%,-70%) scale(1);opacity:0}}
+.hwrap{position:fixed;width:0;height:0;pointer-events:none;z-index:60}
+.hburst{position:absolute;left:0;top:0;font-size:52px;line-height:1;transform:translate(-50%,-50%) scale(0);filter:drop-shadow(0 6px 14px #0004);animation:hb .95s cubic-bezier(.2,1.5,.4,1) forwards}
+@keyframes hb{0%{transform:translate(-50%,-50%) scale(0) rotate(-12deg)}35%{transform:translate(-50%,-50%) scale(1.18) rotate(4deg)}55%{transform:translate(-50%,-50%) scale(.96) rotate(0)}75%{opacity:1;transform:translate(-50%,-55%) scale(1)}100%{opacity:0;transform:translate(-50%,-80%) scale(.9)}}
+.hmini{position:absolute;left:0;top:0;font-size:15px;line-height:1;opacity:0;transform:translate(-50%,-50%) scale(.4);animation:hm .8s var(--d) cubic-bezier(.2,.9,.3,1) forwards}
+@keyframes hm{20%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1)}}
+.tile.beat{animation:tbeat .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes tbeat{40%{transform:scale(.96)}100%{transform:scale(1)}}
+.linkfold summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:2px;position:relative;padding-right:24px}
+.linkfold summary::-webkit-details-marker{display:none}
+.linkfold summary span{font-weight:800;font-size:1rem}.linkfold summary small{color:var(--muted);font-size:.8rem}
+.linkfold summary::after{content:"›";position:absolute;right:2px;top:50%;transform:translateY(-50%) rotate(90deg);font-size:1.3rem;color:var(--muted);transition:transform .2s}
+.linkfold[open] summary::after{transform:translateY(-50%) rotate(-90deg)}
+.linkfold[open] summary{margin-bottom:10px}
+@media (prefers-reduced-motion:reduce){.hmini{display:none}.tile.beat{animation:none}}
 .actq{display:block;width:100%;box-sizing:border-box;margin:4px 0 12px;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:var(--sunk);color:var(--fg);font:inherit;font-size:16px}
 .fmid{margin-top:0}.tile.mid{min-height:76px;padding:11px 14px}.tile.mid .tw{display:none}.tile.mid .twbar{margin-top:6px}
 .worb.big{width:64px;height:64px}.worb.big i{filter:blur(7px)}

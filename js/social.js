@@ -143,12 +143,22 @@ function paintSocialLive(){
   [...g.querySelectorAll(".tile"),...gm.querySelectorAll(".tile")].forEach(t=>{ const f=fr.find(x=>x.id===t.dataset.id);
     // un toque abre su ficha; dos toques seguidos le mandan un ❤️ (como en Instagram)
     let tapT=null; t.onclick=e=>{ if(e.target.closest(".tplus")) return;
-      if(tapT){ clearTimeout(tapT); tapT=null; if(RXS.ok&&hasMood(f)&&RXS.sent[f.id+"|"+f.last_day]!=="❤️"){ reactTo(f,"❤️"); heartBurst(t); } return; }
+      if(e.target.closest(".tn")&&!tapT){ openFriend(f); return; }   // tocar el nombre abre su perfil al momento
+      if(tapT){ clearTimeout(tapT); tapT=null; if(RXS.ok&&hasMood(f)&&RXS.sent[f.id+"|"+f.last_day]!=="❤️"){ heartBurst(t); reactTo(f,"❤️"); } return; }
       tapT=setTimeout(()=>{ tapT=null; openFriend(f); },260); };
     t.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); openFriend(f); } };
     const pb=t.querySelector(".tplus"); if(pb) pb.onclick=e=>{ e.stopPropagation(); openRxPop(f,pb); }; });
 }
-function heartBurst(el){ const h=document.createElement("span"); h.className="hburst"; h.textContent="❤️"; el.appendChild(h); setTimeout(()=>h.remove(),800); try{ navigator.vibrate&&navigator.vibrate(12); }catch(e){} }
+// Doble toque: la tarjeta late, un corazón grande salta y unos corazoncitos se esparcen
+function heartBurst(el){
+  // va en una capa aparte: la casilla se vuelve a pintar al llegar la reacción y se llevaría la animación
+  const r=el.getBoundingClientRect(), id=el.dataset.id;
+  const w=document.createElement("span"); w.className="hwrap"; w.style.left=(r.left+r.width/2)+"px"; w.style.top=(r.top+r.height*.48)+"px";
+  w.innerHTML=`<span class="hburst">❤️</span>`+[0,1,2,3,4,5].map(i=>{ const a=-90+(i-2.5)*38, r=46+(i%2)*14;
+    return `<span class="hmini" style="--x:${(Math.cos(a*Math.PI/180)*r).toFixed(0)}px;--y:${(Math.sin(a*Math.PI/180)*r).toFixed(0)}px;--d:${i*25}ms">❤️</span>`; }).join("");
+  document.body.appendChild(w); setTimeout(()=>w.remove(),1100);
+  requestAnimationFrame(()=>{ const t=document.querySelector(`.tile[data-id="${id}"]`)||el; t.classList.remove("beat"); void t.offsetWidth; t.classList.add("beat"); });
+  try{ navigator.vibrate&&navigator.vibrate([10,40,18]); }catch(e){} }
 // --- Bocadillo de reacciones sobre cada casilla ---
 async function reactTo(f,e){
   const k=f.id+"|"+f.last_day, was=RXS.sent[k];
@@ -206,9 +216,11 @@ function linkCardHTML(f){
   const ln=linkedName(f.id);
   if(ln){ const t=timesWith(ln); return `<div class="card"><h2>En tu diario</h2><p class="note">Es <b>«${esc(ln)}»</b> en Tu gente${t?` · habéis quedado <b>${t} ${t===1?"día":"días"}</b>`:""}.</p><button class="btn ghost" id="unlinkF">Desvincular</button></div>`; }
   const free=db.people.filter(n=>!LINKS[n]), sug=free.find(n=>norm(n)===norm(f.name||"")||norm(n)===norm(f.alias||""));
-  return `<div class="card"><h2>¿Está en Tu gente?</h2><p class="note">Si ya apuntabas a ${esc(f.alias||f.name)} en tus días con otro nombre, vincúlalo. Solo lo ves tú.</p>
+  // plegado: es una opción útil pero secundaria, así no ocupa media ficha
+  return `<details class="card linkfold"><summary><span>${sug?`¿Es «${esc(sug)}» de Tu gente?`:"¿Está en Tu gente?"}</span><small>Vincúlalo para ver cuántas veces habéis quedado</small></summary>
+    <p class="note">Si ya apuntabas a ${esc(f.alias||f.name)} en tus días con otro nombre, vincúlalo. Solo lo ves tú.</p>
     ${free.length?`<select class="sel" id="linkSel"><option value="">Elige un nombre…</option>${free.map(n=>`<option ${n===sug?"selected":""}>${esc(n)}</option>`).join("")}</select><button class="btn" id="linkGo">Vincular</button>`:""}
-    <button class="btn ghost" id="linkNew">Añadir a Tu gente como «${esc(f.alias||f.name)}»</button></div>`; }
+    <button class="btn ghost" id="linkNew">Añadir a Tu gente como «${esc(f.alias||f.name)}»</button></details>`; }
 function bindLinkCard(f,refresh){
   const g=id=>document.getElementById(id);
   if(g("unlinkF")) g("unlinkF").onclick=()=>{ setLink(linkedName(f.id),null); refresh(); };
