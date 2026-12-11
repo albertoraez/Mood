@@ -1,0 +1,56 @@
+// Ajustes y sus submenús
+// Se cargan en orden desde index.html y comparten variables globales (scripts clásicos).
+// ================= AJUSTES =================
+function renderAjustes(){
+  document.getElementById("remindAt").value=db.remindAt;
+  document.getElementById("remindToggle").textContent=REMIND_ON?"Desactivar recordatorio":"Activar recordatorio";
+  document.getElementById("remindToggle").className=REMIND_ON?"btn ghost":"btn";
+  document.getElementById("remindTest").hidden=!REMIND_ON;
+  document.getElementById("remindNote").textContent = REMIND_ON ? `Activado: te aviso a las ${db.remindAt} si aún no has rellenado el día.` : (isIOS&&!standalone ? "En iPhone, instala primero la app (Compartir → Añadir a pantalla de inicio) para poder recibir avisos." : "Te mando una notificación a esta hora si aún no has rellenado el día.");
+  document.getElementById("accEmail").textContent=USER?USER.email:"";
+  document.getElementById("setShareBday").checked=!PROFILE||PROFILE.share_bday!==false;
+  document.getElementById("setName").value=NAME; paintAccRows(); document.getElementById("setBday").value=(PROFILE&&PROFILE.birthday)||"";
+  document.querySelectorAll("#setGen button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.g===GEN));
+  const curT=(()=>{ try{ return localStorage.getItem("mood-theme")||"auto"; }catch(e){ return "auto"; } })();
+  document.querySelectorAll("#themes button").forEach(b=>{ b.setAttribute("aria-pressed",b.dataset.t===curT); b.onclick=()=>{ setTheme(b.dataset.t); renderAjustes(); }; });
+  document.getElementById("devRow").hidden=!IS_DEV; if(IS_DEV&&sb) loadDevUsers();
+  const w=recapWindow(); document.getElementById("recapRow").hidden=!w.enough&&!IS_DEV;
+  document.getElementById("recapNote").textContent = w.open ? `Tu MoodRecap ya está disponible en el calendario hasta el ${dayMes(w.end)}.` : w.before ? `Tu resumen del año se abre el ${dayMes(w.start)} a las ${hhmm(w.start)} y puedes verlo hasta el ${dayMes(w.end)}.` : "Tu MoodRecap de este año ya ha cerrado. ¡Nos vemos el año que viene!";
+  if(IS_DEV) paintRecapDev();
+  const l=document.getElementById("peopleList");
+  const fr=(typeof SOC!=="undefined"&&SOC.friends)||[];
+  l.innerHTML = db.people.map((n,i)=>{ const f=fr.find(x=>x.id===LINKS[n]);
+    return `<div class="person pl"><span class="pdot" style="${f?friendDot(f):"background:var(--sunk)"}"></span><span class="pn"><b>${esc(n)}</b>${f?`<small>Vinculado a @${esc(f.handle)}</small>`:LINKS[n]?`<small>Vinculado a un amigo</small>`:""}</span>
+      ${fr.length?`<button class="mini" data-link="${i}">${LINKS[n]?"Cambiar":"Vincular"}</button>`:""}<button class="pq" data-i="${i}" aria-label="Quitar a ${esc(n)}">Quitar</button></div>`; }).join("") || `<p class="note">Aún no has añadido a nadie.</p>`;
+  l.querySelectorAll(".pq").forEach(b=>b.onclick=()=>{ const n=db.people[+b.dataset.i]; db.people.splice(+b.dataset.i,1); delete LINKS[n]; saveProfile(); renderAjustes(); });
+  l.querySelectorAll("[data-link]").forEach(b=>b.onclick=()=>pickFriendFor(db.people[+b.dataset.link]));
+  if(!fr.length&&sb&&USER&&!renderAjustes._loaded){ renderAjustes._loaded=true; loadSocial().then(()=>{ if(view==="ajustes") renderAjustes(); }); }
+}
+document.getElementById("remindAt").onchange=e=>{ db.remindAt=e.target.value; patchProfile({remind_at:db.remindAt,last_reminded:null,tz:Intl.DateTimeFormat().resolvedOptions().timeZone||"Europe/Madrid"}); ensurePush(); renderAjustes(); toast("Recordatorio a las "+e.target.value); };
+document.getElementById("demoRecap").onclick=()=>openRecap();
+// --- Ajustes por submenús: cada fila abre su pantalla; atrás (botón o gesto del móvil) vuelve a la lista ---
+const AJ=document.getElementById("v-ajustes");
+function openSub(k,push=true){ AJ.querySelectorAll(".apane").forEach(p=>p.hidden=p.dataset.pane!==k); AJ.classList.add("sub"); window.scrollTo(0,0); if(push) history.pushState({sub:k},""); }
+function closeSub(){ if(!AJ.classList.contains("sub")) return; AJ.classList.remove("sub"); AJ.querySelectorAll(".apane").forEach(p=>p.hidden=true); window.scrollTo(0,0); }
+AJ.querySelectorAll(".arow").forEach(b=>b.onclick=()=>{ openSub(b.dataset.sub); if(b.dataset.sub==="amuletos") paintAmulets(); });
+// Ventanita de información: aparece mientras mantienes pulsado y se va casi al soltar
+let holdTip=null, holdT=null;
+function holdInfo(el,html){
+  el.style.webkitTouchCallout="none"; el.addEventListener("contextmenu",e=>e.preventDefault());
+  const showTip=()=>{ clearTimeout(holdT); if(!holdTip){ holdTip=document.createElement("div"); holdTip.className="holdtip"; document.body.appendChild(holdTip); }
+    holdTip.innerHTML=html(); holdTip.classList.remove("out"); const r=el.getBoundingClientRect(), w=Math.min(280,innerWidth-24);
+    holdTip.style.width=w+"px"; holdTip.style.left=Math.max(12,Math.min(innerWidth-w-12,r.left+r.width/2-w/2))+"px";
+    const h=holdTip.offsetHeight, above=r.top-h-10; holdTip.style.top=(above>12?above:r.bottom+10)+"px"; holdTip.classList.add("on"); try{ navigator.vibrate&&navigator.vibrate(8); }catch(e){} };
+  const hide=()=>{ clearTimeout(holdT); holdT=setTimeout(()=>{ if(holdTip){ holdTip.classList.remove("on"); } },120); };
+  el.addEventListener("pointerdown",e=>{ e.preventDefault(); showTip(); });
+  ["pointerup","pointercancel","pointerleave"].forEach(ev=>el.addEventListener(ev,hide));
+}
+async function paintAmulets(){ const g=document.getElementById("amuGrid");
+  if(!sb||!USER){ g.innerHTML=""; return; } g.innerHTML='<p class="note">Cargando…</p>';
+  const {data}=await sb.from("amulets").select("year,key,c1,c2").order("year",{ascending:false});
+  if(!data||!data.length){ g.innerHTML='<div class="mempty"><img class="mascot " src="mascot/calma.webp" alt="" aria-hidden="true"><p class="note">Aún no tienes ninguno. Tu primer amuleto llega con tu MoodRecap.</p></div>'; return; }
+  try{ await loadRecap(); }catch(e){ g.innerHTML='<p class="note">No se han podido cargar. Revisa tu conexión.</p>'; return; }
+  g.innerHTML=data.map((a,k)=>{ const n=archInfo(a.key); return `<button class="amucell" data-k="${k}">${AMU.svg(a.key,a.c1,a.c2,false)}<b>${esc(n[0])}</b><small>${a.year}</small></button>`; }).join("");
+  g.querySelectorAll(".amucell").forEach(b=>{ const a=data[+b.dataset.k], n=archInfo(a.key); holdInfo(b,()=>`<small>${a.year}</small><b>${esc(n[0])}</b><span>${esc(n[1])}</span><p>${esc(n[2])}</p>`); }); }
+AJ.querySelectorAll(".aback").forEach(b=>b.onclick=()=>{ if(history.state&&history.state.sub) history.back(); else closeSub(); });
+window.addEventListener("popstate",()=>closeSub());
