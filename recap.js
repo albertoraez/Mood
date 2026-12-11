@@ -131,6 +131,8 @@ function archInfo(key,gen){ const g=GEN; if(gen) GEN=gen; try{ const t=TYPES[key
 // Moody pone la cara de cada emoción
 const POSE={genial:"estrellas",feliz:"fiesta",orgullosa:"estrellas",querida:"carino",tranquila:"calma",normal:"hola",aburrida:"dormido",rara:"guino",ansiosa:"triste",estresada:"enfado",frustrada:"enfado",enfadada:"enfado",triste:"triste",mierda:"triste"};
 const poseOf=id=>POSE[id]||"hola";
+// El tiempo que hizo en un mes según lo bueno o malo que fue (media de -1 a 1)
+const wx=a=>a>=.5?"☀️":a>=.2?"🌤️":a>=-.1?"⛅":a>=-.4?"☁️":"🌧️";
 function computeRecap(){
   const RG=recapRange(), from=RG.from, to=RG.to;
   const entries = Object.entries(db.days).filter(([k,r])=>{ const d=parse(k); return d>=from && d<=to && Object.keys(r.emos).length; }).sort((a,b)=>a[0]<b[0]?-1:1);
@@ -405,10 +407,10 @@ function buildSlides(){
       html:`<div class="k a">Montaña rusa</div><div class="big a d1" style="font-size:clamp(2.1rem,9vw,3.2rem)">Tu año ha tenido curvas</div>
         <div class="chart a d1"><svg viewBox="-10 -30 340 230"><defs><linearGradient id="cf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
           <path class="f" d="${d} L${W} ${H} L0 ${H} Z" fill="url(#cf)"/><path class="l" d="${d}"/>
-          ${bi>=0?`<g class="mk" style="animation-delay:2.4s"><circle cx="${pts[bi][0]}" cy="${pts[bi][1]}" r="9" fill="#fff"/><text x="${pts[bi][0]}" y="${pts[bi][1]-16}" text-anchor="middle" style="opacity:1;font-size:15px">☀️ ${MESES[R.chrono[bi].m].slice(0,3)}</text></g>`:""}
-          ${wi>=0?`<g class="mk" style="animation-delay:2.8s"><circle cx="${pts[wi][0]}" cy="${pts[wi][1]}" r="9" fill="#2a0f00" stroke="#fff" stroke-width="3"/><text x="${pts[wi][0]}" y="${pts[wi][1]+28}" text-anchor="middle" style="opacity:1;font-size:15px">🌧️ ${MESES[R.chrono[wi].m].slice(0,3)}</text></g>`:""}
+          ${bi>=0?`<g class="mk" style="animation-delay:2.4s"><circle cx="${pts[bi][0]}" cy="${pts[bi][1]}" r="9" fill="#fff"/><text x="${pts[bi][0]}" y="${pts[bi][1]-16}" text-anchor="middle" style="opacity:1;font-size:15px">${wx(R.chrono[bi].avg)} ${MESES[R.chrono[bi].m].slice(0,3)}</text></g>`:""}
+          ${wi>=0?`<g class="mk" style="animation-delay:2.8s"><circle cx="${pts[wi][0]}" cy="${pts[wi][1]}" r="9" fill="#2a0f00" stroke="#fff" stroke-width="3"/><text x="${pts[wi][0]}" y="${pts[wi][1]+28}" text-anchor="middle" style="opacity:1;font-size:15px">${wx(R.chrono[wi].avg)} ${MESES[R.chrono[wi].m].slice(0,3)}</text></g>`:""}
           ${R.chrono.map((m,i)=>`<text x="${pts[i][0]}" y="${H+22}" text-anchor="middle">${MESES[m.m][0].toUpperCase()}</text>`).join("")}</svg></div>
-        <p class="a d5">Tu cima fue <b>${MESES[R.chrono[bi].m]}</b>. Tu valle, <b>${MESES[R.chrono[wi].m]}</b>. Sobreviviste a los dos.</p>`});
+        <p class="a d5">Tu cima fue <b>${MESES[R.chrono[bi].m]}</b>. ${R.chrono[wi].avg>=.2?`Tu mes más flojo, <b>${MESES[R.chrono[wi].m]}</b>, y aun así fue bueno.`:R.chrono[wi].avg>=-.1?`El más flojo, <b>${MESES[R.chrono[wi].m]}</b>: ni bueno ni malo.`:`Tu valle, <b>${MESES[R.chrono[wi].m]}</b>. Sobreviviste a los dos.`}</p>`});
   }
 
   // 7b · Tormenta y arcoíris
