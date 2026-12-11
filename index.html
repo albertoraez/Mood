@@ -1152,7 +1152,6 @@ nav button.nudge::after{content:"";position:absolute;top:6px;left:50%;margin-lef
   <section id="v-ajustes" hidden>
   <div class="amain">
     <h1>Ajustes</h1>
-    <div class="card" id="installCard" hidden><h2>Instalar la app</h2><p class="note">Ten Mood en tu pantalla de inicio y ábrela de un toque como cualquier app.</p><button class="btn" id="installBtn">Instalar Mood</button></div>
     <div class="agroup">
     <button class="arow" data-sub="cuenta"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span><b>Tu cuenta</b><small>Nombre y cómo te habla la app</small></span><i aria-hidden="true">›</i></button>
     <button class="arow" data-sub="tema"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16"/></svg><span><b>Apariencia</b><small>Tema de colores</small></span><i aria-hidden="true">›</i></button>
@@ -1162,6 +1161,7 @@ nav button.nudge::after{content:"";position:absolute;top:6px;left:50%;margin-lef
     <button class="arow" data-sub="recap" id="recapRow"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="9" width="16" height="11" rx="2"/><path d="M3 9h18M12 9v11M12 9c-2-4-6-4-6-1.5S10 9 12 9c2 0 6 1 6-1.5S14 5 12 9"/></svg><span><b>MoodRecap</b><small>Tu resumen del año</small></span><i aria-hidden="true">›</i></button>
     <button class="arow" data-sub="privacidad"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg><span><b>Privacidad</b><small>Qué ven tus amigos</small></span><i aria-hidden="true">›</i></button>
     <button class="arow" data-sub="datos"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></svg><span><b>Tus datos</b><small>Descargar o borrar tu cuenta</small></span><i aria-hidden="true">›</i></button>
+    <button class="arow" id="installCard" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"/></svg><span><b>Instalar la app</b><small>Tenla en tu pantalla de inicio</small></span><i aria-hidden="true">›</i></button>
     <button class="arow" data-sub="dev" id="devRow" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 8 4.5 12l4 4M15.5 8l4 4-4 4"/></svg><span><b>Modo desarrollador</b><small>Solo para tu cuenta</small></span><i aria-hidden="true">›</i></button>
     </div>
     <button class="logout" id="logout">Cerrar sesión</button>
@@ -2063,10 +2063,10 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e;
   // si la pantalla de instalar ya está abierta, se quitan las instrucciones: con «Instalar» basta
   const h=document.querySelector("#installHost .ihow"); if(h) h.remove(); const b=document.getElementById("instOk"); if(b) b.textContent="Instalar"; });
 // Ajustes → «Instalar la app»: siempre visible si no la tienes instalada; abre la misma pantalla de instalar
-document.getElementById("installBtn").onclick=()=>maybeAskInstall(true);
+document.getElementById("installCard").onclick=()=>maybeAskInstall(true);
 
 // ================= MOODRECAP (en recap.js, se carga aparte) =================
-const APPV="122";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
+const APPV="123";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
 let _recapP=null;
 // qué recap toca: el de tu cuenta (si el desarrollador te ha puesto uno) o el de por defecto
 const wantedRecap=()=>(typeof PROFILE!=="undefined"&&PROFILE&&RECAPS.some(r=>r.f===PROFILE.recap_file))?PROFILE.recap_file:RECAP_FILE;
@@ -2438,7 +2438,7 @@ function openFriend(f){ if(!f) return;
 }
 // --- Instalar la app: se ofrece al entrar; «Recuérdamelo más tarde» = como mucho una vez al día ---
 const IS_STANDALONE=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
-document.getElementById("installCard").hidden=IS_STANDALONE;
+document.getElementById("installCard").hidden=IS_STANDALONE||(()=>{ try{ return JSON.parse(localStorage.getItem("mood-install")||"{}").done; }catch(e){ return false; } })();
 async function maybeAskInstall(force){
   if(IS_STANDALONE) return;
   let st={}; try{ st=JSON.parse(localStorage.getItem("mood-install")||"{}"); }catch(e){}
@@ -2468,7 +2468,7 @@ async function maybeAskInstall(force){
     else { try{ localStorage.setItem("mood-install",JSON.stringify({snooze:iso(today)})); }catch(e){} }
     close(); };
 }
-addEventListener("appinstalled",()=>{ try{ localStorage.setItem("mood-install",JSON.stringify({done:true})); }catch(e){} document.getElementById("installHost").innerHTML=""; });
+addEventListener("appinstalled",()=>{ document.getElementById("installCard").hidden=true; try{ localStorage.setItem("mood-install",JSON.stringify({done:true})); }catch(e){} document.getElementById("installHost").innerHTML=""; });
 async function handleInvite(){ let inv=null; try{ inv=localStorage.getItem(INV_KEY); }catch(e){} if(!inv||!sb) return false;
   try{ localStorage.removeItem(INV_KEY); }catch(e){}
   const {data,error}=await sb.rpc("social_join",{h:inv}); if(error||!data||!data[0]) return false;
