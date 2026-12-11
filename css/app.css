@@ -769,7 +769,11 @@ nav .ndot{top:6px!important;right:calc(50% - 20px)!important}
 .linkfold summary span{font-weight:800;font-size:1rem}.linkfold summary small{color:var(--muted);font-size:.8rem}
 .linkfold summary::after{content:"›";position:absolute;right:2px;top:50%;transform:translateY(-50%) rotate(90deg);font-size:1.3rem;color:var(--muted);transition:transform .2s}
 .linkfold[open] summary::after{transform:translateY(-50%) rotate(-90deg)}
-.linkfold[open] summary{margin-bottom:10px}
+.linkfold[open] summary{margin-bottom:14px}
+.linkfold>.note{margin:0 0 12px;line-height:1.45}
+.linkfold>.sel{display:block;width:100%;margin:0 0 10px}
+.linkfold>.btn{display:block;width:100%;margin:0 0 8px}
+.linkfold>.btn:last-child{margin-bottom:0}
 @media (prefers-reduced-motion:reduce){.hmini{display:none}.tile.beat{animation:none}}
 .actq{display:block;width:100%;box-sizing:border-box;margin:4px 0 12px;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:var(--sunk);color:var(--fg);font:inherit;font-size:16px}
 .fmid{margin-top:0}.tile.mid{min-height:76px;padding:11px 14px}.tile.mid .tw{display:none}.tile.mid .twbar{margin-top:6px}
