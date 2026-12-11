@@ -1,6 +1,6 @@
 // Service worker de Mood: permite instalar la app y abrirla sin conexión.
 // Estrategia: siempre la versión más nueva si llega rápido; si la conexión va lenta, la copia guardada al momento.
-const CACHE = "mood-v135";
+const CACHE = "mood-v136";
 const ASSETS = ["./", "./index.html", "./css/app.css", "./js/core.js", "./js/calendario.js", "./js/hoy.js", "./js/ajustes.js", "./js/dev.js", "./js/avisos.js", "./js/social.js", "./js/arranque.js", "./recap.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png", "./favicon.ico", "./favicon-32.png"];
 
 self.addEventListener("install", e => {

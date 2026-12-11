@@ -132,6 +132,8 @@ function archInfo(key,gen){ const g=GEN; if(gen) GEN=gen; try{ const t=TYPES[key
 const POSE={genial:"estrellas",feliz:"fiesta",orgullosa:"estrellas",querida:"carino",tranquila:"calma",normal:"hola",aburrida:"dormido",rara:"guino",ansiosa:"triste",estresada:"enfado",frustrada:"enfado",enfadada:"enfado",triste:"triste",mierda:"triste"};
 const poseOf=id=>POSE[id]||"hola";
 // El tiempo que hizo en un mes según lo bueno o malo que fue (media de -1 a 1)
+// nombre del mes; si es de otro año que el del recap, se dice (p. ej. «diciembre de 2025»)
+const mY=m=>MESES[m.m]+(Math.floor(m.k/12)!==R.year?" de "+Math.floor(m.k/12):"");
 const wx=a=>a>=.5?"☀️":a>=.2?"🌤️":a>=-.1?"⛅":a>=-.4?"☁️":"🌧️";
 function computeRecap(){
   const RG=recapRange(), from=RG.from, to=RG.to;
@@ -402,7 +404,8 @@ function buildSlides(){
   if(R.chrono.length>=3){
     const W=320,H=170, pts=R.chrono.map((m,i)=>[i/(R.chrono.length-1)*W, H-((Math.max(-1,Math.min(1,m.avg))+1)/2)*H]);
     const d=pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ");
-    const bi=R.chrono.indexOf(R.months[0]), wi=R.chrono.indexOf(R.months[R.months.length-1]);
+    // la cima, solo entre meses completos; el valle, entre cualquier mes con 10 días o más (se ve en la curva aunque no esté entero)
+    const bi=R.chrono.indexOf(R.months[0]), lows=R.chrono.filter(m=>m.n>=10), low=lows.length?lows.reduce((a,b)=>b.avg<a.avg?b:a):R.months[R.months.length-1], wi=R.chrono.indexOf(low);
     S.push({bg:["#1a0b05","#ff7a18","#ff2e63","#ffb800"], track:"groove", fx:"stars", dur:8000, tease:(R.storm.len>=2||R.sick>=3)?"Ahora, lo difícil":"Esto se pone personal…",
       html:`<div class="k a">Montaña rusa</div><div class="big a d1" style="font-size:clamp(2.1rem,9vw,3.2rem)">Tu año ha tenido curvas</div>
         <div class="chart a d1"><svg viewBox="-10 -30 340 230"><defs><linearGradient id="cf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
@@ -410,7 +413,7 @@ function buildSlides(){
           ${bi>=0?`<g class="mk" style="animation-delay:2.4s"><circle cx="${pts[bi][0]}" cy="${pts[bi][1]}" r="9" fill="#fff"/><text x="${pts[bi][0]}" y="${pts[bi][1]-16}" text-anchor="middle" style="opacity:1;font-size:15px">${wx(R.chrono[bi].avg)} ${MESES[R.chrono[bi].m].slice(0,3)}</text></g>`:""}
           ${wi>=0?`<g class="mk" style="animation-delay:2.8s"><circle cx="${pts[wi][0]}" cy="${pts[wi][1]}" r="9" fill="#2a0f00" stroke="#fff" stroke-width="3"/><text x="${pts[wi][0]}" y="${pts[wi][1]+28}" text-anchor="middle" style="opacity:1;font-size:15px">${wx(R.chrono[wi].avg)} ${MESES[R.chrono[wi].m].slice(0,3)}</text></g>`:""}
           ${R.chrono.map((m,i)=>`<text x="${pts[i][0]}" y="${H+22}" text-anchor="middle">${MESES[m.m][0].toUpperCase()}</text>`).join("")}</svg></div>
-        <p class="a d5">Tu cima fue <b>${MESES[R.chrono[bi].m]}</b>. ${R.chrono[wi].avg>=.2?`Tu mes más flojo, <b>${MESES[R.chrono[wi].m]}</b>, y aun así fue bueno.`:R.chrono[wi].avg>=-.1?`El más flojo, <b>${MESES[R.chrono[wi].m]}</b>: ni bueno ni malo.`:`Tu valle, <b>${MESES[R.chrono[wi].m]}</b>. Sobreviviste a los dos.`}</p>`});
+        <p class="a d5">Tu cima fue <b>${mY(R.chrono[bi])}</b>. ${R.chrono[wi].avg>=.2?`Tu mes más flojo, <b>${mY(R.chrono[wi])}</b>, y aun así fue bueno.`:R.chrono[wi].avg>=-.1?`El más flojo, <b>${mY(R.chrono[wi])}</b>: ni bueno ni malo.`:`Tu valle, <b>${mY(R.chrono[wi])}</b>. Sobreviviste a los dos.`}</p>`});
   }
 
   // 7b · Tormenta y arcoíris
@@ -528,7 +531,7 @@ function buildSlides(){
     const nHoy=Object.entries(db.days).filter(([k,r])=>{ const d=parse(k); return d>=new Date(R.year,0,1)&&d<=today&&Object.keys(r.emos||{}).length; }).length;
     const L=[`Este año te has parado <b>${nHoy} ${nHoy===1?"vez":"veces"}</b> a preguntarte cómo estabas. Eso ya dice mucho de ti.`];
     if(R.storm.len>=2) L.push(`Hubo ${R.storm.len} días seguidos en los que todo pesaba. Y saliste de ahí.`);
-    if(R.sick>=3) L.push(`Tu cuerpo te pidió parar ${R.sick} días. Gracias por escucharle.`);
+    if(R.sick>=3) L.push(`Estuviste enferm{a} ${R.sick} días. Espero que te cuidaras mucho en cada uno de ellos.`);
     if(R.pr.length) L.push(`${R.pr[0][0]} estuvo a tu lado ${R.pr[0][1].n} días. Quizá hoy sea buen día para decírselo.`);
     if(R.months[0]) L.push(`Y en ${MESES[R.months[0].m]} fuiste feliz de una forma que merece no olvidarse.`);
     L.push(`No sabemos cómo será el año que viene. Pero ya sabes algo: lo que sientes importa. Y tú también.`);
