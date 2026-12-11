@@ -1064,3 +1064,7 @@ nav button.nudge::after{content:"";position:absolute;top:6px;left:50%;margin-lef
 :root[data-theme="lavender"]{--bg:#f2effb;--surface:#fbfaff;--sunk:#e4def7;--fg:#22183d;--muted:#786c98;--line:#d9d1f0;--accent:#22183d;--grad:linear-gradient(120deg,#ff9ad5,#b07cff 50%,#6a7dff);color-scheme:light}
 :root[data-theme="midnight"]{--bg:#0e1424;--surface:#151d33;--sunk:#1c2640;--fg:#e8ecf7;--muted:#8d98b5;--line:#253150;--accent:#e8ecf7;--grad:linear-gradient(120deg,#6fe3ff,#7f9cff 45%,#c77dff);color-scheme:dark}
 @media (prefers-reduced-motion:reduce){*,.a,.ch{animation-duration:.01ms!important;animation-delay:0s!important;transition:none!important}}
+
+/* Dedicatoria del recap: una hoja escrita a mano */
+#recap .dedic{background:#fbf6ec;color:#3a2a20;border-radius:6px;padding:26px 22px 22px;box-shadow:0 30px 60px -18px #000c;transform:rotate(-1.2deg);font:italic 500 1.12rem/1.55 "Fraunces",Georgia,serif;text-align:left;max-width:34ch;align-self:center}
+#recap .dedic p{margin:0 0 .7em}#recap .dedic p:last-child{margin:0;text-align:right}

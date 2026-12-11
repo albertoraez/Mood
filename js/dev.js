@@ -21,12 +21,17 @@ document.getElementById("rcManage").onclick=async()=>{
       <b>${esc(u.name||"Sin nombre")}${u.id===USER.id?" (tú)":""}</b> <small style="color:var(--muted)">${esc(u.email||"")}</small>
       <div style="display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap">
         <label style="display:flex;gap:6px;align-items:center;font-size:.9rem"><input type="checkbox" class="rmF"${u.recap_force?" checked":""}> Enseñarle el recap ya</label>
-        <select class="sel rmS" style="flex:1;min-width:140px"${RECAPS.length>1?"":" hidden"}>${opts(u.recap_file||"",true)}</select></div></div>`).join("")||`<p class="note">Nadie con ese nombre.</p>`;
+        <select class="sel rmS" style="flex:1;min-width:140px"${RECAPS.length>1?"":" hidden"}>${opts(u.recap_file||"",true)}</select></div>
+      <details style="margin-top:8px"><summary style="cursor:pointer;font-size:.88rem;font-weight:700">Dedicatoria${u.recap_note?" ✓":""}</summary>
+        <textarea class="rmN" rows="5" style="width:100%;box-sizing:border-box;margin-top:6px" placeholder="Un mensaje tuyo al final de su MoodRecap. Solo lo ve esta cuenta.">${esc(u.recap_note||"")}</textarea>
+        <button class="btn ghost rmNs" style="margin-top:6px">Guardar dedicatoria</button></details></div>`).join("")||`<p class="note">Nadie con ese nombre.</p>`;
     L.querySelectorAll(".rmrow").forEach(r=>{ const u=data.find(x=>x.id===r.dataset.id), save=async()=>{
         u.recap_force=r.querySelector(".rmF").checked; u.recap_file=r.querySelector(".rmS").value||null;
         const {error}=await sb.rpc("dev_set_user_recap",{target:u.id,p_force:u.recap_force,p_file:u.recap_file});
         if(error) toast("Error: "+error.message); else { toast(`Guardado para ${u.name||u.email}`); if(u.id===USER.id){ PROFILE.recap_force=u.recap_force; PROFILE.recap_file=u.recap_file; } } };
-      r.querySelector(".rmF").onchange=save; r.querySelector(".rmS").onchange=save; }); };
+      r.querySelector(".rmF").onchange=save; r.querySelector(".rmS").onchange=save;
+      r.querySelector(".rmNs").onclick=async()=>{ const v=r.querySelector(".rmN").value; const {error}=await sb.rpc("dev_set_recap_note",{target:u.id,p_note:v});
+        if(error) toast("Error: "+error.message); else { u.recap_note=v.trim()||null; toast(v.trim()?`Dedicatoria guardada para ${u.name||u.email}`:"Dedicatoria quitada"); if(u.id===USER.id) PROFILE.recap_note=u.recap_note; } }; }); };
   host.querySelector("#rmQ").oninput=paint; paint(); };
 document.getElementById("rcSave").onclick=()=>{ const st=new Date(document.getElementById("rcStart").value), en=new Date(document.getElementById("rcEnd").value);
   if(isNaN(st)||isNaN(en)||en<=st){ toast("Revisa las fechas: el final tiene que ir después del inicio"); return; } saveRecapDates(st,en); };

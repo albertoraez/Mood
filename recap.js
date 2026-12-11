@@ -176,7 +176,7 @@ function computeRecap(){
   const pr=Object.entries(ppl).sort((a,b)=>b[1].n-a[1].n);
   const sunny=Object.entries(ppl).filter(([,o])=>o.n>=4).sort((a,b)=>b[1].s/b[1].n-a[1].s/a[1].n)[0];
   const combo=Object.entries(combos).sort((a,b)=>b[1]-a[1])[0];
-  return {n:entries.length, entries, best, ranked, allW, posPct:allW?Math.round(posW/allW*100):0, chrono, months, wds, pr, sunny, combo, tired:tiredAll, quedadas, sick, sickBest, memory, estreak, storm, turn, rarest, withN:wN, aloneN:aN, withPct:wN?Math.round(wP/wN*100):0, alonePct:aN?Math.round(aP/aN*100):0, year:RG.Y, from, end:RG.end};
+  return {n:entries.length, entries, best, ranked, allW, posPct:allW?Math.round(posW/allW*100):0, chrono, months, wds, pr, sunny, combo, tired:tiredAll, quedadas, sick, sickBest, memory, estreak, storm, turn, rarest, withN:wN, aloneN:aN, withPct:wN?Math.round(wP/wN*100):0, alonePct:aN?Math.round(aP/aN*100):0, year:RG.Y, from, end:RG.end, span:Math.round((RG.end-from)/864e5)+1};
 }
 
 // letras que entran una a una
@@ -311,9 +311,9 @@ function buildSlides(){
   S.push({bg:["#0b1030","#2b5cff","#00d4ff","#6b3cff"], track:"dream", fx:"bubbles", dur:6500, tease:"Ahora viene lo bueno…",
     html:`<div class="k a">Constancia</div><p class="a d1">Has registrado cómo te sentías</p>
       <div class="ring a d1"><svg viewBox="0 0 280 280"><circle cx="140" cy="140" r="120" stroke="#ffffff22"/><circle id="ringC" cx="140" cy="140" r="120" stroke="url(#rg)" stroke-dasharray="${ringLen}" stroke-dashoffset="${ringLen}" style="transition:stroke-dashoffset 2s cubic-bezier(.2,.9,.3,1)"/><defs><linearGradient id="rg"><stop offset="0" stop-color="#00d4ff"/><stop offset="1" stop-color="#ff4d8d"/></linearGradient></defs></svg>
-      <div class="rc"><div><div class="mega" style="font-size:clamp(4rem,20vw,6.5rem)" data-count="${R.n}">0</div><div style="font-weight:900">de 365 días</div></div></div></div>
+      <div class="rc"><div><div class="mega" style="font-size:clamp(4rem,20vw,6.5rem)" data-count="${R.n}">0</div><div style="font-weight:900">de ${R.span} días</div></div></div></div>
       <p class="a d4">Tu racha más larga: <b>${R.best} días seguidos</b>. ${R.best>=30?"Nivel leyenda.":"Nada mal."}</p>`,
-    after:()=>setTimeout(()=>{ const c=document.getElementById("ringC"); if(c) c.style.strokeDashoffset=ringLen*(1-R.n/365); },300)});
+    after:()=>setTimeout(()=>{ const c=document.getElementById("ringC"); if(c) c.style.strokeDashoffset=ringLen*(1-R.n/R.span); },300)});
 
   // 3 · Suspense emoción
   S.push({bg:["#050208","#3a0f55","#14051f","#5a1440"], track:"tension", fx:"dust", dur:4200, tease:"Revélalo",
@@ -356,7 +356,7 @@ function buildSlides(){
   // 6c · Edición limitada
   if(R.rarest){ const E=emo(R.rarest[0]), n=R.rarest[1];
     S.push({bg:["#0c0818","#ff9ad5","#4b2c8a","#9ad0ff"], track:"pop", fx:"stars", dur:5500, tease:"Te toca adivinar",
-      html:`<div class="k a" style="text-align:center">Edición limitada</div><div class="holo zoom"><div class="em">${E.f}</div><b>${E.n}</b><small>${n} DE ${R.n}</small></div>
+      html:`<div class="k a" style="text-align:center">Edición limitada</div><div class="holo zoom"><div class="em"><img src="mascot/${poseOf(R.rarest[0])}.webp" alt="" style="width:82%;filter:drop-shadow(0 8px 18px #0006)"></div><b>${E.n}</b><small>${n} DE ${R.n}</small></div>
         <p class="a d3" style="text-align:center">Solo ${n} ${n===1?"día":"días"} en todo el año te sentiste ${E.n.toLowerCase()}. Una emoción de coleccionista.</p>`});
   }
   // 6d · Pregunta: mejor mes
@@ -432,7 +432,7 @@ function buildSlides(){
   if(R.pr.length){
     const [pn,po]=R.pr[0]; const pe=emo(Object.entries(po.emos).sort((a,b)=>b[1]-a[1])[0][0]);
     S.push({bg:["#050208","#40124a","#120320","#2a0b3f"], track:"tension", fx:"dust", dur:4200, tease:"¿Quién es?",
-      html:`<div class="silh a"><span>🧍</span><span>🧍‍♀️</span><span>🧍</span></div><div class="big a d1" style="text-align:center;font-size:clamp(2rem,9vw,3rem)">Hay alguien que ha estado ahí más que nadie…</div><p class="a d3" style="text-align:center;color:color-mix(in srgb,currentColor 80%,transparent)">¿Sabes quién es?</p>`});
+      html:`<div class="silh a"><img src="mascot/carino.webp" alt="" style="width:min(42vw,170px);filter:drop-shadow(0 14px 30px #0008)"></div><div class="big a d1" style="text-align:center;font-size:clamp(2rem,9vw,3rem)">Hay alguien que ha estado ahí más que nadie…</div><p class="a d3" style="text-align:center;color:color-mix(in srgb,currentColor 80%,transparent)">¿Sabes quién es?</p>`});
     S.push({bg:["#1a0520","#ff4d8d","#b14dff","#ff9a3c"], track:"euphoric", fx:"none", reveal:true, revealAt:500, revealColor:"#ff4d8d", dur:7500, tease:"Aún queda un dato que no esperas",
       html:`
         <div class="k a">Tu persona del año</div><div class="mega" style="font-size:clamp(3.6rem,18vw,6.5rem)">${slam(pn,350,110)}</div>
@@ -499,7 +499,7 @@ function buildSlides(){
     const who=named.length?(named.length>1?named.slice(0,-1).join(", ")+(more?", ":" y ")+named.at(-1):named[0])+(more?" y más gente":""):(more?"buena gente":"");
     S.push({bg:["#1a1208",E.c,"#3a2410","#ffcf8a"], track:"piano", fx:"dust", dur:9000, tease:"Falta lo más importante",
       html:`<div class="k a" style="text-align:center">Un recuerdo</div>
-        <div class="polaroid"><div class="ph" style="background:radial-gradient(circle at 35% 30%,#fff9,${E.c} 60%)">${E.f}</div><div class="cap">${cap(fmt(d))}</div></div>
+        <div class="polaroid"><div class="ph" style="background:radial-gradient(circle at 35% 30%,#fff9,${E.c} 60%)"><img src="mascot/${poseOf(Object.entries(r.emos).sort((a,b)=>b[1]-a[1])[0][0])}.webp" alt="" style="width:78%"></div><div class="cap">${cap(fmt(d))}</div></div>
         <div class="big a d4" style="text-align:center;font-size:clamp(2.6rem,12vw,3.6rem)"><span class="ser">¿Te acuerdas?</span></div>
         <p class="a d5" style="text-align:center">Era ${DIAS[d.getDay()]}. Te sentiste ${E.n.toLowerCase()} ${E.f}${who?` y estabas con ${who}`:""}.${r.note?` Escribiste: «${r.note.replace(/</g,"&lt;")}».`:""}</p>
         <p class="a d6" style="text-align:center;color:color-mix(in srgb,currentColor 80%,transparent)">De todo el año, este día brilla un poco más.</p>`});
@@ -549,6 +549,12 @@ function buildSlides(){
           box.appendChild(caret); caret.remove(); box.classList.add("done");
           document.getElementById("sig").classList.add("on"); await waitPlay(1800); quizDone=true; })(); } });
   }
+
+  // Dedicatoria: un mensaje personal que el desarrollador deja a una cuenta concreta (solo lo ve esa persona)
+  { const note=(typeof PROFILE!=="undefined"&&PROFILE&&PROFILE.recap_note||"").trim();
+    if(note){ const paras=note.split(/\n+/).map(t=>`<p>${esc(t)}</p>`).join("");
+      S.push({bg:["#1c120e","#ffb38a","#6b3c7a","#ffd6a8"], track:"piano", fx:"dust", dur:Math.max(9000,note.length*55), tease:"Llévatelo contigo", letter:true,
+        html:`<div class="lglow"></div><div class="k a" style="text-align:center">Una nota para ti</div><div class="dedic a d1">${paras}</div>`}); } }
 
   // 15 · Para llevar: tarjetas para compartir
   const defs=[{id:"resumen",lbl:"Mi año",fn:drawCard},{id:"top5",lbl:"Top 5",fn:drawTopCard}];
