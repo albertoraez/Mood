@@ -91,6 +91,19 @@ function weekBar(f,cls=""){ const w=weekStats(f);
   // el color ocupa la parte de la semana que ha apuntado (5 de 7 días → 5/7 de la barra); el resto queda vacío
   const fill=Math.max(1,Math.min(7,w.n||7))/7*100;
   return `<span class="wbar ${cls}" aria-hidden="true" title="Ha apuntado ${w.n||"algunos"} de los últimos 7 días"><i style="background:${bg};width:${fill.toFixed(1)}%"></i></span>`; }
+// «Lo que se respira hoy» en tu gente: cada emoción como lo que se nota en el ambiente
+const AIRE={genial:"subidón",feliz:"alegría",orgullosa:"orgullo",querida:"cariño",tranquila:"calma",normal:"normalidad",aburrida:"aburrimiento",rara:"rarezas",ansiosa:"nervios",estresada:"estrés",frustrada:"frustración",enfadada:"mal humor",triste:"bajón",mierda:"días malos"};
+function pulseLine(rk,all){ const nm=id=>AIRE[id]||gx(emo(id).n).toLowerCase(), sh=v=>v/all;
+  const sg=id=>Math.sign(emo(id).pos||0), first=rk[0][0];
+  // la segunda va con la primera si es del mismo tono (o pesa mucho); si no, pasa a «con algo de…»
+  const main=rk.filter(([id,v],i)=>i===0||(i===1&&sh(v)>=.25&&(sg(id)===sg(first)||sh(v)>=.4))).slice(0,2);
+  const rest=rk.filter(x=>!main.includes(x)), minor=rest.find(([,v])=>sh(v)>=.12);
+  const neg=rk.reduce((a,[id,v])=>a+(emo(id).pos<0?v:0),0)/all, bad=sg(first)<0;
+  let t=`Hoy en tu gente ${bad?"hay":"se respira"} ${main.map(([id])=>nm(id)).join(" y ")}`;
+  if(minor) t+=`, con algo de ${nm(minor[0])}`;
+  t+=".";
+  if(neg>=.5) t+=" Igual alguien agradece un mensaje.";
+  return t; }
 function weekLine(f){ const w=weekStats(f);
   if(!w.tot) return "Esta semana aún no ha apuntado nada.";
   const few=w.n<=2?"Ha apuntado poco, pero ":"";
@@ -119,7 +132,7 @@ function paintSocialLive(){
   // barra difuminada: cada color se funde con el siguiente (paradas en el centro de cada tramo)
   { let acc=0; const st=rk.map(([id,v])=>{ const c=(acc+v/2)/all*100; acc+=v; return `${emo(id).c} ${c.toFixed(1)}%`; });
     document.getElementById("pulseBar").innerHTML=rk.length?`<span style="flex:1;background:${rk.length>1?`linear-gradient(90deg,${st.join(",")})`:emo(rk[0][0]).c}"></span>`:""; }
-  document.getElementById("pulseTxt").textContent=rk.length?"Tu gente hoy: "+rk.slice(0,3).map(([id,v],i)=>(i===0?"mucho ":v/all>.2?"bastante ":"algo de ")+emo(id).n.toLowerCase()).join(", ")+".":"";
+  document.getElementById("pulseTxt").textContent=rk.length?pulseLine(rk,all):"";
   // Cuadrícula: primero quien ha actualizado más recientemente
   const order=fr.slice().sort((a,b)=>(b.last_day||"")>(a.last_day||"")?1:(b.last_day||"")<(a.last_day||"")?-1:nmOf(a).localeCompare(nmOf(b)));
   const g=document.getElementById("fgrid");
