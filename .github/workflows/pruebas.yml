@@ -1,0 +1,20 @@
+name: Pruebas
+# Se ejecuta en cada cambio: abre la app con un Supabase simulado y recorre todas las pantallas.
+# Si algo falla, GitHub lo marca en rojo y te avisa por correo.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install playwright==1.49.0
+      - run: python -m playwright install --with-deps chromium
+      - run: for f in js/*.js recap.js sw.js; do node --check "$f"; done
+      - run: python tests/smoke.py
