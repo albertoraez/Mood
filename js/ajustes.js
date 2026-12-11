@@ -14,8 +14,11 @@ function renderAjustes(){
   const curT=(()=>{ try{ return localStorage.getItem("mood-theme")||"auto"; }catch(e){ return "auto"; } })();
   document.querySelectorAll("#themes button").forEach(b=>{ b.setAttribute("aria-pressed",b.dataset.t===curT); b.onclick=()=>{ setTheme(b.dataset.t); renderAjustes(); }; });
   document.getElementById("devRow").hidden=!IS_DEV; if(IS_DEV&&sb) loadDevUsers();
-  const w=recapWindow(); document.getElementById("recapRow").hidden=!w.enough&&!IS_DEV;
-  document.getElementById("recapNote").textContent = w.open ? `Tu MoodRecap ya está disponible en el calendario hasta el ${dayMes(w.end)}.` : w.before ? `Tu resumen del año se abre el ${dayMes(w.start)} a las ${hhmm(w.start)} y puedes verlo hasta el ${dayMes(w.end)}.` : "Tu MoodRecap de este año ya ha cerrado. ¡Nos vemos el año que viene!";
+  // la fila solo aparece el mes antes de que se abra y mientras se puede ver (igual que el aviso del calendario)
+  const w=recapWindow(), soon=w.open||(w.before&&w.daysTo<=30);
+  document.getElementById("recapRow").hidden=!IS_DEV&&!(w.enough&&soon);
+  document.getElementById("recapNote").textContent = w.open ? `Ya puedes verlo, hasta el ${dayMes(w.end)}.` : w.before ? `Se abre el ${dayMes(w.start)} a las ${hhmm(w.start)} y podrás verlo hasta el ${dayMes(w.end)}.` : "El MoodRecap de este año ya ha cerrado. ¡Nos vemos el año que viene!";
+  const rg=document.getElementById("recapGo"); rg.hidden=!w.open; rg.onclick=()=>openRecap();
   if(IS_DEV) paintRecapDev();
   const l=document.getElementById("peopleList");
   const fr=(typeof SOC!=="undefined"&&SOC.friends)||[];
@@ -48,7 +51,7 @@ function holdInfo(el,html){
 async function paintAmulets(){ const g=document.getElementById("amuGrid");
   if(!sb||!USER){ g.innerHTML=""; return; } g.innerHTML='<p class="note">Cargando…</p>';
   const {data}=await sb.from("amulets").select("year,key,c1,c2").order("year",{ascending:false});
-  if(!data||!data.length){ g.innerHTML='<div class="mempty"><img class="mascot " src="mascot/calma.webp" alt="" aria-hidden="true"><p class="note">Aún no tienes ninguno. Tu primer amuleto llega con tu MoodRecap.</p></div>'; return; }
+  if(!data||!data.length){ g.innerHTML='<div class="mempty"><img class="mascot " src="mascot/calma.webp" alt="" aria-hidden="true"><p class="note">Aún no tienes nada aquí. Lo que vayas ganando se guardará en tu colección.</p></div>'; return; }
   try{ await loadRecap(); }catch(e){ g.innerHTML='<p class="note">No se han podido cargar. Revisa tu conexión.</p>'; return; }
   g.innerHTML=data.map((a,k)=>{ const n=archInfo(a.key); return `<button class="amucell" data-k="${k}">${AMU.svg(a.key,a.c1,a.c2,false)}<b>${esc(n[0])}</b><small>${a.year}</small></button>`; }).join("");
   g.querySelectorAll(".amucell").forEach(b=>{ const a=data[+b.dataset.k], n=archInfo(a.key); holdInfo(b,()=>`<small>${a.year}</small><b>${esc(n[0])}</b><span>${esc(n[1])}</span><p>${esc(n[2])}</p>`); }); }

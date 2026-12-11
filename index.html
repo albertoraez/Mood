@@ -9,7 +9,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="icon" href="favicon.ico?v=2" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=Nunito:wght@400;600;800;900&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400;500;600;700&family=Anton&family=Instrument+Serif:ital@0;1&family=Manrope:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="css/app.css?v=130">
+<link rel="stylesheet" href="css/app.css?v=131">
 
 <div id="splash" class="splash" aria-hidden="true"><div class="sp-blobs"><i></i><i></i><i></i></div><img class="sp-logo" src="icon-512.png" alt=""><div class="sp-name">Mood</div></div>
 
@@ -116,7 +116,7 @@
     <button class="arow" data-sub="tema"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16"/></svg><span><b>Apariencia</b><small>Tema de colores</small></span><i aria-hidden="true">›</i></button>
     <button class="arow" data-sub="gente"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="3.2"/><circle cx="16.5" cy="10" r="2.6"/><path d="M3.5 19c1-3 3-4.6 5.5-4.6S13.5 16 14.5 19M14 15.2c2.6-.6 5 .6 6.2 3.8"/></svg><span><b>Tu gente</b><small>Las personas que apuntas</small></span><i aria-hidden="true">›</i></button>
     <button class="arow" data-sub="avisos"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span><b>Recordatorio</b><small>Notificación diaria</small></span><i aria-hidden="true">›</i></button>
-    <button class="arow" data-sub="amuletos"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4"/><circle cx="12" cy="7.5" r="1.5"/><path d="M12 9.5 18.5 14 12 22 5.5 14z"/></svg><span><b>Tus amuletos</b><small>Uno por cada MoodRecap</small></span><i aria-hidden="true">›</i></button>
+    <button class="arow" data-sub="amuletos"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4"/><circle cx="12" cy="7.5" r="1.5"/><path d="M12 9.5 18.5 14 12 22 5.5 14z"/></svg><span><b>Tu colección</b><small>Lo que vas ganando por el camino</small></span><i aria-hidden="true">›</i></button>
     <button class="arow" data-sub="recap" id="recapRow"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="9" width="16" height="11" rx="2"/><path d="M3 9h18M12 9v11M12 9c-2-4-6-4-6-1.5S10 9 12 9c2 0 6 1 6-1.5S14 5 12 9"/></svg><span><b>MoodRecap</b><small>Tu resumen del año</small></span><i aria-hidden="true">›</i></button>
     <button class="arow" data-sub="privacidad"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg><span><b>Privacidad</b><small>Qué ven tus amigos</small></span><i aria-hidden="true">›</i></button>
     <button class="arow" data-sub="datos"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></svg><span><b>Tus datos</b><small>Descargar o borrar tu cuenta</small></span><i aria-hidden="true">›</i></button>
@@ -161,10 +161,10 @@
   </div>
   <div class="apane" data-pane="recap" hidden>
     <button class="aback" aria-label="Volver a Ajustes">‹ Ajustes</button><h1>MoodRecap</h1>
-    <div class="card" id="recapCard"><p class="note" id="recapNote">Tu resumen del año se abre el 7 de diciembre a las 11:00 y puedes verlo hasta el 21.</p></div>
+    <div class="card" id="recapCard"><p class="note" id="recapNote"></p><button class="btn" id="recapGo" hidden>Ver mi MoodRecap</button></div>
   </div>
   <div class="apane" data-pane="amuletos" hidden>
-    <button class="aback" aria-label="Volver a Ajustes">‹ Ajustes</button><h1>Tus amuletos</h1>
+    <button class="aback" aria-label="Volver a Ajustes">‹ Ajustes</button><h1>Tu colección</h1>
     <div class="amugrid" id="amuGrid"></div>
   </div>
   <div class="apane" data-pane="privacidad" hidden>
@@ -218,13 +218,13 @@
 <div class="toast" id="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="js/core.js?v=130"></script>
-<script src="js/calendario.js?v=130"></script>
-<script src="js/hoy.js?v=130"></script>
-<script src="js/ajustes.js?v=130"></script>
-<script src="js/dev.js?v=130"></script>
-<script src="js/avisos.js?v=130"></script>
-<script src="js/social.js?v=130"></script>
-<script src="js/arranque.js?v=130"></script>
+<script src="js/core.js?v=131"></script>
+<script src="js/calendario.js?v=131"></script>
+<script src="js/hoy.js?v=131"></script>
+<script src="js/ajustes.js?v=131"></script>
+<script src="js/dev.js?v=131"></script>
+<script src="js/avisos.js?v=131"></script>
+<script src="js/social.js?v=131"></script>
+<script src="js/arranque.js?v=131"></script>
 
 </body></html>
