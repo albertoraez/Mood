@@ -2065,7 +2065,7 @@ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; co
 document.getElementById("installBtn").onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; document.getElementById("installCard").hidden=true; };
 
 // ================= MOODRECAP (en recap.js, se carga aparte) =================
-const APPV="120";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
+const APPV="121";   // súbelo junto al CACHE de sw.js: así index.html y recap.js siempre van de la misma versión
 let _recapP=null;
 // qué recap toca: el de tu cuenta (si el desarrollador te ha puesto uno) o el de por defecto
 const wantedRecap=()=>(typeof PROFILE!=="undefined"&&PROFILE&&RECAPS.some(r=>r.f===PROFILE.recap_file))?PROFILE.recap_file:RECAP_FILE;
@@ -2453,8 +2453,10 @@ async function maybeAskInstall(){
     <p class="note nlead">Tenla en tu pantalla de inicio, ábrela de un toque como cualquier app y recibe el aviso diario para rellenar tu día.</p>
     ${how}
     <button class="btn wide" id="instOk">${installEvt?"Instalar":"Vale"}</button>
-    <button class="btn ghost wide" id="instLater">Recuérdamelo más tarde</button></div></div>`;
+    <button class="btn ghost wide" id="instLater">Recuérdamelo más tarde</button>
+    <button class="btn ghost wide" id="instNo" style="opacity:.7">No, gracias</button></div></div>`;
   const close=()=>host.innerHTML="";
+  document.getElementById("instNo").onclick=()=>{ try{ localStorage.setItem("mood-install",JSON.stringify({done:true})); }catch(e){} close(); };
   document.getElementById("instLater").onclick=()=>{ try{ localStorage.setItem("mood-install",JSON.stringify({snooze:iso(today)})); }catch(e){} close(); };
   document.getElementById("instOk").onclick=async()=>{
     if(installEvt){ installEvt.prompt(); const r=await installEvt.userChoice; installEvt=null;
@@ -2477,12 +2479,12 @@ const TOUR=[
 ];
 function startTour(force){
   // una sola vez por cuenta (se guarda en el perfil, así no vuelve a salir en otro dispositivo)
-  if(!force&&PROFILE&&PROFILE.tour_done){ try{ localStorage.setItem("mood-tour","1"); }catch(e){} return; }
-  try{ if(!force&&localStorage.getItem("mood-tour")) return; }catch(e){}
+  if(!force&&PROFILE&&PROFILE.tour_done){ try{ localStorage.setItem("mood-tour","1"); }catch(e){} return false; }
+  try{ if(!force&&localStorage.getItem("mood-tour")) return false; }catch(e){}
   if(view!=="hoy"){ setEditDate(today); show("hoy"); }
   let i=0; const ov=document.createElement("div"); ov.className="tour"; ov.innerHTML=`<div class="tspot"></div><div class="tbub" role="dialog" aria-live="polite"></div>`; document.body.appendChild(ov);
   const spot=ov.querySelector(".tspot"), bub=ov.querySelector(".tbub");
-  const end=()=>{ try{ localStorage.setItem("mood-tour","1"); }catch(e){} if(USER&&!(PROFILE&&PROFILE.tour_done)){ PROFILE={...(PROFILE||{}),tour_done:true}; persist(); if(sb) sb.from("profiles").update({tour_done:true}).eq("id",USER.id).then(()=>{}); } ov.classList.add("out"); setTimeout(()=>ov.remove(),250); };
+  const end=()=>{ try{ localStorage.setItem("mood-tour","1"); }catch(e){} if(USER&&!(PROFILE&&PROFILE.tour_done)){ PROFILE={...(PROFILE||{}),tour_done:true}; persist(); if(sb) sb.from("profiles").update({tour_done:true}).eq("id",USER.id).then(()=>{}); } ov.classList.add("out"); setTimeout(()=>ov.remove(),250); if(!force) setTimeout(maybeAskInstall,700); };
   const place=()=>{ const st=TOUR[i], el=document.querySelector(st.sel); if(!el){ end(); return; }
     if(!el.closest("nav")){ el.scrollIntoView({block:"center"}); }
     setTimeout(()=>{ const r=el.getBoundingClientRect(), pad=8;
@@ -2494,7 +2496,7 @@ function startTour(force){
       bub.classList.remove("in"); void bub.offsetWidth; bub.classList.add("in");
       bub.querySelector(".tskip").onclick=end; bub.querySelector(".tnext").onclick=()=>{ i++; if(i>=TOUR.length) end(); else place(); };
     },220); };
-  place();
+  place(); return true;
 }
 
 // ================= TUS DATOS: descargar y borrar =================
@@ -2575,7 +2577,7 @@ function paintBdayNote(){ const el=document.getElementById("bdayNote"); if(!el) 
 function enterApp(){ applyGender(); showScreen("app"); setTimeout(bdayCelebrate,700); setTimeout(()=>{ if(!document.querySelector(".bdayfx,#sheetHost .sheet,.tour")) streakBrokeNudge(); },2600); loadFriendBdays();
   if(new URLSearchParams(location.search).get("v")==="hoy"){ setEditDate(today); show("hoy"); history.replaceState(null,"",location.pathname); }
   else { setEditDate(defaultDate()); show("cal"); }
-  handleInvite(); loadSocial(); setTimeout(maybeAskInstall,900); setTimeout(()=>{ if(!document.querySelector("#installHost .sheet")) startTour(); else { const iv=setInterval(()=>{ if(!document.querySelector("#installHost .sheet")){ clearInterval(iv); startTour(); } },500); } },1400); }
+  handleInvite(); loadSocial(); setTimeout(()=>{ if(!startTour()) maybeAskInstall(); },900); }   // primero el tutorial; la pantalla de instalar sale al acabarlo
 function showOnboarding(){
   showScreen("onboard"); let g=GEN||"f";
   const meta=(USER&&USER.user_metadata)||{}; const n=document.getElementById("obName"); n.value=NAME||(meta.full_name||meta.name||"").split(" ")[0]||"";
