@@ -557,9 +557,20 @@ function buildSlides(){
 
   // Dedicatoria: un mensaje personal que el desarrollador deja a una cuenta concreta (solo lo ve esa persona)
   { const note=(typeof PROFILE!=="undefined"&&PROFILE&&PROFILE.recap_note||"").trim();
-    if(note){ const paras=note.split(/\n+/).map(t=>`<p>${esc(t)}</p>`).join("");
-      S.push({bg:["#1c120e","#ffb38a","#6b3c7a","#ffd6a8"], track:"piano", fx:"dust", dur:Math.max(9000,note.length*55), tease:"Llévatelo contigo", letter:true,
-        html:`<div class="lglow"></div><div class="k a" style="text-align:center">Una nota para ti</div><div class="dedic a d1">${paras}</div>`}); } }
+    if(note){ const lines=note.split(/\n+/).map(t=>t.trim()).filter(Boolean);
+      // se escribe sola, letra a letra, igual que la carta de Moody
+      const typeMs=1200+lines.join("").split("").reduce((a,c)=>a+(".,:".includes(c)?320:c===" "?30:42),0)+lines.length*650+1500;
+      S.push({bg:["#1c120e","#ffb38a","#6b3c7a","#ffd6a8"], track:"piano", fx:"dust", dur:Math.round(typeMs/.8), tease:"Llévatelo contigo", letter:true, quiz:true,
+        html:`<div class="lglow"></div><div class="k a" style="text-align:center">Una nota para ti</div><div class="dedic a d1" id="dedic">${lines.map(t=>`<p data-t="${esc(t)}"></p>`).join("")}</div>`,
+        after:()=>{ const box=document.getElementById("dedic"); if(!box) return; const myI=si;
+          const ps=[...box.querySelectorAll("p")], caret=document.createElement("span"); caret.className="caret";
+          const wait=ms=>new Promise(r=>setTimeout(r,ms)), alive=()=>si===myI&&box.isConnected;
+          const waitPlay=async ms=>{ let t=0; while(t<ms){ await wait(60); if(!paused) t+=60; if(!alive()) return false; } return true; };
+          (async()=>{ if(!await waitPlay(1200)) return;
+            for(const p of ps){ const txt=p.dataset.t; p.textContent=""; p.appendChild(caret);
+              for(let i=0;i<txt.length;i++){ caret.before(txt[i]); const c=txt[i]; if(!await waitPlay(".,:".includes(c)?320:c===" "?30:42)) return; }
+              if(!await waitPlay(650)) return; }
+            caret.remove(); await waitPlay(1200); quizDone=true; })(); } }); } }
 
   // 15 · Para llevar: tarjetas para compartir
   const defs=[{id:"resumen",lbl:"Mi año",fn:drawCard},{id:"top5",lbl:"Top 5",fn:drawTopCard}];
