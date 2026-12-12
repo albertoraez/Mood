@@ -6,8 +6,9 @@
   function q(table){ st[table]=st[table]||[]; let rows=()=>st[table]; const f=[]; let rng=null, single=false;
     const api={ or(){return api;}, gte(){return api;}, match(o){Object.entries(o).forEach(([k,v])=>f.push(r=>r[k]===v));return api;}, select(){return api;}, order(){return api;}, eq(k,v){f.push(r=>r[k]===v);return api;}, range(a,b){rng=[a,b];return api;}, maybeSingle(){single=true;return api;},
       upsert(x){ (Array.isArray(x)?x:[x]).forEach(r=>{ const key=table==="days"?(o=>o.user_id===r.user_id&&o.day===r.day):table==="push_subs"?(o=>o.endpoint===r.endpoint):table==="friend_alias"?(o=>o.friend===r.friend):table==="mood_reactions"?(o=>o.from_id===r.from_id&&o.to_id===r.to_id&&o.day===r.day):(o=>o.id===r.id); const i=st[table].findIndex(key); if(i>=0) st[table][i]={...st[table][i],...r}; else st[table].push({...r}); }); save(); return Promise.resolve({error:null}); },
-      delete(){ api._del=true; return api; },
+      delete(){ api._del=true; return api; }, update(x){ api._upd=x; return api; }, insert(x){ (Array.isArray(x)?x:[x]).forEach(r=>st[table].push(r)); save(); return Promise.resolve({error:null}); },
       then(res){ let out=st[table].filter(r=>f.every(fn=>fn(r)));
+        if(api._upd){ out.forEach(r=>Object.assign(r,api._upd)); save(); return Promise.resolve({error:null}).then(res); }
         if(api._del){ st[table]=st[table].filter(r=>!out.includes(r)); save(); return Promise.resolve({error:null}).then(res); }
         if(rng) out=out.slice(rng[0],rng[1]+1); return Promise.resolve({data:single?(out[0]||null):out,error:null}).then(res); } };
     return api; }
