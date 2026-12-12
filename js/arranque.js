@@ -170,6 +170,8 @@ async function startWith(user){
   if(starting||USER) return; starting=true; USER=user; IS_DEV=(user.email||"").toLowerCase()===DEV_EMAIL;
   try{ const c=JSON.parse(localStorage.getItem(cacheKey())||"null"); if(c){ db=c.db; PROFILE=c.PROFILE; applyProfile(); } }catch(e){}
   try{ await loadAll(); }catch(e){ if(!PROFILE) toast("Sin conexión: te enseño lo último guardado","triste"); }
+  // si en esta carga (o una anterior) la pantalla salió diminuta, se manda el diagnóstico para encontrar la causa
+  try{ const dg=localStorage.getItem("mood-vpdiag"); if(dg&&sb&&USER){ localStorage.removeItem("mood-vpdiag"); sb.from("dev_diag").insert({kind:"viewport",data:JSON.parse(dg)}).then(()=>{}); } }catch(e){}
   try{ listenDevPings(); }catch(e){}
   try{ if(sessionStorage.getItem("mood-open-recap")){ sessionStorage.removeItem("mood-open-recap"); setTimeout(()=>openRecap(),600); } }catch(e){}
   await splashMin; hideSplash();

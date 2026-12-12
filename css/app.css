@@ -674,7 +674,7 @@ cite{font-style:normal;font-weight:900;font-size:.9rem;opacity:.85;letter-spacin
 /* sin rebote al llegar arriba o abajo: la barra de abajo queda fija */
 /* Rebote: el contenido de la app se desplaza dentro de su propio contenedor (con rebote),
    la página no se mueve y la barra de abajo queda quieta */
-html,body{overscroll-behavior:none}
+html,body{overscroll-behavior:none;overflow-x:clip;max-width:100vw}
 body.inapp{position:fixed;inset:0;overflow:hidden}
 body.inapp #app{position:fixed;top:0;bottom:0;left:0;right:0;margin:0 auto;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:none;will-change:transform}
 nav{transform:translateZ(0)}
