@@ -363,7 +363,7 @@ function openFriend(f){ if(!f) return;
   const close=()=>{ host.innerHTML=""; paintSocialLive(); };
   if(f.amu){ const ab=document.getElementById("fAmu");
     loadRecap().then(()=>{ ab.innerHTML=AMU.svg(f.amu.key,f.amu.c1,f.amu.c2,false); const n=archInfo(f.amu.key,f.gender);
-      holdInfo(ab,()=>`<small>Su amuleto ${f.amu.year}</small><b>${esc(n[0])}</b><span>${esc(n[1])}</span>`); }).catch(()=>ab.remove()); }
+      ab.onclick=()=>openAmuCard(f.amu,{gen:f.gender,label:`Su amuleto de ${f.amu.year}`}); }).catch(()=>ab.remove()); }
   document.getElementById("closeSheet").onclick=close; document.getElementById("sheetBg").onclick=e=>{ if(e.target.id==="sheetBg") close(); };
   const refreshLink=()=>{ document.getElementById("linkCard").innerHTML=linkCardHTML(f); bindLinkCard(f,refreshLink); };
   bindLinkCard(f,refreshLink);

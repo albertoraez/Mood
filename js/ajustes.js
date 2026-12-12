@@ -38,6 +38,16 @@ function closeSub(){ if(!AJ.classList.contains("sub")) return; AJ.classList.remo
 AJ.querySelectorAll(".arow").forEach(b=>b.onclick=()=>{ openSub(b.dataset.sub); if(b.dataset.sub==="amuletos") paintAmulets(); });
 // Ventanita de información: aparece mientras mantienes pulsado y se va casi al soltar
 let holdTip=null, holdT=null;
+// Ficha de un amuleto: se abre al tocarlo (en tu colección o en la ficha de un amigo) y se cierra tocando fuera o en «Cerrar»
+function openAmuCard(a,{gen,label}={}){ loadRecap().then(()=>{ const n=archInfo(a.key,gen);
+  const ov=document.createElement("div"); ov.className="amucard"; ov.setAttribute("role","dialog"); ov.setAttribute("aria-label",n[0]);
+  ov.innerHTML=`<div class="amubox"><div class="amubig" style="--c1:${a.c1};--c2:${a.c2}">${AMU.svg(a.key,a.c1,a.c2,true)}</div>
+    <small>${esc(label||String(a.year))}</small><h2>${esc(n[0])}</h2><p class="amushort">${esc(n[1])}</p>${n[2]?`<p class="amulong">${esc(n[2])}</p>`:""}
+    <button class="btn ghost wide">Cerrar</button></div>`;
+  const close=()=>{ ov.classList.add("out"); setTimeout(()=>ov.remove(),220); document.removeEventListener("keydown",key); };
+  const key=e=>{ if(e.key==="Escape") close(); };
+  ov.onclick=e=>{ if(e.target===ov||e.target.closest("button")) close(); }; document.addEventListener("keydown",key);
+  document.body.appendChild(ov); }).catch(()=>{}); }
 function holdInfo(el,html){
   el.style.webkitTouchCallout="none"; el.addEventListener("contextmenu",e=>e.preventDefault());
   const showTip=()=>{ clearTimeout(holdT); if(!holdTip){ holdTip=document.createElement("div"); holdTip.className="holdtip"; document.body.appendChild(holdTip); }
@@ -54,6 +64,6 @@ async function paintAmulets(){ const g=document.getElementById("amuGrid");
   if(!data||!data.length){ g.innerHTML='<div class="mempty"><img class="mascot " src="mascot/calma.webp" alt="" aria-hidden="true"><p class="note">Aún no tienes nada aquí. Lo que vayas ganando se guardará en tu colección.</p></div>'; return; }
   try{ await loadRecap(); }catch(e){ g.innerHTML='<p class="note">No se han podido cargar. Revisa tu conexión.</p>'; return; }
   g.innerHTML=data.map((a,k)=>{ const n=archInfo(a.key); return `<button class="amucell" data-k="${k}">${AMU.svg(a.key,a.c1,a.c2,false)}<b>${esc(n[0])}</b><small>${a.year}</small></button>`; }).join("");
-  g.querySelectorAll(".amucell").forEach(b=>{ const a=data[+b.dataset.k], n=archInfo(a.key); holdInfo(b,()=>`<small>${a.year}</small><b>${esc(n[0])}</b><span>${esc(n[1])}</span><p>${esc(n[2])}</p>`); }); }
+  g.querySelectorAll(".amucell").forEach(b=>{ const a=data[+b.dataset.k]; b.onclick=()=>openAmuCard(a,{label:"Tu amuleto de "+a.year}); }); }
 AJ.querySelectorAll(".aback").forEach(b=>b.onclick=()=>{ if(history.state&&history.state.sub) history.back(); else closeSub(); });
 window.addEventListener("popstate",()=>closeSub());
