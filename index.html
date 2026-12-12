@@ -9,7 +9,13 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="icon" href="favicon.ico?v=2" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=Nunito:wght@400;600;800;900&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400;500;600;700&family=Anton&family=Instrument+Serif:ital@0;1&family=Manrope:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="css/app.css?v=138">
+<link rel="stylesheet" href="css/app.css?v=139">
+<script>// En algunos móviles, al volver de iniciar sesión con Google, el navegador pinta la página a ancho de ordenador (todo diminuto).
+// Si se detecta (pantalla táctil y la página mucho más ancha que la pantalla), se recarga una vez: al recargar se ve bien.
+(function(){ function chk(){ try{ var w=document.documentElement.clientWidth, sw=Math.min(screen.width,screen.height);
+  if(matchMedia("(pointer:coarse)").matches && sw<600 && w>sw*1.4){ if(!sessionStorage.getItem("mood-vp-retry")){ sessionStorage.setItem("mood-vp-retry","1"); location.reload(); } }
+  else sessionStorage.removeItem("mood-vp-retry"); }catch(e){} }
+  addEventListener("load",function(){ setTimeout(chk,300); }); addEventListener("pageshow",function(){ setTimeout(chk,300); }); })();</script>
 <script>// si los estilos no han llegado (fallo de red justo al entrar), se recarga una vez en vez de enseñar la app sin estilos
 addEventListener("load",function(){ try{ if(!getComputedStyle(document.documentElement).getPropertyValue("--bg").trim()){ if(!sessionStorage.getItem("mood-css-retry")){ sessionStorage.setItem("mood-css-retry","1"); location.reload(); } } else sessionStorage.removeItem("mood-css-retry"); }catch(e){} });</script>
 
@@ -220,13 +226,13 @@ addEventListener("load",function(){ try{ if(!getComputedStyle(document.documentE
 <div class="toast" id="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="js/core.js?v=138"></script>
-<script src="js/calendario.js?v=138"></script>
-<script src="js/hoy.js?v=138"></script>
-<script src="js/ajustes.js?v=138"></script>
-<script src="js/dev.js?v=138"></script>
-<script src="js/avisos.js?v=138"></script>
-<script src="js/social.js?v=138"></script>
-<script src="js/arranque.js?v=138"></script>
+<script src="js/core.js?v=139"></script>
+<script src="js/calendario.js?v=139"></script>
+<script src="js/hoy.js?v=139"></script>
+<script src="js/ajustes.js?v=139"></script>
+<script src="js/dev.js?v=139"></script>
+<script src="js/avisos.js?v=139"></script>
+<script src="js/social.js?v=139"></script>
+<script src="js/arranque.js?v=139"></script>
 
 </body></html>
