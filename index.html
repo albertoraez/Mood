@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f7f6f3"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mood"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name=viewport content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover"><script>// Al volver de iniciar sesión con Google, Chrome a veces trae la página en «modo ordenador» (se identifica como Linux y la pinta a 980 px).
 // Se detecta antes de pintar nada y se recarga al momento sin enseñar la versión diminuta (la recarga ya llega en modo móvil y conserva el inicio de sesión).
 (function(){ try{ var s=Math.min(screen.width,screen.height);
-  if(s<600 && matchMedia("(pointer:coarse)").matches && innerWidth>s*1.4 && !sessionStorage.getItem("mood-vp-fix")){
+  if(s<600 && innerWidth>s*1.4 && !sessionStorage.getItem("mood-vp-fix")){
     sessionStorage.setItem("mood-vp-fix","1"); document.documentElement.style.cssText="visibility:hidden;background:#111110"; location.reload(); }
   else if(innerWidth<=s*1.4) sessionStorage.removeItem("mood-vp-fix"); }catch(e){} })();</script><style>@media (display-mode:standalone){.ios .sbscrim{display:block}}.sbscrim{display:none;position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top,0px) + 10px);z-index:9999;pointer-events:none;background:linear-gradient(#0000004d,#0000)}:root[data-theme="dark"] .sbscrim,:root[data-theme="midnight"] .sbscrim{display:none!important}@media (prefers-color-scheme:dark){:root:not([data-theme]) .sbscrim{display:none!important}}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body><div class="sbscrim"></div><script>if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))document.documentElement.classList.add("ios")</script>
 <script>try{var t=localStorage.getItem('mood-theme');if(t&&t!=='auto')document.documentElement.dataset.theme=t;}catch(e){}</script>
@@ -14,7 +14,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="icon" href="favicon.ico?v=2" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=Nunito:wght@400;600;800;900&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400;500;600;700&family=Anton&family=Instrument+Serif:ital@0;1&family=Manrope:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="css/app.css?v=141">
+<link rel="stylesheet" href="css/app.css?v=142">
 <script>// Diagnóstico de la pantalla «diminuta»: se apuntan las medidas de la pantalla durante el primer segundo
 // y, si en algún momento la página es mucho más ancha que la pantalla, se guarda para poder ver la causa.
 (function(){ var log=[], t0=Date.now();
@@ -26,9 +26,9 @@
   addEventListener("pageshow",function(e){ snap(e.persisted?"pageshow-bfcache":"pageshow"); });
   setTimeout(function(){ try{ var bad=log.some(function(x){ return x.scr<600 && x.iw>x.scr*1.4; });
     if(bad){ var nav=(performance.getEntriesByType("navigation")[0]||{});
-      localStorage.setItem("mood-vpdiag",JSON.stringify({log:log, url:location.href.replace(/#.*/,"#…"), ref:document.referrer, nav:nav.type||"", mode:matchMedia("(display-mode:standalone)").matches?"app":"navegador", ua:navigator.userAgent}));
+      localStorage.setItem("mood-vpdiag",JSON.stringify({log:log, url:location.href.replace(/#.*/,"#…"), ref:document.referrer, nav:nav.type||"", mode:matchMedia("(display-mode:standalone)").matches?"app":"navegador", ua:navigator.userAgent, v:document.querySelector('link[rel=stylesheet][href*="app.css"]')?.getAttribute("href")||"", coarse:matchMedia("(pointer:coarse)").matches}));
       // mientras encontramos la causa: si sigue diminuta, se recarga una vez (al recargar se ve bien)
-      var still=document.documentElement.clientWidth>Math.min(screen.width,screen.height)*1.4;
+      var still=document.documentElement.clientWidth>Math.min(screen.width,screen.height)*1.4 && Math.min(screen.width,screen.height)<600;
       if(still && !sessionStorage.getItem("mood-vp-retry")){ sessionStorage.setItem("mood-vp-retry","1"); location.reload(); } }
     else sessionStorage.removeItem("mood-vp-retry"); }catch(e){} },900);
 })();</script>
@@ -242,13 +242,13 @@ addEventListener("load",function(){ try{ if(!getComputedStyle(document.documentE
 <div class="toast" id="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="js/core.js?v=141"></script>
-<script src="js/calendario.js?v=141"></script>
-<script src="js/hoy.js?v=141"></script>
-<script src="js/ajustes.js?v=141"></script>
-<script src="js/dev.js?v=141"></script>
-<script src="js/avisos.js?v=141"></script>
-<script src="js/social.js?v=141"></script>
-<script src="js/arranque.js?v=141"></script>
+<script src="js/core.js?v=142"></script>
+<script src="js/calendario.js?v=142"></script>
+<script src="js/hoy.js?v=142"></script>
+<script src="js/ajustes.js?v=142"></script>
+<script src="js/dev.js?v=142"></script>
+<script src="js/avisos.js?v=142"></script>
+<script src="js/social.js?v=142"></script>
+<script src="js/arranque.js?v=142"></script>
 
 </body></html>
