@@ -14,7 +14,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="icon" href="favicon.ico?v=2" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=Nunito:wght@400;600;800;900&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400;500;600;700&family=Anton&family=Instrument+Serif:ital@0;1&family=Manrope:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="css/app.css?v=149">
+<link rel="stylesheet" href="css/app.css?v=150">
 <script>// Diagnóstico de la pantalla «diminuta»: se apuntan las medidas de la pantalla durante el primer segundo
 // y, si en algún momento la página es mucho más ancha que la pantalla, se guarda para poder ver la causa.
 (function(){ var log=[], t0=Date.now();
@@ -136,6 +136,7 @@ addEventListener("load",function(){ try{ if(!getComputedStyle(document.documentE
   <div class="amain">
     <h1>Ajustes</h1>
     <div class="agroup">
+    <button class="arow" data-sub="stats" id="statsRow" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6"/></svg><span><b>Estadísticas</b><small>Tus números de cada año</small></span><i aria-hidden="true">›</i></button>
     <button class="arow" data-sub="cuenta"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span><b>Tu cuenta</b><small>Nombre y cómo te habla la app</small></span><i aria-hidden="true">›</i></button>
     <button class="arow" data-sub="tema"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16"/></svg><span><b>Apariencia</b><small>Tema de colores</small></span><i aria-hidden="true">›</i></button>
     <button class="arow" data-sub="gente"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="3.2"/><circle cx="16.5" cy="10" r="2.6"/><path d="M3.5 19c1-3 3-4.6 5.5-4.6S13.5 16 14.5 19M14 15.2c2.6-.6 5 .6 6.2 3.8"/></svg><span><b>Tu gente</b><small>Las personas que apuntas</small></span><i aria-hidden="true">›</i></button>
@@ -186,6 +187,11 @@ addEventListener("load",function(){ try{ if(!getComputedStyle(document.documentE
   <div class="apane" data-pane="recap" hidden>
     <button class="aback" aria-label="Volver a Ajustes">‹ Ajustes</button><h1>MoodRecap</h1>
     <div class="card" id="recapCard"><p class="note" id="recapNote"></p><button class="btn" id="recapGo" hidden>Ver mi MoodRecap</button></div>
+  </div>
+  <div class="apane" data-pane="stats" hidden>
+    <button class="aback" aria-label="Volver a Ajustes">‹ Ajustes</button><h1>Estadísticas</h1>
+    <div class="chips" id="statYears"></div>
+    <div id="statBody"></div>
   </div>
   <div class="apane" data-pane="amuletos" hidden>
     <button class="aback" aria-label="Volver a Ajustes">‹ Ajustes</button><h1>Tu colección</h1>
@@ -244,13 +250,13 @@ addEventListener("load",function(){ try{ if(!getComputedStyle(document.documentE
 <div class="toast" id="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="js/core.js?v=149"></script>
-<script src="js/calendario.js?v=149"></script>
-<script src="js/hoy.js?v=149"></script>
-<script src="js/ajustes.js?v=149"></script>
-<script src="js/dev.js?v=149"></script>
-<script src="js/avisos.js?v=149"></script>
-<script src="js/social.js?v=149"></script>
-<script src="js/arranque.js?v=149"></script>
+<script src="js/core.js?v=150"></script>
+<script src="js/calendario.js?v=150"></script>
+<script src="js/hoy.js?v=150"></script>
+<script src="js/ajustes.js?v=150"></script>
+<script src="js/dev.js?v=150"></script>
+<script src="js/avisos.js?v=150"></script>
+<script src="js/social.js?v=150"></script>
+<script src="js/arranque.js?v=150"></script>
 
 </body></html>

@@ -1102,3 +1102,23 @@ nav button.nudge::after{content:"";position:absolute;top:6px;left:50%;margin-lef
 .featrow .fsw input{width:20px;height:20px;accent-color:var(--fg)}
 .card.dev .chips{display:flex;flex-wrap:wrap;gap:6px}
 .card.dev #paulaYears .chip{width:auto;flex:1 1 calc(50% - 6px);display:inline-flex;justify-content:center;gap:4px;white-space:nowrap}
+
+/* Estadísticas */
+#statYears{margin:4px 0 12px}
+.card.stat{margin-top:12px}
+.statnums{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:10px;margin:4px 0 0}
+.statnums>div{background:var(--card,var(--surface));border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center}
+.statnums b{display:block;font-family:var(--display);font-size:1.8rem;line-height:1}.statnums small{color:var(--muted);font-weight:700;font-size:.78rem}
+.slist{display:flex;flex-direction:column;gap:2px}
+.srow{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}.srow:first-child{border-top:0}
+.srow .si{font-size:1.3rem;text-align:center}.srow .si.av{width:32px;height:32px;border-radius:50%;background:var(--sunk);display:grid;place-items:center;font-size:.95rem;font-weight:800}
+.srow b{display:block}.srow small{color:var(--muted);font-size:.8rem}
+.srow .sv{text-align:right;font-weight:800}.srow .sv small{display:block}.srow .sv .up{color:#2f9e63}.srow .sv .down{color:#b4503f}
+.swk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;height:150px;align-items:end}
+.swk>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.swk .sb{width:100%;max-width:30px;border-radius:8px 8px 4px 4px;background:var(--muted);opacity:.85}
+.swk small{font-weight:800;font-size:.8rem}.swk em{font-style:normal;font-size:.7rem;color:var(--muted)}
+.smo{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.smo>div{display:flex;flex-direction:column;align-items:center;background:var(--sunk);border-radius:12px;padding:8px 2px}
+.smo .ic{font-size:1.3rem}.smo b{font-size:.95rem}.smo small{color:var(--muted);font-size:.72rem;font-weight:700}
+.scur{margin:2px 0 0;font-size:1.05rem;line-height:1.45}

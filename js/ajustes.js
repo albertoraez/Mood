@@ -1,7 +1,7 @@
 // Ajustes y sus submenús
 // Se cargan en orden desde index.html y comparten variables globales (scripts clásicos).
 // ================= AJUSTES =================
-function renderAjustes(){
+function renderAjustes(){ try{ paintStatsRow(); }catch(e){}
   document.getElementById("remindAt").value=db.remindAt;
   document.getElementById("remindToggle").textContent=REMIND_ON?"Desactivar recordatorio":"Activar recordatorio";
   document.getElementById("remindToggle").className=REMIND_ON?"btn ghost":"btn";
@@ -67,3 +67,56 @@ async function paintAmulets(){ const g=document.getElementById("amuGrid");
   g.querySelectorAll(".amucell").forEach(b=>{ const a=data[+b.dataset.k]; b.onclick=()=>openAmuCard(a,{label:"Tu amuleto de "+a.year}); }); }
 AJ.querySelectorAll(".aback").forEach(b=>b.onclick=()=>{ if(history.state&&history.state.sub) history.back(); else closeSub(); });
 window.addEventListener("popstate",()=>closeSub());
+
+// ===== Estadísticas (novedad en prueba) =====
+let STAT_P=null;   // año elegido ("all" = todo)
+function statGood(r){ let p=0,w=0; Object.entries(r.emos||{}).forEach(([id,v])=>{ if(emo(id)){ w+=v; p+=emoVal(id)*v; } }); return w?p/w:0; }
+function paintStatsRow(){ const r=document.getElementById("statsRow"); if(r) r.hidden=!feat("estadisticas"); }
+function renderStats(){
+  const years=[...new Set(Object.keys(db.days).filter(k=>Object.keys(db.days[k].emos||{}).length).map(k=>+k.slice(0,4)))].sort((a,b)=>b-a);
+  if(STAT_P==null) STAT_P=years.includes(today.getFullYear())?today.getFullYear():(years[0]||today.getFullYear());
+  const ys=document.getElementById("statYears");
+  ys.innerHTML=[...years.map(y=>[y,String(y)]),["all","Todo"]].map(([v,l])=>`<button class="chip" data-y="${v}" aria-pressed="${String(STAT_P)===String(v)}">${l}</button>`).join("");
+  ys.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{ STAT_P=b.dataset.y==="all"?"all":+b.dataset.y; renderStats(); });
+  const inP=k=>STAT_P==="all"||k.startsWith(STAT_P+"-");
+  const E=Object.entries(db.days).filter(([k,r])=>inP(k)&&Object.keys(r.emos||{}).length).sort((a,b)=>a[0]<b[0]?-1:1);
+  const B=document.getElementById("statBody");
+  if(E.length<3){ B.innerHTML=`<div class="card"><p class="note">Aún hay muy pocos días apuntados en este periodo.</p></div>`; return; }
+  const n=E.length, good=E.filter(([,r])=>statGood(r)>0).length, gPct=Math.round(good/n*100);
+  // racha más larga de días seguidos apuntados
+  let best=0,run=0,prev=null; E.forEach(([k])=>{ const d=parse(k); run=prev&&Math.round((d-prev)/864e5)===1?run+1:1; best=Math.max(best,run); prev=d; });
+  const pctGood=arr=>arr.length?Math.round(arr.filter(([,r])=>statGood(r)>0).length/arr.length*100):0;
+  const card=(t,h)=>`<div class="card stat"><div class="label">${t}</div>${h}</div>`;
+  let h=`<div class="statnums"><div><b>${n}</b><small>días apuntados</small></div><div><b>${best}</b><small>racha más larga</small></div><div><b>${gPct}%</b><small>días buenos</small></div></div>`;
+  // 2 · emociones
+  h+=emoDonut(k=>inP(k), STAT_P==="all"?"Tus emociones":`Tus emociones en ${STAT_P}`);
+  // 3 · actividades
+  const A={}; E.forEach(([k,r])=>(r.acts||[]).forEach(a=>(A[a]=A[a]||[]).push([k,r])));
+  const acts=Object.entries(A).filter(([,a])=>a.length>=3).map(([id,a])=>({A:ACTS.find(x=>x.id===id),n:a.length,p:pctGood(a)})).filter(x=>x.A).sort((a,b)=>b.p-a.p||b.n-a.n);
+  h+=card("Lo que mejor te sienta", acts.length?`<div class="slist">${acts.slice(0,8).map(x=>{ const d=x.p-gPct; return `<div class="srow"><span class="si">${x.A.i}</span><span><b>${esc(x.A.n)}</b><small>${x.n} ${x.n===1?"vez":"veces"}</small></span><span class="sv">${x.p}%<small class="${d>=0?"up":"down"}">${d>=0?"+":""}${d}</small></span></div>`; }).join("")}</div>`
+    :`<p class="note">Apunta qué has hecho en tus días y aquí verás qué te sienta mejor.</p>`);
+  // 4 · gente
+  const P={}; E.forEach(([k,r])=>(r.people||[]).filter(x=>x!=="Otros").forEach(p=>(P[p]=P[p]||[]).push([k,r])));
+  const ppl=Object.entries(P).map(([p,a])=>({p,n:a.length,g:pctGood(a)})).sort((a,b)=>b.n-a.n);
+  const sunny=ppl.filter(x=>x.n>=4).sort((a,b)=>b.g-a.g)[0];
+  h+=card("Tu gente", ppl.length?`<div class="slist">${ppl.slice(0,5).map(x=>`<div class="srow"><span class="si av">${esc(x.p[0].toUpperCase())}</span><span><b>${esc(x.p)}</b><small>${x.g}% días buenos</small></span><span class="sv">${x.n}<small>días</small></span></div>`).join("")}</div>${sunny?`<p class="note" style="margin-top:8px">Tus mejores días, con <b>${esc(sunny.p)}</b>: ${sunny.g}% fueron buenos.</p>`:""}`
+    :`<p class="note">Apunta con quién estás y aquí verás con quién más compartes tus días.</p>`);
+  // 5 · semana
+  const wd=[1,2,3,4,5,6,0].map(d=>{ const a=E.filter(([k])=>parse(k).getDay()===d); return {d,n:a.length,g:pctGood(a)}; });
+  const ok=wd.filter(x=>x.n), mx=Math.max(...ok.map(x=>x.g),1), mn=Math.min(...ok.map(x=>x.g),0), bw=wd.filter(x=>x.n>=2).sort((a,b)=>b.g-a.g)[0];
+  h+=card("Tu semana",`<div class="swk">${wd.map((x,i)=>`<div><span class="sb" style="height:${x.n?20+(x.g-mn)/((mx-mn)||1)*80:4}%;${bw&&x.d===bw.d?"background:var(--fg)":""}"></span><small>${"LMXJVSD"[i]}</small><em>${x.n?x.g+"%":"–"}</em></div>`).join("")}</div>${bw?`<p class="note" style="margin-top:8px">Los <b>${DIAS[bw.d].toLowerCase().replace(/s$/,"")}s</b> son tus mejores días.</p>`:""}`);
+  // 6 · mes a mes
+  const wx=a=>{ const p=Math.round((Math.max(-1,Math.min(1,a))+1)*50); return [p, p>=85?"☀️":p>=70?"🌤️":p>=58?"⛅":p>=46?"🌥️":p>=34?"☁️":p>=20?"🌧️":"🌩️"]; };
+  const M={}; E.forEach(([k,r])=>{ const mk=k.slice(0,7); (M[mk]=M[mk]||[]).push(statGood(r)); });
+  const months=Object.entries(M).sort().slice(-12);
+  h+=card(STAT_P==="all"?"Tus últimos meses":"Mes a mes",`<div class="smo">${months.map(([mk,a])=>{ const [p,ic]=wx(a.reduce((x,y)=>x+y,0)/a.length); return `<div><span class="ic">${ic}</span><b>${p}</b><small>${MESES[+mk.slice(5,7)-1].slice(0,3)}</small></div>`; }).join("")}</div><p class="note" style="margin-top:8px">Nota de 0 a 100 según lo bueno o malo que fue cada mes.</p>`);
+  // 7 · cuerpo
+  const ph=id=>E.filter(([,r])=>(r.phys||[]).includes(id)).length, sick=ph("enferma"), tired=ph("cansada"), regla=ph("regla");
+  if(sick||tired||regla) h+=card("Tu cuerpo",`<div class="statnums">${sick?`<div><b>${sick}</b><small>días enferm${gx("{a}")}</small></div>`:""}${tired?`<div><b>${tired}</b><small>días cansad${gx("{a}")}</small></div>`:""}${regla?`<div><b>${regla}</b><small>días con la regla</small></div>`:""}</div>`);
+  // 8 · a qué hora sueles apuntar
+  const hrs=E.map(([k,r])=>r.filled_at?new Date(r.filled_at):null).filter(d=>d&&!isNaN(d)).map(d=>d.getHours()+d.getMinutes()/60);
+  if(hrs.length>=5){ const s=hrs.map(x=>x<5?x+24:x).sort((a,b)=>a-b), med=s[Math.floor(s.length/2)]%24, hh=Math.floor(med), mm=Math.round((med-hh)*4)*15;
+    h+=card("Una curiosidad",`<p class="scur">Sueles apuntar tu día sobre las <b>${String(hh).padStart(2,"0")}:${String(mm%60).padStart(2,"0")}</b>.</p>`); }
+  B.innerHTML=h; if(typeof wireDonut==="function") wireDonut(B);
+}
+document.getElementById("statsRow").addEventListener("click",()=>setTimeout(renderStats,0));

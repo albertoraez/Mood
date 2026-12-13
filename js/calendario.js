@@ -193,9 +193,10 @@ function openDay(k){
 
 // ===== Quesito del año (novedad en prueba) =====
 // Cada día se reparte entre sus emociones según su intensidad; la leyenda dice en cuántos días apareció cada una.
-function yearDonut(y){
+function yearDonut(y){ return emoDonut(k=>k.startsWith(y+"-"),`Tu ${y} en emociones`); }
+function emoDonut(inPeriod,title){
   const w={}, d={}; let n=0;
-  Object.entries(db.days).forEach(([k,r])=>{ if(!k.startsWith(y+"-")) return; const es=Object.entries(r.emos||{}).filter(([id,v])=>emo(id)&&v>0); if(!es.length) return;
+  Object.entries(db.days).forEach(([k,r])=>{ if(!inPeriod(k)) return; const es=Object.entries(r.emos||{}).filter(([id,v])=>emo(id)&&v>0); if(!es.length) return;
     n++; const t=es.reduce((a,[,v])=>a+v,0); es.forEach(([id,v])=>{ const id2=emo(id).id||id; w[id2]=(w[id2]||0)+v/t; d[id2]=(d[id2]||0)+1; }); });
   if(n<3) return "";
   const rk=Object.entries(w).sort((a,b)=>b[1]-a[1]);   // todas las emociones, aunque sean muy pequeñas
@@ -206,7 +207,7 @@ function yearDonut(y){
       paths+=`<path d="M${x0.toFixed(1)} ${y0.toFixed(1)}A${R} ${R} 0 ${a1-a0>Math.PI?1:0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}" stroke="${c}" stroke-width="${SW}" fill="none" data-i="${i}"/>`; }
     a0=a1; });
   const items=rk.map(([id,v])=>({id, nm:id==="__otras"?"Otras":gx(emo(id).n), c:id==="__otras"?"#8f8a80":emo(id).c, pct:v/n*100<1?"<1":Math.round(v/n*100), days:id==="__otras"?null:d[id], pose:id==="__otras"?"hola":(typeof POSE!=="undefined"&&POSE[id])||({genial:"estrellas",feliz:"fiesta",orgullosa:"estrellas",querida:"carino",tranquila:"calma",normal:"hola",aburrida:"dormido",rara:"guino",ansiosa:"triste",estresada:"enfado",frustrada:"enfado",enfadada:"enfado",triste:"triste",mierda:"triste"})[id]||"hola"}));
-  return `<div class="card donutcard" data-items="${esc(JSON.stringify(items))}"><div class="label">Tu ${y} en emociones</div>
+  return `<div class="card donutcard" data-items="${esc(JSON.stringify(items))}"><div class="label">${esc(title)}</div>
     <div class="donut"><svg viewBox="0 0 200 200" aria-hidden="true">${paths}</svg><div class="dc"><img alt="" src="mascot/${items[0].pose}.webp"><b>${items[0].pct}%</b><span>${esc(items[0].nm)}</span></div></div>
     <div class="dlg">${items.map((it,i)=>`<button class="dli${i===0?" on":""}" data-i="${i}"><i style="background:${it.c}"></i><span>${esc(it.nm)}</span><b>${it.pct}%</b>${it.days!=null?`<small>${it.days} ${it.days===1?"día":"días"}</small>`:"<small></small>"}</button>`).join("")}</div></div>`;
 }
