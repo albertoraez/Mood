@@ -14,7 +14,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="icon" href="favicon.ico?v=2" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=Nunito:wght@400;600;800;900&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400;500;600;700&family=Anton&family=Instrument+Serif:ital@0;1&family=Manrope:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="css/app.css?v=147">
+<link rel="stylesheet" href="css/app.css?v=148">
 <script>// Diagnóstico de la pantalla «diminuta»: se apuntan las medidas de la pantalla durante el primer segundo
 // y, si en algún momento la página es mucho más ancha que la pantalla, se guarda para poder ver la causa.
 (function(){ var log=[], t0=Date.now();
@@ -208,25 +208,26 @@ addEventListener("load",function(){ try{ if(!getComputedStyle(document.documentE
   <div class="apane" data-pane="dev" hidden>
     <button class="aback" aria-label="Volver a Ajustes">‹ Ajustes</button><h1>Modo desarrollador</h1>
     <div class="card dev" id="featCard"><h2>Novedades en prueba</h2><p class="note">Las ves solo tú hasta que las publiques para todos.</p><div id="featList"></div></div>
-    <div class="card dev" id="devCard"><p class="note">Solo visible para tu cuenta.</p>
-      <button class="btn" id="demoRecap">Ver MoodRecap ahora</button>
-      <button class="btn ghost" id="rcManage">Gestionar recaps</button>
-      <div class="label">Cuándo se abre el MoodRecap para todos</div>
-      <div class="devrc"><label>Desde<input type="datetime-local" id="rcStart"></label><label>Hasta<input type="datetime-local" id="rcEnd"></label></div>
-      <div class="devrcb"><button class="btn" id="rcSave">Guardar fechas</button><button class="btn ghost" id="rcNow">Abrir ya para todos</button></div>
-      <p class="note" id="rcInfo">Solo lo verá quien tenga al menos 60 días apuntados (2 meses) en el último año.</p>
-      <div class="label">Datos de Paula</div>
+    <div class="card dev" id="devCard"><h2>MoodRecap</h2>
+      <div class="devrcb"><button class="btn" id="demoRecap">Ver ahora</button><button class="btn ghost" id="rcManage">Por cuenta</button></div>
+      <p class="note">«Por cuenta»: enseñárselo ya a alguien y su dedicatoria.</p>
+      <details class="devfold"><summary>Fechas para todos</summary>
+        <div class="devrc"><label>Desde<input type="datetime-local" id="rcStart"></label><label>Hasta<input type="datetime-local" id="rcEnd"></label></div>
+        <div class="devrcb"><button class="btn" id="rcSave">Guardar fechas</button><button class="btn ghost" id="rcNow">Abrir ya</button></div>
+        <p class="note" id="rcInfo">Solo lo verá quien tenga al menos 60 días apuntados (2 meses) en el último año.</p></details></div>
+    <div class="card dev"><h2>Cuentas</h2>
       <select id="devUser" class="sel"><option>Cargando cuentas…</option></select>
       <p class="note" id="devUserInfo"></p>
-      <div class="chips" id="paulaYears"><button class="chip" data-y="2026" aria-pressed="false">Paula 2026 <small style="opacity:.6">· 345 días</small></button><button class="chip" data-y="2025" aria-pressed="false">Paula 2025 <small style="opacity:.6">· 100 días</small></button><button class="chip" data-y="2024" aria-pressed="false">Paula 2024 <small style="opacity:.6">· 16 días</small></button><button class="chip" data-y="2023" aria-pressed="false">Paula 2023 <small style="opacity:.6">· 136 días</small></button></div>
-      <button class="btn ghost" id="importDemo">Asignar años elegidos</button>
-      <button class="btn ghost" id="clearDemo">Quitar años elegidos</button>
-      <div class="label">Pruebas en tu cuenta</div>
-      <button class="btn ghost" id="devRandom">Rellenar el último año con días aleatorios</button>
-      <button class="btn ghost" id="devAmuClear">Gestionar amuletos</button>
+      <div class="label">Datos de Paula</div>
+      <div class="chips" id="paulaYears"><button class="chip" data-y="2026" aria-pressed="false">2026 <small style="opacity:.6">· 345 días</small></button><button class="chip" data-y="2025" aria-pressed="false">2025 <small style="opacity:.6">· 100 días</small></button><button class="chip" data-y="2024" aria-pressed="false">2024 <small style="opacity:.6">· 16 días</small></button><button class="chip" data-y="2023" aria-pressed="false">2023 <small style="opacity:.6">· 136 días</small></button></div>
+      <div class="devrcb"><button class="btn ghost" id="importDemo">Asignar</button><button class="btn ghost" id="clearDemo">Quitar</button></div>
+      <p class="note">Se ponen también sus amuletos y tu dedicatoria. Nunca se tocan los días reales de la cuenta.</p>
+      <button class="btn ghost wide" id="devAmuClear">Gestionar amuletos</button></div>
+    <div class="card dev"><h2>Pruebas en tu cuenta</h2>
+      <button class="btn ghost wide" id="devRandom">Rellenar el último año con días aleatorios</button>
+      <p class="note">No tocan tus días reales. Se quitan eligiendo tu cuenta arriba y pulsando «Quitar».</p>
       <div class="label">Mini recap de un mes</div>
-      <div class="devrcb"><input type="month" id="devMonthPick" style="flex:1"><button class="btn ghost" id="devMonth">Ver</button></div>
-      <p class="note">Los días aleatorios no tocan los que ya tienes y se quitan con «Quitar datos de Paula» eligiendo tu cuenta.</p></div>
+      <div class="devrcb"><input type="month" id="devMonthPick" style="flex:1"><button class="btn ghost" id="devMonth">Ver</button></div></div>
   </div>
   </section>
 </div>
@@ -243,13 +244,13 @@ addEventListener("load",function(){ try{ if(!getComputedStyle(document.documentE
 <div class="toast" id="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="js/core.js?v=147"></script>
-<script src="js/calendario.js?v=147"></script>
-<script src="js/hoy.js?v=147"></script>
-<script src="js/ajustes.js?v=147"></script>
-<script src="js/dev.js?v=147"></script>
-<script src="js/avisos.js?v=147"></script>
-<script src="js/social.js?v=147"></script>
-<script src="js/arranque.js?v=147"></script>
+<script src="js/core.js?v=148"></script>
+<script src="js/calendario.js?v=148"></script>
+<script src="js/hoy.js?v=148"></script>
+<script src="js/ajustes.js?v=148"></script>
+<script src="js/dev.js?v=148"></script>
+<script src="js/avisos.js?v=148"></script>
+<script src="js/social.js?v=148"></script>
+<script src="js/arranque.js?v=148"></script>
 
 </body></html>
