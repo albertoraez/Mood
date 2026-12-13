@@ -4,7 +4,6 @@
 const INV_KEY="mood-invite";
 { const inv=new URLSearchParams(location.search).get("invite"); if(inv){ try{ localStorage.setItem(INV_KEY,inv); }catch(e){} history.replaceState(null,"",location.pathname); } }
 let SOC={friends:[],received:[],sent:[]};
-const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const emoNameG=(id,g)=>{ const e=emo(id)||PHYS.find(x=>x.id===id); if(!e) return id; return (e.base||e.n).replace(/\{a\}/g,["a","o","e"]["fmn".indexOf(g||"f")]||"a"); };
 function whenTxt(d){ if(!d) return ""; const x=parse(d), diff=Math.round((today-x)/864e5); return diff<=0?"hoy":diff===1?"ayer":diff<7?`hace ${diff} días`:`el ${x.getDate()} de ${MESES[x.getMonth()].slice(0,3)}`; }
 function friendDot(f){ const em=f.last_emos&&Object.keys(f.last_emos).length?f.last_emos:null;

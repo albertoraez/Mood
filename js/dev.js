@@ -131,3 +131,11 @@ const addP=()=>{ const i=document.getElementById("addPerson"), v=i.value.trim();
 document.getElementById("addPersonBtn").onclick=addP;
 document.getElementById("addPerson").onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); addP(); } };
 document.getElementById("logout").onclick=async()=>{ try{ const reg=await navigator.serviceWorker.ready, sub=await reg.pushManager.getSubscription(); if(sub&&sb){ await sb.from("push_subs").delete().eq("endpoint",sub.endpoint); await sub.unsubscribe(); } }catch(e){} try{ localStorage.removeItem(cacheKey()); }catch(e){} if(sb) await sb.auth.signOut(); location.reload(); };
+
+// --- Novedades en prueba: publicar para todos o volver a dejarlas solo para ti ---
+function paintFeatures(){ const L=document.getElementById("featList"); if(!L) return;
+  L.innerHTML=FEATURES.map(f=>`<div class="featrow"><div><b>${esc(f.n)}</b><small>${esc(f.d)}</small></div><label class="sw"><input type="checkbox" data-f="${f.id}"${FEAT[f.id]?" checked":""}><span>Para todos</span></label></div>`).join("");
+  L.querySelectorAll("input[data-f]").forEach(i=>i.onchange=async()=>{ const {error}=await sb.rpc("dev_set_feature",{p_name:i.dataset.f,p_all:i.checked});
+    if(error){ toast("Error: "+error.message); i.checked=!i.checked; return; } FEAT[i.dataset.f]=i.checked; try{ localStorage.setItem("mood-feat",JSON.stringify(FEAT)); }catch(e){}
+    toast(i.checked?"Publicado para todos":"Ahora solo lo ves tú"); }); }
+paintFeatures(); loadFeatures&&setTimeout(()=>loadFeatures().then(paintFeatures),1500);

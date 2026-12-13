@@ -1,6 +1,7 @@
 // Base: trato, datos, almacenamiento, utilidades, navegación y gestos
 // Se cargan en orden desde index.html y comparten variables globales (scripts clásicos).
-const APPV="145";   // no lo cambies a mano: usa tools/bump.sh (sube a la vez APPV, el CACHE de sw.js y los ?v= de index.html)
+const APPV="146";   // no lo cambies a mano: usa tools/bump.sh (sube a la vez APPV, el CACHE de sw.js y los ?v= de index.html)
+const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 // ================= TRATO (femenino / masculino / neutro) =================
 let GEN="f", NAME="", IS_DEV=false, USER=null, PROFILE=null, REMIND_ON=false, LINKS={};
 const GT={"{a}":["a","o","e"],"{Sola}":["Sola","Solo","A solas"],"{sola}":["sola","solo","a solas"],"{acompañada}":["acompañada","acompañado","con gente"]};
@@ -225,3 +226,11 @@ function attachSwipe(el,o){
   el.addEventListener("pointerup",end); el.addEventListener("pointercancel",end);
 }
 
+
+// ===== Novedades en prueba =====
+// Lo nuevo sale primero solo para la cuenta de desarrollador; desde Ajustes → Modo desarrollador se publica para todos.
+const FEATURES=[{id:"quesito",n:"Quesito del año",d:"Gráfica de tus emociones del año en Calendario → Año"}];
+let FEAT={}; try{ FEAT=JSON.parse(localStorage.getItem("mood-feat")||"{}"); }catch(e){}
+const feat=id=>!!(FEAT[id]||(typeof IS_DEV!=="undefined"&&IS_DEV));
+async function loadFeatures(){ if(!sb) return; try{ const {data}=await sb.from("app_config").select("value").eq("key","features").maybeSingle();
+  if(data&&data.value){ FEAT=data.value; try{ localStorage.setItem("mood-feat",JSON.stringify(FEAT)); }catch(e){} } }catch(e){} }

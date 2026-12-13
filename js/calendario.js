@@ -13,7 +13,7 @@ const RECAPS=[{f:"recap.js",n:"Clásico"}];
 let RECAP_FILE=(()=>{ try{ const f=localStorage.getItem("mood-recap-file"); if(RECAPS.some(r=>r.f===f)) return f; }catch(e){} return "recap.js"; })();
 async function loadRecapFile(){ if(!sb) return; const {data}=await sb.from("app_config").select("value").eq("key","recap_file").maybeSingle();
   const f=data&&data.value&&data.value.file; if(f&&RECAPS.some(r=>r.f===f)){ RECAP_FILE=f; try{ localStorage.setItem("mood-recap-file",f); }catch(e){} } }
-async function loadRecapCfg(){ if(!sb) return; _recapFileP=loadRecapFile().catch(()=>{}); const {data}=await sb.from("app_config").select("value").eq("key","recap").maybeSingle();
+async function loadRecapCfg(){ if(!sb) return; loadFeatures().then(()=>{ if(typeof calMode!=="undefined"&&calMode==="ano") renderCal(); }); _recapFileP=loadRecapFile().catch(()=>{}); const {data}=await sb.from("app_config").select("value").eq("key","recap").maybeSingle();
   if(data&&data.value&&data.value.start){ RECAP_CFG={start:new Date(data.value.start),end:new Date(data.value.end)}; try{ localStorage.setItem("mood-recap-cfg",JSON.stringify(data.value)); }catch(e){} } }
 const RECAP_MIN_DAYS=60;   // más de 2 meses con emociones en el último año
 // El recap cubre del 7 de diciembre del año anterior al 7 de diciembre (lo apuntado después no cuenta)
@@ -149,8 +149,9 @@ function renderCal(){
     const sum = `<div class="card"><div class="label">El color de cada mes</div><div class="yearstrip">${strip.map(c=>`<span style="background:${c}"></span>`).join("")}</div>
       <div style="display:flex;gap:18px;flex-wrap:wrap;font-weight:800"><span><span style="font-family:var(--display);font-size:1.6rem">${count}</span> días registrados</span><span><span style="font-family:var(--display);font-size:1.6rem">${allW?Math.round(posW/allW*100):0}%</span> emociones buenas</span></div>
       ${top.length?`<div class="monthsum">${top.map(([id])=>`<span class="pill" style="--c:${emo(id).c}"><i></i>${emo(id).n}</span>`).join("")}</div>`:""}</div>`;
-    body.innerHTML = h;
+    body.innerHTML = h + (feat("quesito")?yearDonut(y):"");
     body.querySelectorAll(".mini").forEach(b=>b.onclick=()=>{ calMonth=new Date(y,+b.dataset.m,1); calMode="mes"; renderCal(); });
+    wireDonut(body);
   }
 }
 document.getElementById("segMes").onclick=()=>{ calMode="mes"; renderCal(); };
@@ -189,3 +190,28 @@ function openDay(k){
   document.getElementById("editDay").onclick=()=>{ close(); setEditDate(d); show("hoy"); };
 }
 
+
+// ===== Quesito del año (novedad en prueba) =====
+// Cada día se reparte entre sus emociones según su intensidad; la leyenda dice en cuántos días apareció cada una.
+function yearDonut(y){
+  const w={}, d={}; let n=0;
+  Object.entries(db.days).forEach(([k,r])=>{ if(!k.startsWith(y+"-")) return; const es=Object.entries(r.emos||{}).filter(([id,v])=>emo(id)&&v>0); if(!es.length) return;
+    n++; const t=es.reduce((a,[,v])=>a+v,0); es.forEach(([id,v])=>{ const id2=emo(id).id||id; w[id2]=(w[id2]||0)+v/t; d[id2]=(d[id2]||0)+1; }); });
+  if(n<3) return "";
+  let rk=Object.entries(w).sort((a,b)=>b[1]-a[1]); const small=rk.filter(([,v])=>v/n<.02); if(small.length>1){ rk=rk.filter(x=>!small.includes(x)); rk.push(["__otras",small.reduce((a,[,v])=>a+v,0)]); }
+  const R=80, SW=30; let a0=-Math.PI/2, paths="";
+  rk.forEach(([id,v],i)=>{ const a1=a0+v/n*2*Math.PI, g=rk.length>1?.012:0, c=id==="__otras"?"#8f8a80":emo(id).c;
+    if(rk.length===1) paths+=`<circle cx="100" cy="100" r="${R}" stroke="${c}" stroke-width="${SW}" fill="none" data-i="${i}"/>`;
+    else { const x0=100+R*Math.cos(a0+g), y0=100+R*Math.sin(a0+g), x1=100+R*Math.cos(a1-g), y1=100+R*Math.sin(a1-g);
+      paths+=`<path d="M${x0.toFixed(1)} ${y0.toFixed(1)}A${R} ${R} 0 ${a1-a0>Math.PI?1:0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}" stroke="${c}" stroke-width="${SW}" fill="none" data-i="${i}"/>`; }
+    a0=a1; });
+  const items=rk.map(([id,v])=>({id, nm:id==="__otras"?"Otras":gx(emo(id).n), c:id==="__otras"?"#8f8a80":emo(id).c, pct:Math.round(v/n*100), days:id==="__otras"?null:d[id], pose:id==="__otras"?"hola":(typeof POSE!=="undefined"&&POSE[id])||({genial:"estrellas",feliz:"fiesta",orgullosa:"estrellas",querida:"carino",tranquila:"calma",normal:"hola",aburrida:"dormido",rara:"guino",ansiosa:"triste",estresada:"enfado",frustrada:"enfado",enfadada:"enfado",triste:"triste",mierda:"triste"})[id]||"hola"}));
+  return `<div class="card donutcard" data-items="${esc(JSON.stringify(items))}"><div class="label">Tu ${y} en emociones</div>
+    <div class="donut"><svg viewBox="0 0 200 200" aria-hidden="true">${paths}</svg><div class="dc"><img alt="" src="mascot/${items[0].pose}.webp"><b>${items[0].pct}%</b><span>${esc(items[0].nm)}</span></div></div>
+    <div class="dlg">${items.map((it,i)=>`<button class="dli${i===0?" on":""}" data-i="${i}"><i style="background:${it.c}"></i><span>${esc(it.nm)}</span><b>${it.pct}%</b>${it.days!=null?`<small>${it.days} ${it.days===1?"día":"días"}</small>`:"<small></small>"}</button>`).join("")}</div>
+    <p class="note" style="margin:10px 0 0">Cada día se reparte entre lo que sentiste según su intensidad. Los días dicen en cuántos apareció cada emoción.</p></div>`;
+}
+function wireDonut(root){ const c=root.querySelector(".donutcard"); if(!c) return; let items=[]; try{ items=JSON.parse(c.dataset.items); }catch(e){ return; }
+  const sel=i=>{ const it=items[i]; if(!it) return; const dc=c.querySelector(".dc"); dc.querySelector("img").src=`mascot/${it.pose}.webp`; dc.querySelector("b").textContent=it.pct+"%"; dc.querySelector("span").textContent=it.nm;
+    c.querySelectorAll(".dli").forEach(b=>b.classList.toggle("on",+b.dataset.i===i)); c.querySelectorAll("svg [data-i]").forEach(p=>p.classList.toggle("dim",+p.dataset.i!==i)); };
+  c.querySelectorAll(".dli,svg [data-i]").forEach(el=>el.addEventListener("click",e=>{ e.stopPropagation(); sel(+el.dataset.i); })); }
