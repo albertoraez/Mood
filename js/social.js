@@ -89,7 +89,8 @@ function weekBar(f,cls=""){ const w=weekStats(f);
   const stops=st.map(([id,v])=>{ const mid=(acc+v/2)/T*100; acc+=v; return `${emo(id).c} ${mid.toFixed(0)}%`; });
   const bg=stops.length>1?`linear-gradient(90deg,${stops.join(",")})`:emo(st[0][0]).c;
   // el color ocupa la parte de la semana que ha apuntado (5 de 7 días → 5/7 de la barra); el resto queda vacío
-  const fill=Math.max(1,Math.min(7,w.n||7))/7*100;
+  // hoy no cuenta como hueco hasta que lo rellena: la gente suele apuntar el día por la noche
+  const den=f.last_day===iso(today)?7:6, fill=Math.max(1,Math.min(den,w.n||den))/den*100;
   return `<span class="wbar ${cls}" aria-hidden="true" title="Ha apuntado ${w.n||"algunos"} de los últimos 7 días"><i style="background:${bg};width:${fill.toFixed(1)}%"></i></span>`; }
 // «Lo que se respira hoy» en tu gente: cada emoción como lo que se nota en el ambiente
 const AIRE={genial:"subidón",feliz:"alegría",orgullosa:"orgullo",querida:"cariño",tranquila:"calma",normal:"normalidad",aburrida:"aburrimiento",rara:"rarezas",ansiosa:"nervios",estresada:"estrés",frustrada:"frustración",enfadada:"mal humor",triste:"bajón",mierda:"días malos"};
