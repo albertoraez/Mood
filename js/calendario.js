@@ -198,14 +198,14 @@ function yearDonut(y){
   Object.entries(db.days).forEach(([k,r])=>{ if(!k.startsWith(y+"-")) return; const es=Object.entries(r.emos||{}).filter(([id,v])=>emo(id)&&v>0); if(!es.length) return;
     n++; const t=es.reduce((a,[,v])=>a+v,0); es.forEach(([id,v])=>{ const id2=emo(id).id||id; w[id2]=(w[id2]||0)+v/t; d[id2]=(d[id2]||0)+1; }); });
   if(n<3) return "";
-  let rk=Object.entries(w).sort((a,b)=>b[1]-a[1]); const small=rk.filter(([,v])=>v/n<.02); if(small.length>1){ rk=rk.filter(x=>!small.includes(x)); rk.push(["__otras",small.reduce((a,[,v])=>a+v,0)]); }
+  const rk=Object.entries(w).sort((a,b)=>b[1]-a[1]);   // todas las emociones, aunque sean muy pequeñas
   const R=80, SW=30; let a0=-Math.PI/2, paths="";
-  rk.forEach(([id,v],i)=>{ const a1=a0+v/n*2*Math.PI, g=rk.length>1?.012:0, c=id==="__otras"?"#8f8a80":emo(id).c;
+  rk.forEach(([id,v],i)=>{ const a1=a0+v/n*2*Math.PI, g=rk.length>1?Math.min(.012,(v/n*2*Math.PI)/4):0, c=id==="__otras"?"#8f8a80":emo(id).c;
     if(rk.length===1) paths+=`<circle cx="100" cy="100" r="${R}" stroke="${c}" stroke-width="${SW}" fill="none" data-i="${i}"/>`;
     else { const x0=100+R*Math.cos(a0+g), y0=100+R*Math.sin(a0+g), x1=100+R*Math.cos(a1-g), y1=100+R*Math.sin(a1-g);
       paths+=`<path d="M${x0.toFixed(1)} ${y0.toFixed(1)}A${R} ${R} 0 ${a1-a0>Math.PI?1:0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}" stroke="${c}" stroke-width="${SW}" fill="none" data-i="${i}"/>`; }
     a0=a1; });
-  const items=rk.map(([id,v])=>({id, nm:id==="__otras"?"Otras":gx(emo(id).n), c:id==="__otras"?"#8f8a80":emo(id).c, pct:Math.round(v/n*100), days:id==="__otras"?null:d[id], pose:id==="__otras"?"hola":(typeof POSE!=="undefined"&&POSE[id])||({genial:"estrellas",feliz:"fiesta",orgullosa:"estrellas",querida:"carino",tranquila:"calma",normal:"hola",aburrida:"dormido",rara:"guino",ansiosa:"triste",estresada:"enfado",frustrada:"enfado",enfadada:"enfado",triste:"triste",mierda:"triste"})[id]||"hola"}));
+  const items=rk.map(([id,v])=>({id, nm:id==="__otras"?"Otras":gx(emo(id).n), c:id==="__otras"?"#8f8a80":emo(id).c, pct:v/n*100<1?"<1":Math.round(v/n*100), days:id==="__otras"?null:d[id], pose:id==="__otras"?"hola":(typeof POSE!=="undefined"&&POSE[id])||({genial:"estrellas",feliz:"fiesta",orgullosa:"estrellas",querida:"carino",tranquila:"calma",normal:"hola",aburrida:"dormido",rara:"guino",ansiosa:"triste",estresada:"enfado",frustrada:"enfado",enfadada:"enfado",triste:"triste",mierda:"triste"})[id]||"hola"}));
   return `<div class="card donutcard" data-items="${esc(JSON.stringify(items))}"><div class="label">Tu ${y} en emociones</div>
     <div class="donut"><svg viewBox="0 0 200 200" aria-hidden="true">${paths}</svg><div class="dc"><img alt="" src="mascot/${items[0].pose}.webp"><b>${items[0].pct}%</b><span>${esc(items[0].nm)}</span></div></div>
     <div class="dlg">${items.map((it,i)=>`<button class="dli${i===0?" on":""}" data-i="${i}"><i style="background:${it.c}"></i><span>${esc(it.nm)}</span><b>${it.pct}%</b>${it.days!=null?`<small>${it.days} ${it.days===1?"día":"días"}</small>`:"<small></small>"}</button>`).join("")}</div>
