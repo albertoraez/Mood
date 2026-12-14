@@ -348,6 +348,9 @@ const invite=async()=>{ const h=await myHandle(); if(!h){ toast("Un momento, est
   if(navigator.share){ try{ await navigator.share({title:"Mood",text,url}); }catch(e){} }
   else { try{ await navigator.clipboard.writeText(text+" "+url); toast("Enlace copiado. Pégalo donde quieras"); }catch(e){ toast("Tu enlace: "+url); } } };
 document.getElementById("inviteBtn").onclick=invite; document.getElementById("inviteBtn2").onclick=invite;
+function friendExtra(f){ const acts=(f.last_acts||[]).map(a=>ACTS.find(x=>x.id===a)).filter(Boolean), ph=f.phys_shared?(f.last_phys||[]).map(p=>PHYS.find(x=>x.id===p)).filter(Boolean):[];
+  if(!acts.length&&!ph.length) return "";
+  return `<div class="card fextra">${ph.length?`<div class="label">Cómo estaba</div><div class="chips">${ph.map(x=>`<span class="pill">${x.i} ${esc((x.base||x.n).replace(/\{a\}/g,["a","o","e"]["fmn".indexOf(f.gender||"f")]||"a"))}</span>`).join("")}</div>`:""}${acts.length?`<div class="label"${ph.length?' style="margin-top:12px"':""}>Qué hizo · ${whenTxt(f.last_day)}</div><div class="chips">${acts.map(x=>`<span class="pill">${x.i} ${esc(x.n)}</span>`).join("")}</div>`:""}</div>`; }
 function openFriend(f){ if(!f) return;
   const host=document.getElementById("sheetHost");
   host.innerHTML=`<div class="sheetbg" id="sheetBg"><div class="sheet" role="dialog" aria-modal="true">
@@ -356,6 +359,7 @@ function openFriend(f){ if(!f) return;
       <div class="aliasbox" id="aliasBox" hidden><input type="text" id="aliasIn" maxlength="30" value="${esc(f.alias||"")}" placeholder="Alias para ${esc(f.name)}"><button class="btn" id="aliasSave">Guardar</button>${f.alias?`<button class="aliasclr" id="aliasClr">Quitar alias</button>`:""}<p class="note">Solo lo ves tú.</p></div></div>
       ${f.amu?`<button class="famu" id="fAmu" aria-label="Ver su amuleto"></button>`:""}<button class="iconbtn" id="closeSheet" aria-label="Cerrar">✕</button></div>
     <div class="fhero${hasMood(f)?"":" empty"}" style="background:${hasMood(f)?gradient(f.last_emos,135):"var(--sunk)"}"><div class="label">${hasMood(f)?`Su última emoción · ${whenTxt(f.last_day)}`:"Su última emoción"}</div><div class="orbtxt">${esc(hasMood(f)?Object.entries(f.last_emos).sort((a,b)=>b[1]-a[1]).map(([id])=>emoNameG(id,f.gender)).join(" + "):(f.last_day?"Sin novedades":"Aún no ha registrado nada"))}</div></div>
+    ${feat("compartir")?friendExtra(f):""}
     <div class="wkline wkcol"><div><div class="label">Sus últimos 7 días</div>${weekBar(f,"big")}<p>${esc(weekLine(f))}</p></div></div>
     ${hasMood(f)&&RXS.ok?`<div class="card"><h2>Reacciona</h2><div class="rx" id="fRx">${rxPills(f.id+"|"+f.last_day,RXS.sent[f.id+"|"+f.last_day])}</div><div class="rxtot" id="fRxTot" ${rxTotal(f.id+"|"+f.last_day)?"":"hidden"}>${pplTxt(rxTotal(f.id+"|"+f.last_day))}</div></div>`:""}
     <div id="linkCard">${linkCardHTML(f)}</div>

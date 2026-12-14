@@ -111,6 +111,8 @@ document.getElementById("devAmuClear").onclick=async()=>{
       const [a,b]=col(pickK); const {error}=await sb.rpc("dev_add_amulet",{target:u.id,p_year:y,p_key:pickK,p_c1:a,p_c2:b});
       if(error) return toast("Error: "+error.message); toast(`Amuleto ${y} añadido`); pick(u); }; }
   q.oninput=paintList; paintList(); setTimeout(()=>q.focus(),200); };
+document.getElementById("setShareActs").onchange=e=>{ patchProfile({share_acts:e.target.checked}); toast(e.target.checked?"Tus amigos verán tus actividades":"Tus actividades quedan solo para ti"); };
+document.getElementById("setSharePhys").onchange=e=>{ patchProfile({share_phys:e.target.checked}); toast(e.target.checked?"Tus amigos verán tu estado físico":"Tu estado físico queda solo para ti"); };
 document.getElementById("setShareBday").onchange=e=>{ patchProfile({share_bday:e.target.checked}); toast(e.target.checked?"Tus amigos verán tu cumple":"Tu cumple queda solo para ti"); };
 // Tu cuenta: nombre y cumpleaños se ven como texto; el lápiz abre la edición
 function paintAccRows(){ const n=document.getElementById("nameTxt"), b=document.getElementById("bdayTxt"); if(!n) return;

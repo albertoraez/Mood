@@ -40,6 +40,7 @@ function renderRecapSlot(){ renderMonthSlot();
   if(w.open){
     // después de verlo una vez, se queda como una fila fina para no empujar el calendario
     let seen=false; try{ seen=!!localStorage.getItem("mood-recap-seen-"+w.y); }catch(e){}
+    if(seen&&feat("compartir")){ slot.innerHTML=""; return; }   // volver a verlo queda solo en Ajustes
     slot.innerHTML = seen ? `<button class="recapbar slim" id="openRecap"><span><b>Volver a ver tu MoodRecap ${w.y}</b></span><span class="go">Abrir</span></button>`
     : `<button class="recapbar" id="openRecap"><img class="mascot inbar" src="mascot/estrellas.webp" alt="" aria-hidden="true"><span><b>Tu MoodRecap ${w.y} está listo</b><small>Disponible hasta el ${dayMes(w.end)}</small></span><span class="go">Abrir</span></button>`;
     document.getElementById("openRecap").onclick = openRecap;
@@ -179,6 +180,7 @@ function openDay(k){
     if(Object.keys(r.emos).length) h += `<div class="card">${Object.entries(r.emos).sort((a,b)=>b[1]-a[1]).map(([id,v])=>`<div class="ro-emo" style="--c:${emo(id).c}"><span class="e">${emo(id).f}</span><span>${emo(id).n}</span><span class="dots">${[1,2,3,4,5].map(i=>`<button tabindex="-1" disabled class="${i<=v?"on":""}" style="cursor:default"></button>`).join("")}</span></div>`).join("")}</div>`;
     if(r.phys.length) h += `<div class="chips">${r.phys.map(p=>{const x=PHYS.find(q=>q.id===p);return `<span class="pill">${x.i} ${x.n}</span>`}).join("")}</div>`;
     h += `<div class="card"><div class="label">Con quién</div>${r.people.length?`<div class="chips">${r.people.map(p=>`<span class="pill">${p}</span>`).join("")}</div>`:`<p class="note">No quedaste con nadie.</p>`}</div>`;
+    if(feat("compartir")&&(r.acts||[]).length) h += `<div class="card"><div class="label">Qué hiciste</div><div class="chips">${r.acts.map(a=>ACTS.find(x=>x.id===a)).filter(Boolean).map(x=>`<span class="pill">${x.i} ${esc(x.n)}</span>`).join("")}</div></div>`;
     if(r.note) h += `<div class="card"><div class="label">Nota</div><div>${r.note.replace(/</g,"&lt;")}</div></div>`;
   } else h += `<p class="note">No rellenaste este día.</p>`;
   h += `<button class="btn ghost wide" id="editDay">${r?"Editar":"Rellenar"} este día</button>`;

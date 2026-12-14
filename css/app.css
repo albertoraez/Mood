@@ -1144,3 +1144,5 @@ nav button.nudge::after{content:"";position:absolute;top:6px;left:50%;margin-lef
 .smo2 .mb b{font-size:.6rem;color:#fff;margin-top:3px;text-shadow:0 1px 2px #0006}
 .smo2 .mb.none{height:3px;background:var(--line)}
 .smo2 small{color:var(--muted);font-size:.7rem;font-weight:800;height:14px}
+
+.swlist{display:flex;flex-direction:column;padding-top:4px;padding-bottom:4px}.swlist>.swrow{padding:14px 0}.swlist>.swrow:not([hidden])~.swrow:not([hidden]){border-top:1px solid var(--line)}

@@ -14,7 +14,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="icon" href="favicon.ico?v=2" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=Nunito:wght@400;600;800;900&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400;500;600;700&family=Anton&family=Instrument+Serif:ital@0;1&family=Manrope:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="css/app.css?v=152">
+<link rel="stylesheet" href="css/app.css?v=153">
 <script>// Diagnóstico de la pantalla «diminuta»: se apuntan las medidas de la pantalla durante el primer segundo
 // y, si en algún momento la página es mucho más ancha que la pantalla, se guarda para poder ver la causa.
 (function(){ var log=[], t0=Date.now();
@@ -199,9 +199,14 @@ addEventListener("load",function(){ try{ if(!getComputedStyle(document.documentE
   </div>
   <div class="apane" data-pane="privacidad" hidden>
     <button class="aback" aria-label="Volver a Ajustes">‹ Ajustes</button><h1>Privacidad</h1>
-    <div class="card"><label class="swrow"><span><b>Avisar a mis amigos de mi cumpleaños</b><small>El día de tu cumple, tus amigos verán un aviso en Social para poder felicitarte. Solo verán el día y el mes, nunca tu edad.</small></span><input type="checkbox" id="setShareBday" class="sw"></label></div>
+    <div class="card swlist">
+      <label class="swrow"><span><b>Compartir mi cumpleaños</b><small>Tus amigos verán un aviso en Social el día de tu cumple para poder felicitarte. Solo el día y el mes, nunca tu edad.</small></span><input type="checkbox" id="setShareBday" class="sw"></label>
+      <label class="swrow" data-share hidden><span><b>Compartir mis actividades</b><small>Tus amigos verán qué hiciste en tu último día apuntado al pulsar tu nombre en Social.</small></span><input type="checkbox" id="setShareActs" class="sw"></label>
+      <label class="swrow" data-share hidden><span><b>Compartir mi estado físico</b><small>Tus amigos verán cómo estaba tu cuerpo en tu último día apuntado al pulsar tu nombre en Social. La regla nunca se comparte.</small></span><input type="checkbox" id="setSharePhys" class="sw"></label>
+    </div>
     <p class="note">🔒 Tus notas se guardan cifradas: en la base de datos nadie puede leerlas, solo tú desde tu cuenta.</p>
-    <p class="note">👀 Tus notas, con quién has estado y tu cuerpo nunca se comparten. Tus amigos solo ven tu última emoción, el resumen de colores de tu semana y tu amuleto.</p>
+    <p class="note" id="privOld">👀 Tus notas, con quién has estado y tu cuerpo nunca se comparten. Tus amigos solo ven tu última emoción, el resumen de colores de tu semana y tu amuleto.</p>
+    <p class="note" id="privNew" hidden>👀 Tus notas y con quién has estado nunca se comparten. Tus amigos ven tu última emoción, el resumen de colores de tu semana y tu amuleto, y lo que tú actives aquí arriba.</p>
   </div>
   <div class="apane" data-pane="datos" hidden>
     <button class="aback" aria-label="Volver a Ajustes">‹ Ajustes</button><h1>Tus datos</h1>
@@ -250,13 +255,13 @@ addEventListener("load",function(){ try{ if(!getComputedStyle(document.documentE
 <div class="toast" id="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="js/core.js?v=152"></script>
-<script src="js/calendario.js?v=152"></script>
-<script src="js/hoy.js?v=152"></script>
-<script src="js/ajustes.js?v=152"></script>
-<script src="js/dev.js?v=152"></script>
-<script src="js/avisos.js?v=152"></script>
-<script src="js/social.js?v=152"></script>
-<script src="js/arranque.js?v=152"></script>
+<script src="js/core.js?v=153"></script>
+<script src="js/calendario.js?v=153"></script>
+<script src="js/hoy.js?v=153"></script>
+<script src="js/ajustes.js?v=153"></script>
+<script src="js/dev.js?v=153"></script>
+<script src="js/avisos.js?v=153"></script>
+<script src="js/social.js?v=153"></script>
+<script src="js/arranque.js?v=153"></script>
 
 </body></html>

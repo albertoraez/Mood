@@ -9,6 +9,8 @@ function renderAjustes(){ try{ paintStatsRow(); }catch(e){}
   document.getElementById("remindNote").textContent = REMIND_ON ? `Activado: te aviso a las ${db.remindAt} si aún no has rellenado el día.` : (isIOS&&!standalone ? "En iPhone, instala primero la app (Compartir → Añadir a pantalla de inicio) para poder recibir avisos." : "Te mando una notificación a esta hora si aún no has rellenado el día.");
   document.getElementById("accEmail").textContent=USER?USER.email:"";
   document.getElementById("setShareBday").checked=!PROFILE||PROFILE.share_bday!==false;
+  { const on=feat("compartir"); document.querySelectorAll("[data-share]").forEach(e=>e.hidden=!on); document.getElementById("privOld").hidden=on; document.getElementById("privNew").hidden=!on;
+    document.getElementById("setShareActs").checked=!!(PROFILE&&PROFILE.share_acts); document.getElementById("setSharePhys").checked=!!(PROFILE&&PROFILE.share_phys); }
   document.getElementById("setName").value=NAME; paintAccRows(); document.getElementById("setBday").value=(PROFILE&&PROFILE.birthday)||"";
   document.querySelectorAll("#setGen button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.g===GEN));
   const curT=(()=>{ try{ return localStorage.getItem("mood-theme")||"auto"; }catch(e){ return "auto"; } })();
