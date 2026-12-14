@@ -62,7 +62,7 @@ function topActs(){ const c={}; Object.values(db.days||{}).forEach(r=>(r.acts||[
 function renderActs(){
   draft.acts=draft.acts||[]; const c=document.getElementById("actChips");
   const q=(document.getElementById("actQ")||{}).value||"", nq=norm(q.trim());
-  const shown=nq?ACTS.filter(a=>norm(a.n).includes(nq)):topActs().filter(a=>!draft.acts.includes(a.id)).concat(ACTS.filter(a=>draft.acts.includes(a.id)));
+  const shown=nq?ACTS.filter(a=>norm(a.n+" "+(ACT_K[a.id]||"")).includes(nq)).sort((a,b)=>(norm(b.n).includes(nq)?1:0)-(norm(a.n).includes(nq)?1:0)):topActs().filter(a=>!draft.acts.includes(a.id)).concat(ACTS.filter(a=>draft.acts.includes(a.id)));
   c.innerHTML=(shown.length?"":`<p class="note">Nada con «${esc(q)}».</p>`)+shown.slice(0,40).map(a=>`<button class="chip" data-id="${a.id}" aria-pressed="${draft.acts.includes(a.id)}"><span aria-hidden="true">${a.i}</span>${a.n}</button>`).join("");
   c.querySelectorAll("button").forEach(b=>b.onclick=()=>{ const id=b.dataset.id; draft.acts=draft.acts.includes(id)?draft.acts.filter(x=>x!==id):[...draft.acts,id]; const aq=document.getElementById("actQ"); if(aq.value){ aq.value=""; aq.blur(); } renderActs(); });
   document.getElementById("actCount").textContent=draft.acts.length||"";
