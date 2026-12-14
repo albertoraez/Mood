@@ -1,6 +1,6 @@
 // Base: trato, datos, almacenamiento, utilidades, navegación y gestos
 // Se cargan en orden desde index.html y comparten variables globales (scripts clásicos).
-const APPV="150";   // no lo cambies a mano: usa tools/bump.sh (sube a la vez APPV, el CACHE de sw.js y los ?v= de index.html)
+const APPV="151";   // no lo cambies a mano: usa tools/bump.sh (sube a la vez APPV, el CACHE de sw.js y los ?v= de index.html)
 const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 // ================= TRATO (femenino / masculino / neutro) =================
 let GEN="f", NAME="", IS_DEV=false, USER=null, PROFILE=null, REMIND_ON=false, LINKS={};

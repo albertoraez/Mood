@@ -69,15 +69,15 @@ AJ.querySelectorAll(".aback").forEach(b=>b.onclick=()=>{ if(history.state&&histo
 window.addEventListener("popstate",()=>closeSub());
 
 // ===== Estadísticas (novedad en prueba) =====
-let STAT_P=null;   // año elegido ("all" = todo)
+let STAT_P=null, STAT_ACT="n", STAT_ALL=false;   // año elegido ("all" = todo), orden de actividades, ver todas
 function statGood(r){ let p=0,w=0; Object.entries(r.emos||{}).forEach(([id,v])=>{ if(emo(id)){ w+=v; p+=emoVal(id)*v; } }); return w?p/w:0; }
 function paintStatsRow(){ const r=document.getElementById("statsRow"); if(r) r.hidden=!feat("estadisticas"); }
 function renderStats(){
   const years=[...new Set(Object.keys(db.days).filter(k=>Object.keys(db.days[k].emos||{}).length).map(k=>+k.slice(0,4)))].sort((a,b)=>b-a);
   if(STAT_P==null) STAT_P=years.includes(today.getFullYear())?today.getFullYear():(years[0]||today.getFullYear());
-  const ys=document.getElementById("statYears");
-  ys.innerHTML=[...years.map(y=>[y,String(y)]),["all","Todo"]].map(([v,l])=>`<button class="chip" data-y="${v}" aria-pressed="${String(STAT_P)===String(v)}">${l}</button>`).join("");
-  ys.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{ STAT_P=b.dataset.y==="all"?"all":+b.dataset.y; renderStats(); });
+  const ys=document.getElementById("statYears"), L=[...years.slice().reverse(),"all"], ix=Math.max(0,L.findIndex(v=>String(v)===String(STAT_P)));
+  ys.innerHTML=`<button class="yb" data-d="-1" aria-label="Anterior" ${ix<=0?"disabled":""}>‹</button><b>${STAT_P==="all"?"Todos los años":STAT_P}</b><button class="yb" data-d="1" aria-label="Siguiente" ${ix>=L.length-1?"disabled":""}>›</button>`;
+  ys.querySelectorAll(".yb").forEach(b=>b.onclick=()=>{ const j=ix+ +b.dataset.d; if(L[j]==null) return; STAT_P=L[j]; renderStats(); });
   const inP=k=>STAT_P==="all"||k.startsWith(STAT_P+"-");
   const E=Object.entries(db.days).filter(([k,r])=>inP(k)&&Object.keys(r.emos||{}).length).sort((a,b)=>a[0]<b[0]?-1:1);
   const B=document.getElementById("statBody");
@@ -90,16 +90,25 @@ function renderStats(){
   let h=`<div class="statnums"><div><b>${n}</b><small>días apuntados</small></div><div><b>${best}</b><small>racha más larga</small></div><div><b>${gPct}%</b><small>días buenos</small></div></div>`;
   // 2 · emociones
   h+=emoDonut(k=>inP(k), STAT_P==="all"?"Tus emociones":`Tus emociones en ${STAT_P}`);
-  // 3 · actividades
+  // 3 · actividades: cuántos días has hecho cada cosa, o qué te sienta mejor
   const A={}; E.forEach(([k,r])=>(r.acts||[]).forEach(a=>(A[a]=A[a]||[]).push([k,r])));
-  const acts=Object.entries(A).filter(([,a])=>a.length>=3).map(([id,a])=>({A:ACTS.find(x=>x.id===id),n:a.length,p:pctGood(a)})).filter(x=>x.A).sort((a,b)=>b.p-a.p||b.n-a.n);
-  h+=card("Lo que mejor te sienta", acts.length?`<div class="slist">${acts.slice(0,8).map(x=>{ const d=x.p-gPct; return `<div class="srow"><span class="si">${x.A.i}</span><span><b>${esc(x.A.n)}</b><small>${x.n} ${x.n===1?"vez":"veces"}</small></span><span class="sv">${x.p}%<small class="${d>=0?"up":"down"}">${d>=0?"+":""}${d}</small></span></div>`; }).join("")}</div>`
+  const AL=Object.entries(A).map(([id,a])=>({A:ACTS.find(x=>x.id===id),n:a.length,p:pctGood(a)})).filter(x=>x.A);
+  const byGood=STAT_ACT==="good", al=byGood?AL.filter(x=>x.n>=3).sort((a,b)=>b.p-a.p||b.n-a.n):AL.sort((a,b)=>b.n-a.n||b.p-a.p);
+  const amx=Math.max(1,...al.map(x=>x.n)), ashow=STAT_ALL?al:al.slice(0,10);
+  h+=card("Lo que haces", AL.length?`<div class="seg sseg"><button data-a="n" aria-pressed="${!byGood}">Más veces</button><button data-a="good" aria-pressed="${byGood}">% días buenos</button></div>
+    ${al.length?`<div class="slist">${ashow.map(x=>{ const d=x.p-gPct, w=byGood?x.p:x.n/amx*100;
+      return `<div class="srow bar"><span class="si">${x.A.i}</span><span><b>${esc(x.A.n)}</b><span class="hb"><span style="width:${Math.max(3,w)}%"></span></span></span><span class="sv">${byGood?`${x.p}%<small class="${d>=0?"up":"down"}">${d>=0?"+":""}${d}</small>`:`${x.n}<small>${x.n===1?"día":"días"}</small>`}</span></div>`; }).join("")}</div>
+    ${al.length>10?`<button class="btn ghost smore" id="statMore">${STAT_ALL?"Ver menos":`Ver todas (${al.length})`}</button>`:""}
+    ${byGood?`<p class="note" style="margin-top:8px">Qué parte de los días en que hiciste cada cosa fueron buenos, comparado con tu ${gPct}% de siempre. Solo cosas que has hecho 3 veces o más.</p>`:""}`
+    :`<p class="note">Aún no hay nada que hayas hecho 3 veces o más.</p>`}`
     :`<p class="note">Apunta qué has hecho en tus días y aquí verás qué te sienta mejor.</p>`);
-  // 4 · gente
+  // 4 · gente: cuántos días con cada persona y de qué colores fueron
   const P={}; E.forEach(([k,r])=>(r.people||[]).filter(x=>x!=="Otros").forEach(p=>(P[p]=P[p]||[]).push([k,r])));
-  const ppl=Object.entries(P).map(([p,a])=>({p,n:a.length,g:pctGood(a)})).sort((a,b)=>b.n-a.n);
-  const sunny=ppl.filter(x=>x.n>=4).sort((a,b)=>b.g-a.g)[0];
-  h+=card("Tu gente", ppl.length?`<div class="slist">${ppl.slice(0,5).map(x=>`<div class="srow"><span class="si av">${esc(x.p[0].toUpperCase())}</span><span><b>${esc(x.p)}</b><small>${x.g}% días buenos</small></span><span class="sv">${x.n}<small>días</small></span></div>`).join("")}</div>${sunny?`<p class="note" style="margin-top:8px">Tus mejores días, con <b>${esc(sunny.p)}</b>: ${sunny.g}% fueron buenos.</p>`:""}`
+  const ppl=Object.entries(P).map(([p,a])=>{ const w={}; a.forEach(([,r])=>{ const es=Object.entries(r.emos||{}).filter(([id,v])=>emo(id)&&v>0), t=es.reduce((x,[,v])=>x+v,0); es.forEach(([id,v])=>{ const i2=emo(id).id||id; w[i2]=(w[i2]||0)+v/t; }); });
+    return {p,n:a.length,g:pctGood(a),w:Object.entries(w).sort((x,y)=>emoVal(y[0])-emoVal(x[0]))}; }).sort((a,b)=>b.n-a.n);
+  const pmx=Math.max(1,...ppl.map(x=>x.n)), sunny=ppl.filter(x=>x.n>=4).sort((a,b)=>b.g-a.g)[0];
+  h+=card("Con quién has estado", ppl.length?`<div class="slist">${ppl.slice(0,8).map(x=>`<div class="srow bar"><span class="si av">${esc(x.p[0].toUpperCase())}</span><span><b>${esc(x.p)}</b><span class="hb hbe" style="width:${Math.max(8,x.n/pmx*100)}%">${x.w.map(([id,v])=>`<span style="flex:${v};background:${emo(id).c}"></span>`).join("")}</span></span><span class="sv">${x.n}<small>${x.n===1?"día":"días"}</small></span></div>`).join("")}</div>
+    <p class="note" style="margin-top:8px">Cada barra lleva los colores de lo que sentiste los días que estuviste con esa persona.${sunny?` Tus mejores días, con <b>${esc(sunny.p)}</b>: ${sunny.g}% fueron buenos.`:""}</p>`
     :`<p class="note">Apunta con quién estás y aquí verás con quién más compartes tus días.</p>`);
   // 5 · semana
   const wd=[1,2,3,4,5,6,0].map(d=>{ const a=E.filter(([k])=>parse(k).getDay()===d); return {d,n:a.length,g:pctGood(a)}; });
@@ -107,9 +116,14 @@ function renderStats(){
   h+=card("Tu semana",`<div class="swk">${wd.map((x,i)=>`<div><span class="sb" style="height:${x.n?20+(x.g-mn)/((mx-mn)||1)*80:4}%;${bw&&x.d===bw.d?"background:var(--fg)":""}"></span><small>${"LMXJVSD"[i]}</small><em>${x.n?x.g+"%":"–"}</em></div>`).join("")}</div>${bw?`<p class="note" style="margin-top:8px">Los <b>${DIAS[bw.d].toLowerCase().replace(/s$/,"")}s</b> son tus mejores días.</p>`:""}`);
   // 6 · mes a mes
   const wx=a=>{ const p=Math.round((Math.max(-1,Math.min(1,a))+1)*50); return [p, p>=85?"☀️":p>=70?"🌤️":p>=58?"⛅":p>=46?"🌥️":p>=34?"☁️":p>=20?"🌧️":"🌩️"]; };
-  const M={}; E.forEach(([k,r])=>{ const mk=k.slice(0,7); (M[mk]=M[mk]||[]).push(statGood(r)); });
-  const months=Object.entries(M).sort().slice(-12);
-  h+=card(STAT_P==="all"?"Tus últimos meses":"Mes a mes",`<div class="smo">${months.map(([mk,a])=>{ const [p,ic]=wx(a.reduce((x,y)=>x+y,0)/a.length); return `<div><span class="ic">${ic}</span><b>${p}</b><small>${MESES[+mk.slice(5,7)-1].slice(0,3)}</small></div>`; }).join("")}</div><p class="note" style="margin-top:8px">Nota de 0 a 100 según lo bueno o malo que fue cada mes.</p>`);
+  const M={}; E.forEach(([k,r])=>{ const mk=k.slice(0,7); (M[mk]=M[mk]||[]).push(r); });
+  const mks=STAT_P==="all"?Object.keys(M).sort().slice(-12):Array.from({length:12},(_,i)=>`${STAT_P}-${String(i+1).padStart(2,"0")}`);
+  const mdat=mks.map(mk=>{ const a=M[mk]; if(!a||!a.length) return {mk}; const [p,ic]=wx(a.reduce((x,r)=>x+statGood(r),0)/a.length), w={};
+    a.forEach(r=>Object.entries(r.emos||{}).forEach(([id,v])=>{ if(emo(id)&&v>0){ const i2=emo(id).id||id; w[i2]=(w[i2]||0)+v; } }));
+    const top=Object.entries(w).sort((x,y)=>y[1]-x[1])[0]; return {mk,p,ic,c:top?emo(top[0]).c:"var(--muted)",n:a.length}; });
+  const bestM=mdat.filter(x=>x.n>=5).sort((a,b)=>b.p-a.p)[0];
+  h+=card(STAT_P==="all"?"Tus últimos meses":"Mes a mes",`<div class="smo2"><span class="mid"></span>${mdat.map(x=>`<div><span class="mt">${x.p!=null?`<span class="mb" style="height:${Math.max(4,x.p)}%;background:${x.c}"><b>${x.p}</b></span><em style="bottom:calc(${Math.max(4,x.p)}% + 3px)">${x.ic}</em>`:`<span class="mb none"></span>`}</span><small>${MESES[+x.mk.slice(5,7)-1].slice(0,1).toUpperCase()}</small></div>`).join("")}</div>
+    <p class="note" style="margin-top:8px">Nota de 0 a 100 según lo bueno o malo que fue cada mes; el color es la emoción que más sentiste.${bestM?` Tu mejor mes: <b>${MESES[+bestM.mk.slice(5,7)-1].toLowerCase()}</b>.`:""}</p>`);
   // 7 · cuerpo
   const ph=id=>E.filter(([,r])=>(r.phys||[]).includes(id)).length, sick=ph("enferma"), tired=ph("cansada"), regla=ph("regla");
   if(sick||tired||regla) h+=card("Tu cuerpo",`<div class="statnums">${sick?`<div><b>${sick}</b><small>días enferm${gx("{a}")}</small></div>`:""}${tired?`<div><b>${tired}</b><small>días cansad${gx("{a}")}</small></div>`:""}${regla?`<div><b>${regla}</b><small>días con la regla</small></div>`:""}</div>`);
@@ -118,5 +132,7 @@ function renderStats(){
   if(hrs.length>=5){ const s=hrs.map(x=>x<5?x+24:x).sort((a,b)=>a-b), med=s[Math.floor(s.length/2)]%24, hh=Math.floor(med), mm=Math.round((med-hh)*4)*15;
     h+=card("Una curiosidad",`<p class="scur">Sueles apuntar tu día sobre las <b>${String(hh).padStart(2,"0")}:${String(mm%60).padStart(2,"0")}</b>.</p>`); }
   B.innerHTML=h; if(typeof wireDonut==="function") wireDonut(B);
+  B.querySelectorAll(".sseg button").forEach(b=>b.onclick=()=>{ STAT_ACT=b.dataset.a; STAT_ALL=false; renderStats(); });
+  const mo=document.getElementById("statMore"); if(mo) mo.onclick=()=>{ STAT_ALL=!STAT_ALL; renderStats(); };
 }
 document.getElementById("statsRow").addEventListener("click",()=>setTimeout(renderStats,0));

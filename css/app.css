@@ -1122,3 +1122,25 @@ nav button.nudge::after{content:"";position:absolute;top:6px;left:50%;margin-lef
 .smo>div{display:flex;flex-direction:column;align-items:center;background:var(--sunk);border-radius:12px;padding:8px 2px}
 .smo .ic{font-size:1.3rem}.smo b{font-size:.95rem}.smo small{color:var(--muted);font-size:.72rem;font-weight:700}
 .scur{margin:2px 0 0;font-size:1.05rem;line-height:1.45}
+
+/* Estadísticas v2 */
+.ystep{display:flex;align-items:center;justify-content:space-between;background:var(--sunk);border-radius:999px;padding:4px;margin:4px 0 14px}
+.ystep b{font-family:var(--display);font-size:1.35rem}
+.ystep .yb{width:40px;height:40px;border:0;border-radius:50%;background:var(--surface);color:var(--fg);font-size:1.4rem;line-height:1;cursor:pointer;box-shadow:0 1px 3px #0002}
+.ystep .yb:disabled{opacity:.3;box-shadow:none;cursor:default}
+#statBody>.statnums{margin-bottom:16px}
+#statBody .donutcard{margin-top:0}
+.sseg{margin:2px 0 8px}
+.hb{display:block;height:8px;border-radius:99px;background:var(--sunk);margin-top:5px;overflow:hidden}
+.hb>span{display:block;height:100%;border-radius:99px;background:var(--fg);opacity:.75}
+.hb.hbe{display:flex;gap:1px;background:none;height:10px}.hb.hbe>span{border-radius:0;opacity:1;min-width:2px}
+.smore{width:100%;margin-top:6px}
+.smo2{position:relative;display:grid;grid-template-columns:repeat(12,1fr);gap:4px;height:170px;padding-top:22px}
+.smo2 .mid{position:absolute;left:0;right:0;top:calc(22px + (100% - 40px)*.5);border-top:1px dashed var(--line)}
+.smo2>div{display:flex;flex-direction:column;align-items:center;height:100%;gap:4px}
+.smo2 .mt{position:relative;flex:1;width:100%;display:flex;justify-content:center}
+.smo2 em{position:absolute;font-style:normal;font-size:.85rem;line-height:1}
+.smo2 .mb{position:absolute;bottom:0;width:100%;max-width:22px;border-radius:7px 7px 3px 3px;display:flex;justify-content:center}
+.smo2 .mb b{font-size:.6rem;color:#fff;margin-top:3px;text-shadow:0 1px 2px #0006}
+.smo2 .mb.none{height:3px;background:var(--line)}
+.smo2 small{color:var(--muted);font-size:.7rem;font-weight:800;height:14px}
