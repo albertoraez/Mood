@@ -150,7 +150,9 @@ function renderCal(){
     const sum = `<div class="card"><div class="label">El color de cada mes</div><div class="yearstrip">${strip.map(c=>`<span style="background:${c}"></span>`).join("")}</div>
       <div style="display:flex;gap:18px;flex-wrap:wrap;font-weight:800"><span><span style="font-family:var(--display);font-size:1.6rem">${count}</span> días registrados</span><span><span style="font-family:var(--display);font-size:1.6rem">${allW?Math.round(posW/allW*100):0}%</span> emociones buenas</span></div>
       ${top.length?`<div class="monthsum">${top.map(([id])=>`<span class="pill" style="--c:${emo(id).c}"><i></i>${emo(id).n}</span>`).join("")}</div>`:""}</div>`;
-    body.innerHTML = h + (feat("quesito")?yearDonut(y):"");
+    const dn = feat("quesito")?yearDonut(y):"";
+    body.innerHTML = h + dn + (dn&&feat("estadisticas")?`<button class="btn ghost wide morestats" id="moreStats">Ver más estadísticas</button>`:"");
+    const ms=document.getElementById("moreStats"); if(ms) ms.onclick=()=>{ STAT_P=y; show("ajustes"); renderAjustes(); document.getElementById("statsRow").click(); };
     body.querySelectorAll(".mini").forEach(b=>b.onclick=()=>{ calMonth=new Date(y,+b.dataset.m,1); calMode="mes"; renderCal(); });
     wireDonut(body);
   }
@@ -171,10 +173,10 @@ attachSwipe(document.getElementById("calWrap"),{
 });
 
 // Hoja de un día: sólo lectura + botón editar
-function openDay(k){
-  const r = db.days[k], d = parse(k);
+function dayHTML(k){
+  const r = db.days[k], d = parse(k), arr = feat("flechasdia"), canN = dayStep(k,1)<=iso(today);
   const title = cap(d.toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"}));
-  let h = `<div class="head"><div><div class="label">${d.getFullYear()}</div><h1>${title}</h1></div><button class="iconbtn" id="closeSheet" aria-label="Cerrar">✕</button></div>`;
+  let h = `<div class="head"><div><div class="label">${d.getFullYear()}</div><h1>${title}</h1></div>${arr?`<div class="arrows dayarrows"><button data-day="-1" aria-label="Día anterior">‹</button><button data-day="1" aria-label="Día siguiente" ${canN?"":"disabled"}>›</button></div>`:""}<button class="iconbtn" data-close aria-label="Cerrar">✕</button></div>`;
   if(r && (Object.keys(r.emos).length || r.phys.length)){
     if(Object.keys(r.emos).length) h += `<div class="orbwrap"><div class="orb sm" style="background:${gradient(r.emos,135)}"></div><div class="orbtxt">${mixName(r.emos)}</div></div>`;
     if(Object.keys(r.emos).length) h += `<div class="card">${Object.entries(r.emos).sort((a,b)=>b[1]-a[1]).map(([id,v])=>`<div class="ro-emo" style="--c:${emo(id).c}"><span class="e">${emo(id).f}</span><span>${emo(id).n}</span><span class="dots">${[1,2,3,4,5].map(i=>`<button tabindex="-1" disabled class="${i<=v?"on":""}" style="cursor:default"></button>`).join("")}</span></div>`).join("")}</div>`;
@@ -183,13 +185,29 @@ function openDay(k){
     if(feat("compartir")&&(r.acts||[]).length) h += `<div class="card"><div class="label">Qué hiciste</div><div class="chips">${r.acts.map(a=>ACTS.find(x=>x.id===a)).filter(Boolean).map(x=>`<span class="pill">${x.i} ${esc(x.n)}</span>`).join("")}</div></div>`;
     if(r.note) h += `<div class="card"><div class="label">Nota</div><div>${r.note.replace(/</g,"&lt;")}</div></div>`;
   } else h += `<p class="note">No rellenaste este día.</p>`;
-  h += `<button class="btn ghost wide" id="editDay">${r?"Editar":"Rellenar"} este día</button>`;
-  const host = document.getElementById("sheetHost");
-  host.innerHTML = `<div class="sheetbg" id="sheetBg"><div class="sheet" role="dialog" aria-modal="true">${h}</div></div>`;
+  h += `<button class="btn ghost wide" data-edit>${r?"Editar":"Rellenar"} este día</button>`;
+  return h;
+}
+const dayStep=(k,n)=>{ const d=parse(k); return iso(new Date(d.getFullYear(),d.getMonth(),d.getDate()+n)); };
+function openDay(k){
+  const host = document.getElementById("sheetHost"), arr = feat("flechasdia");
+  host.innerHTML = `<div class="sheetbg" id="sheetBg"><div class="sheet" role="dialog" aria-modal="true"><div class="daywrap"><div class="daybody"></div></div></div></div>`;
+  const sheet=host.querySelector(".sheet"), wrap=host.querySelector(".daywrap"), body=host.querySelector(".daybody");
   const close=()=>host.innerHTML="";
-  document.getElementById("closeSheet").onclick=close;
+  const paint=k2=>{ k=k2; body.innerHTML=dayHTML(k); sheet.scrollTop=0;
+    body.querySelector("[data-close]").onclick=close;
+    body.querySelector("[data-edit]").onclick=()=>{ close(); setEditDate(parse(k)); show("hoy"); };
+    body.querySelectorAll("[data-day]").forEach(b=>b.onclick=()=>go(+b.dataset.day)); };
+  // al cambiar de día, el calendario de detrás también se pone en ese mes
+  const go=n=>{ const k2=dayStep(k,n); if(n>0&&k2>iso(today)) return; const d2=parse(k2);
+    if(calMode==="mes"&&(d2.getMonth()!==calMonth.getMonth()||d2.getFullYear()!==calMonth.getFullYear())){ calMonth=new Date(d2.getFullYear(),d2.getMonth(),1); renderCal(); }
+    paint(k2); };
+  paint(k);
   document.getElementById("sheetBg").onclick=e=>{ if(e.target.id==="sheetBg") close(); };
-  document.getElementById("editDay").onclick=()=>{ close(); setEditDate(d); show("hoy"); };
+  if(arr) attachSwipe(wrap,{ stage:()=>body, width:()=>wrap.clientWidth,
+    canGo:dir=>dir<0||dayStep(k,1)<=iso(today),
+    peek:dir=>{ const el=document.createElement("div"); el.className="daypeek"; el.innerHTML=dayHTML(dayStep(k,dir)); wrap.appendChild(el); return el; },
+    commit:dir=>{ body.style.transition="none"; body.style.transform=""; go(dir); } });
 }
 
 
