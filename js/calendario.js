@@ -193,6 +193,7 @@ function openDay(k){
   const host = document.getElementById("sheetHost"), arr = feat("flechasdia");
   host.innerHTML = `<div class="sheetbg" id="sheetBg"><div class="sheet" role="dialog" aria-modal="true"><div class="daywrap"><div class="daybody"></div></div></div></div>`;
   const sheet=host.querySelector(".sheet"), wrap=host.querySelector(".daywrap"), body=host.querySelector(".daybody");
+  if(arr) sheet.classList.add("dayfix");   // altura fija: al pasar de día la cabecera no se mueve; si no cabe, se desplaza
   const close=()=>host.innerHTML="";
   const paint=k2=>{ k=k2; body.innerHTML=dayHTML(k); sheet.scrollTop=0;
     body.querySelector("[data-close]").onclick=close;

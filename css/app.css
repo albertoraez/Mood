@@ -1148,3 +1148,5 @@ nav button.nudge::after{content:"";position:absolute;top:6px;left:50%;margin-lef
 .swlist{display:flex;flex-direction:column;padding-top:4px;padding-bottom:4px}.swlist>.swrow{padding:14px 0}.swlist>.swrow:not([hidden])~.swrow:not([hidden]){border-top:1px solid var(--line)}
 .daywrap{position:relative;overflow:hidden;touch-action:pan-y;margin:0 -4px;padding:0 4px}.daypeek{position:absolute;top:0;left:4px;right:4px;pointer-events:none}.dayarrows{margin-left:auto;margin-right:6px}
 .morestats{margin-top:10px}
+.sheet.dayfix{height:min(74vh,74dvh);max-height:88vh}.sheet.dayfix>.daywrap{flex:none}
+.daybody{display:flex;flex-direction:column;gap:16px}
